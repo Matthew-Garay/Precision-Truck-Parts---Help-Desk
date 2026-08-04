@@ -3,7 +3,7 @@
 
 **Versión:** 1.0  
 **Sistema:** HelpDesk TI  
-**Empresa:** Empresa Demo & Accessories  
+**Empresa:** Empresa Demo and Accessories  
 
 ---
 
