@@ -1,7 +1,7 @@
 /**
  * DesignSystem.js
  *
- * Sistema de diseno centralizado de HelpDesk TI.
+ * Sistema de diseno centralizado de Empresa Demo HelpDesk.
  * Define todos los tokens visuales, estilos de componentes atomicos,
  * moleculas, organismos y patrones de UX que se aplican en toda la aplicacion.
  *

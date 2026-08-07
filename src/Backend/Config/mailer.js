@@ -186,7 +186,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
               `<p class="r-t-foot" style="margin:0 0 4px 0;font-size:11px;color:#888888;line-height:1.7;text-align:left;">` +
                 `Este correo fue generado de forma automatica por el sistema. Por favor no respondas directamente a esta direccion.` +
               `</p>` +
-              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Empresa Demo and Accessories 2026.</p>` +
+              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Empresa Demo 2026.</p>` +
             `</td>` +
           `</tr>` +
 
