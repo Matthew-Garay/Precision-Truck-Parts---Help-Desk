@@ -205,7 +205,7 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
           con el estatus. */}
       <header className="pr-doc-hdr">
         <div className="pr-doc-brand">
-          <img src="/assets/img/log.png" alt="Empresa Demo" className="pr-doc-logo" />
+          <img src="/assets/img/logo negro.png" alt="Empresa Demo" className="pr-doc-logo" />
           <div className="pr-doc-company">
             Empresa Demo
             <br />
