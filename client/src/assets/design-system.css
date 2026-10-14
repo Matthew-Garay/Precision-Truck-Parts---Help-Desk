@@ -92,6 +92,7 @@
   --hd-surface:       #FFFFFF;
   --hd-neutral:       #F8FAFC;
   --hd-neutral-alt:   #F1F5F9;
+  --hd-page-bg:       #FFFFFF;
   --hd-text:          #334155;
   --hd-muted:         #475569;
   --hd-faint:         #94A3B8;
@@ -125,7 +126,7 @@
    Todo rem/em en el sistema hereda esta base automáticamente  */
 html {
   font-size: clamp(10px, 0.55vw + 0.2vh + 0.1vmin, 12.5px);
-  background-color: var(--hd-neutral);
+  background-color: var(--hd-page-bg);
   color-scheme: light;
   overscroll-behavior-y: none;
 }
@@ -135,7 +136,7 @@ body {
   font-size:               clamp(9px, 0.72vw, 11.5px);
   line-height:             1.5;
   color:                   var(--hd-text);
-  background-color:        var(--hd-neutral);
+  background-color:        var(--hd-page-bg);
   -webkit-font-smoothing:  antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
@@ -791,6 +792,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
   --hd-surface:      #161B22;
   --hd-neutral:      #0D1117;
   --hd-neutral-alt:  #1C2230;
+  --hd-page-bg:      #0D1117;
   --hd-text:         #E6EDF3;
   --hd-muted:        #8B949E;
   --hd-faint:        #484F58;

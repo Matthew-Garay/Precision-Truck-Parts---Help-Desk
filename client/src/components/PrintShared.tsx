@@ -126,9 +126,14 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
 }
 
 /* ── PageFooter ─────────────────────────────────────────────────── */
-export function PageFooter({ right }: { right: string }) {
+export function PageFooter({ right, logoSrc }: { right: string; logoSrc?: string }) {
   return (
     <footer className="pr-page-footer">
+      {logoSrc && (
+        <span className="pr-footer-logo-wrap">
+          <img src={logoSrc} alt="Empresa Demo" className="pr-footer-logo" />
+        </span>
+      )}
       <span className="pr-footer-center-text">
         Empresa Demo
       </span>
