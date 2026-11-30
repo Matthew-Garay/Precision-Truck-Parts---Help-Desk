@@ -142,7 +142,7 @@ const MovimientoInventario = {
     return r.insertId;
   },
 
-  porInsumo: async (id_insumo, limite = 30) => {
+  porInsumo: async (id_insumo, limite = 30, offset = 0) => {
     const [rows] = await pool.query(
       `${SELECT_JOIN}
        WHERE m.id_insumo = ?
@@ -150,8 +150,8 @@ const MovimientoInventario = {
        -- ese orden, asi que ordenar por la fecha manual (que puede ser
        -- retroactiva) mostraria la cadena de existencias rota.
        ORDER BY m.id_movimiento DESC
-       LIMIT ?`,
-      [id_insumo, limite]
+       LIMIT ? OFFSET ?`,
+      [id_insumo, limite, offset]
     );
     return rows;
   },

@@ -537,8 +537,9 @@ export const getMovimientosInsumo = async (req, res) => {
   const id = parseInt(req.params.id);
   if (!Number.isFinite(id) || id <= 0) return res.status(400).json({ error: "ID inválido" });
   const limite = Math.min(Math.max(parseInt(req.query.limite) || 30, 1), 200);
+  const offset = Math.max(parseInt(req.query.offset) || 0, 0);
   try {
-    res.json(await MovimientoInventario.porInsumo(id, limite));
+    res.json(await MovimientoInventario.porInsumo(id, limite, offset));
   } catch (err) {
     res.status(500).json({ error: "Error al obtener los movimientos del insumo", ...errDetalle(err) });
   }

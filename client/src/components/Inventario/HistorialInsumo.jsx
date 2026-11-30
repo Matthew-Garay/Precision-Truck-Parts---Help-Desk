@@ -13,21 +13,43 @@ import { FS } from "../../utils/tipografia.js";
 import { fechaHora } from "../../utils/fechas.js";
 
 const COLOR_TIPO = { Entrada: "#16a34a", Salida: "#dc2626", Ajuste: "#d97706" };
+const PAGINA = 50;
 
 export default function HistorialInsumo({ idInsumo }) {
   const [filas, setFilas] = useState(null);
   const [error, setError] = useState("");
+  const [hayMas, setHayMas] = useState(false);
+  const [cargandoMas, setCargandoMas] = useState(false);
+
+  // Página de movimientos en orden de captura (más recientes primero).
+  const pedir = (offset) =>
+    apiFetch(`/api/solicitudes/insumos/${idInsumo}/movimientos?limite=${PAGINA}&offset=${offset}`)
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error("No se pudo cargar el historial"))))
+      .then(d => (Array.isArray(d) ? d : []));
 
   useEffect(() => {
     let vivo = true;
     setFilas(null);
     setError("");
-    apiFetch(`/api/solicitudes/insumos/${idInsumo}/movimientos?limite=50`)
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error("No se pudo cargar el historial"))))
-      .then(d => { if (vivo) setFilas(Array.isArray(d) ? d : []); })
+    setHayMas(false);
+    pedir(0)
+      .then(lista => { if (vivo) { setFilas(lista); setHayMas(lista.length === PAGINA); } })
       .catch(e => { if (vivo) setError(e.message || "No se pudo cargar el historial"); });
     return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idInsumo]);
+
+  const cargarMas = () => {
+    if (cargandoMas || !filas) return;
+    setCargandoMas(true);
+    pedir(filas.length)
+      .then(lista => {
+        setFilas(prev => [...(prev || []), ...lista]);
+        setHayMas(lista.length === PAGINA);
+      })
+      .catch(e => setError(e.message || "No se pudo cargar el historial"))
+      .finally(() => setCargandoMas(false));
+  };
 
   return (
     <section aria-label="Historial de movimientos" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -66,6 +88,15 @@ export default function HistorialInsumo({ idInsumo }) {
             );
           })}
         </ol>
+      )}
+
+      {!error && hayMas && (
+        <button type="button" onClick={cargarMas} disabled={cargandoMas}
+          style={{ alignSelf: "center", padding: "6px 14px", borderRadius: 6, border: "1px solid rgba(127,127,127,0.4)",
+            background: "transparent", color: "inherit", fontSize: FS.cuerpo, fontWeight: 700,
+            cursor: cargandoMas ? "wait" : "pointer", opacity: cargandoMas ? 0.6 : 1 }}>
+          {cargandoMas ? "Cargando…" : "Cargar más movimientos"}
+        </button>
       )}
     </section>
   );
