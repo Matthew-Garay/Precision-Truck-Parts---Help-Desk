@@ -1,5 +1,5 @@
 /*
- * EMPRESA DEMO — Design System CSS
+ * PRECISION HELPDESK — Design System CSS
  * Estrategia 60-30-10 · Atomic Design · Nielsen · Mobile-First
  *
  * PALETA:
@@ -17,7 +17,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Acento único — Naranja corporativo Empresa Demo ─── */
+  /* ── Acento único — Naranja corporativo Precision HelpDesk ─── */
   --color-primary:          #F97316;
   --color-primary-dark:     #D97706;
   --color-primary-light:    #FFF7ED;
@@ -53,7 +53,7 @@
   --radius-sm:    4px;   /* átomos: inputs, botones, badges */
   --radius-lg:    6px;   /* moléculas/organismos: cards, modales — enterprise */
 
-  /* ── Acento corporativo Empresa Demo ────────────── */
+  /* ── Acento corporativo Precision HelpDesk ────────────── */
   --color-brand-orange:      #F97316;
   --color-brand-orange-dark: #D97706;
 

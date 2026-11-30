@@ -1,7 +1,7 @@
 /**
  * LogoModal.jsx
  *
- * Logo pequeño de Empresa Demo para el encabezado de TODOS los
+ * Logo pequeño de Precision HelpDesk para el encabezado de TODOS los
  * modales del sistema. Elige solo la versión negra (tema claro) o blanca
  * (tema oscuro) a partir de ThemeContext, así que no hace falta pasarle el
  * tema. En encabezados con fondo oscuro fijo (p. ej. el visor de manuales)

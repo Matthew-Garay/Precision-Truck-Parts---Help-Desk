@@ -399,7 +399,7 @@ function PantallaEntrada() {
         <div className="text-center flex flex-col gap-1">
           <p className="text-white text-[16px] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
-            Empresa Demo
+            Precision HelpDesk
           </p>
           <p className="text-[10px] font-medium uppercase tracking-widest"
             style={{ color: "rgba(255,255,255,0.35)", animation: "slide-up 0.5s 0.28s ease-out both" }}>
@@ -873,7 +873,7 @@ export default function Login({ onLogin }) {
               {/* Divider + Footer */}
               <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
-                  © 2026 Empresa Demo
+                  © 2026 Precision HelpDesk
                 </p>
               </div>
             </div>

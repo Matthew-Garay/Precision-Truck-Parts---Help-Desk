@@ -47,7 +47,7 @@ export default function PantallaSalida() {
         <div className="text-center flex flex-col gap-1">
           <p className="text-white text-[16px] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
-            Empresa Demo
+            Precision HelpDesk
           </p>
           <p className="text-[10px] font-medium uppercase tracking-widest"
             style={{ color: "rgba(255,255,255,0.35)", animation: "slide-up 0.5s 0.28s ease-out both" }}>

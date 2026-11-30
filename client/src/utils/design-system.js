@@ -1,7 +1,7 @@
 /**
  * design-system.js
  *
- * Sistema de diseno centralizado de Empresa Demo HelpDesk.
+ * Sistema de diseno centralizado de Precision HelpDesk HelpDesk.
  * Define todos los tokens visuales, estilos de componentes atomicos,
  * moleculas, organismos y patrones de UX que se aplican en toda la aplicacion.
  *
@@ -18,7 +18,7 @@
  *   #16A34A - Confirmacion (operacion exitosa)
  *
  * Acento corporativo:
- *   Naranja #F47920 de Empresa Demo para CTAs corporativos
+ *   Naranja #F47920 de Precision HelpDesk para CTAs corporativos
  *   y elementos de identidad de marca.
  *
  * Heuristicas de Nielsen aplicadas:
@@ -94,7 +94,7 @@
  */
 import { FS } from './tipografia.js';
 // ================================================================
-//  EMPRESA DEMO — Design System
+//  PRECISION HELPDESK — Design System
 //  Atomic Design · Regla 60-30-10 · Heurísticas de Nielsen · Mobile-First
 // ================================================================
 //
@@ -153,11 +153,11 @@ export const ACCENT = {
   muted:  "rgba(249,115,22,0.12)",  // focus ring
 };
 
-// ── ACENTO CORPORATIVO (Empresa Demo) ────────────────────
+// ── ACENTO CORPORATIVO (Precision HelpDesk) ────────────────────
 // Naranja #F97316 para acciones primarias corporativas (CTA, botones principales)
 // Token unificado con themeTokens.js (LIGHT.orange / DARK.orange)
 export const BRAND = {
-  orange:      "#F97316",   // Empresa Demo — naranja corporativo
+  orange:      "#F97316",   // Precision HelpDesk — naranja corporativo
   orangeDark:  "#D97706",   // hover (idéntico a themeTokens.LIGHT.orangeDark)
   orangeLight: "#FFF7ED",   // bg sutil
   orangeMuted: "rgba(249,115,22,0.12)",  // focus ring / highlight

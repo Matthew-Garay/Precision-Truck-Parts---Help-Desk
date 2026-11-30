@@ -606,7 +606,7 @@ export default function ManualesAdmin({ T }) {
             <div>
               <p style={{ fontSize: FS.etiqueta, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase",
                 color: isDark ? "rgba(255,255,255,0.32)" : SLATE[400], margin: 0 }}>
-                Empresa Demo
+                Precision HelpDesk
               </p>
               <p style={{ fontSize: FS.enfasis, fontWeight: 700, color: isDark ? "rgba(255,255,255,0.58)" : SLATE[600], margin: 0 }}>
                 Centro de Conocimientos

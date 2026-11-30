@@ -1,6 +1,6 @@
 -- =============================================================================
 -- esquema-normalizado.sql — Esquema PROPUESTO (normalizado y auditado)
--- Mesa de ayuda de Soporte Técnico · Empresa Demo
+-- Mesa de ayuda de Soporte Técnico · Precision HelpDesk
 --
 -- Motor: MySQL 8.0 (InnoDB, utf8mb4_unicode_ci). Notas para PostgreSQL al final.
 --

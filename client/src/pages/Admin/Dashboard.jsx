@@ -352,7 +352,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
                 </h1>
               </div>
               <p className="hidden sm:block text-[9px] font-medium ml-3 truncate" style={{ color: T.textMuted }}>
-                Panel de Administración - Empresa Demo, Parts and Accesorios, S.A de C.V.
+                Panel de Administración
               </p>
             </div>
           </div>

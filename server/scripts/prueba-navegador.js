@@ -142,7 +142,7 @@ await revisar("Personal - Areas", ADMIN, "/admin/personal", async (page) => {
   return (incluye(t, "Áreas de los puestos") && incluye(t, "Sin área")) || "la ventana de áreas no cargó";
 });
 
-// Pantallas que necesitan un ticket y una solicitud (los pone prueba-navegador-demo.js).
+// Pantallas que necesitan un ticket y una solicitud (los debe crear el entorno de pruebas).
 /** Clic en el elemento más interno que contenga `frase` (las tarjetas del tablero son <div> con onClick). */
 const clicTexto = async (page, frase) => {
   const ok = await page.evaluate((f) => {

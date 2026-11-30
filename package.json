@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Sistema integral de gestión de tickets de soporte técnico, solicitudes de insumos, control de inventario, acceso a manuales técnicos y seguimiento de incidencias para Empresa Demo",
+  "description": "Sistema integral de gestión de tickets de soporte técnico, solicitudes de insumos, control de inventario, acceso a manuales técnicos y seguimiento de incidencias para Precision HelpDesk",
   "workspaces": [
     "server",
     "client"
@@ -25,7 +25,7 @@
     "test": "npm test -w server && npm test -w client",
     "test:server": "npm test -w server",
     "test:client": "npm test -w client",
-    "test:navegador": "node --import ./server/load-env.js server/scripts/prueba-navegador-demo.js",
+    "test:navegador": "node --import ./server/load-env.js server/scripts/prueba-navegador.js",
     "lint": "eslint server client/src client/tests client/vite.config.js eslint.config.js",
     "lint:fix": "eslint --fix server client/src client/tests client/vite.config.js eslint.config.js"
   },
