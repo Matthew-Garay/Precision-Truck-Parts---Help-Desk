@@ -231,7 +231,9 @@ export default function Modal({
         <div
           style={{
             padding: noBodyPadding ? 0 : "16px 18px",
-            overflowY: "auto", flex: 1,
+            /* minHeight 0 permite que el body (y no el diálogo) sea el que hace scroll */
+            overflowY: "auto", flex: "1 1 auto", minHeight: 0,
+            overscrollBehavior: "contain",
             fontSize: FS.enfasis, lineHeight: "1.55",
             color: bodyColor,
           }}

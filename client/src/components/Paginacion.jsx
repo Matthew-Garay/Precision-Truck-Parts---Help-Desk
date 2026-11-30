@@ -62,7 +62,8 @@ export default function Paginacion({
   // ─── Estilos (compactos: 28 px de alto, texto 11–12 px) ───
   const contenedor = {
     borderTop: `1px solid ${border}`,
-    padding: "6px 12px",
+    /* Margen inferior propio: la barra nunca toca el borde de la página ni de la tabla */
+    padding: "10px 16px 16px",
     flexShrink: 0,
     background: surface,
     display: "flex",
