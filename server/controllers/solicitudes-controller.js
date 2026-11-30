@@ -113,7 +113,7 @@ import MovimientoInventario from '../services/movimiento-inventario.js';
 import { getIO } from '../config/socket-instance.js';
 import pool      from '../config/db.js';
 import { esSoporteOAdmin } from '../middlewares/auth-middleware.js';
-import { STOCK_BAJO } from '../utils/stock.js';
+import { insumosConStockCritico } from '../services/alertas-stock.js';
 import { errDetalle, esAdmin, toPosId, validarRutaSucursales } from './comun.js';
 import Unidad from '../services/unidad.js';
 
@@ -631,11 +631,7 @@ export const actualizarEstatusSolicitud = async (req, res) => {
         if (aDescontar.length > 0) {
           try {
             const idsInsumos = [...new Set(aDescontar.map(r => r.id_insumo))];
-            const [rows] = await pool.query(
-              `SELECT i.id_insumo, i.nombre, i.stock, i.imagen_url
-               FROM insumo i WHERE i.id_insumo IN (?) AND i.stock <= ?`,
-              [idsInsumos, STOCK_BAJO]
-            );
+            const rows = await insumosConStockCritico(pool, idsInsumos);
             const io = getIO();
             rows.forEach(ins => io.to("admins").emit("insumo:stock_critico", {
               id_insumo: ins.id_insumo, nombre: ins.nombre, stock: ins.stock,

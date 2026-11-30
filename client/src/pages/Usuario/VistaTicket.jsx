@@ -237,8 +237,12 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
   useEffect(() => { cargarSolucion(); }, [cargarSolucion]);
 
   const subirSolucion = async (e) => {
-    const archivos = Array.from(e.target.files || []).slice(0, 4);
+    const todos = Array.from(e.target.files || []);
     e.target.value = "";
+    // Límite de peso antes de subir: el servidor también lo valida (25 MB por foto).
+    const grandes = todos.filter(f => f.size > 25 * 1024 * 1024);
+    if (grandes.length) { setErrorSol(`Estas fotos pesan más de 25 MB: ${grandes.map(f => f.name).join(", ")}`); return; }
+    const archivos = todos.slice(0, 4);
     if (archivos.length === 0) return;
     setSubiendoSol(true); setErrorSol("");
     try {

@@ -159,7 +159,9 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
       if (nuevasEv.length > 0) {
         const fd = new FormData();
         nuevasEv.forEach(ev => fd.append("evidencias", ev.file, ev.name));
-        await apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes`, { method:"POST", body:fd }).catch(()=>{});
+        // Si el técnico cierra el ticket, estas fotos son la evidencia de la solución.
+        const tipo = esAdmin && esCierre ? "solucion" : "incidencia";
+        await apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes?tipo=${tipo}`, { method:"POST", body:fd }).catch(()=>{});
       }
 
       onGuardado({

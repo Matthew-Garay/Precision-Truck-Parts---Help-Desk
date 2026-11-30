@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCw } from "lucide-rea
 import pdfjs, { PDFJS_PARAMS } from '../utils/pdfjs.js';
 
 import { FS } from '../utils/tipografia.js';
+import { guardarPortadaDesdePdf } from '../hooks/use-pdf-cover.js';
 export default function PdfViewer({ url, isDark }) {
   const canvasRef   = useRef(null);
   const renderTask  = useRef(null);
@@ -57,6 +58,8 @@ export default function PdfViewer({ url, isDark }) {
         const pdf = await loadingTask.promise;
         if (cancelled) { await loadingTask.destroy(); return; }
         pdfRef.current = pdf;
+        // Primera apertura: guarda la portada para que la lista la muestre al instante.
+        guardarPortadaDesdePdf(pdf, url);
         numPagesRef.current = pdf.numPages;
         setNumPages(pdf.numPages);
         // Ajustar scale al ancho del contenedor

@@ -103,7 +103,7 @@ import authRoutes        from './routes/auth-routes.js';
 import ticketsRoutes     from './routes/tickets-routes.js';
 import solicitudesRoutes from './routes/solicitudes-routes.js';
 import manualesRoutes    from './routes/manuales-routes.js';
-import { STOCK_BAJO }    from './utils/stock.js';
+import { insumosConStockCritico } from './services/alertas-stock.js';
 
 const REQUIRED_ENV = ["JWT_SECRET", "DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const RUNTIME_REQUIRED = process.env.NODE_ENV === "production"
@@ -186,11 +186,7 @@ io.on("connection", async (socket) => {
     const hoy = new Date().toLocaleDateString("en-CA");
     if (stockEnviadoHoy.get(id_empleado) === hoy) return;
 
-    const [criticos] = await pool.query(
-      `SELECT id_insumo, nombre, stock, imagen_url
-       FROM insumo WHERE stock <= ? ORDER BY stock ASC, nombre ASC`,
-      [STOCK_BAJO]
-    );
+    const criticos = await insumosConStockCritico(pool);
     if (criticos.length === 0) return;
 
     criticos.forEach(ins => {
@@ -303,7 +299,8 @@ app.use("/storage", (req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
   }
   if (/\.(jpg|jpeg|png|gif|webp|pdf)$/i.test(req.path)) {
-    res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+    // Manuales requieren sesión: caché solo del navegador, nunca compartida.
+    res.setHeader("Cache-Control", req.path.startsWith("/Manuales/") ? "private, max-age=3600" : "public, max-age=604800, immutable");
   }
   next();
 }, express.static(path.resolve(__dirname, "../storage")));

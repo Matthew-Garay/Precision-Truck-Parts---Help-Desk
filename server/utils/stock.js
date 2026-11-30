@@ -19,3 +19,19 @@ export const SQL_DISPONIBILIDAD = (alias = "i") => `CASE
            WHEN ${alias}.stock <= ${STOCK_BAJO} THEN 'Stock bajo'
            ELSE 'Disponible'
          END`;
+
+/**
+ * Categorías cuyos insumos NO generan alertas de stock crítico (notificaciones).
+ * Comparación sin distinguir mayúsculas. "Adquisición" y "Préstamo de equipo" son
+ * la misma categoría en la base ("Adquisición/Préstamo de Equipo").
+ * Úsese con: NOT EXISTS (SELECT 1 FROM categoria c WHERE c.id_categoria = i.id_categoria AND LOWER(c.nombre_categoria) IN (?))
+ */
+export const CATEGORIAS_SIN_ALERTA = [
+  "impresoras",
+  "adquisición/préstamo de equipo",
+  "adquisicion/prestamo de equipo",
+  "préstamo de equipo",
+  "adquisición",
+  "infraestructura de conectividad y redes",
+  "mantenimiento",
+];
