@@ -9,7 +9,7 @@
     "start": "node --import ./load-env.js server.js",
     "dev": "node --import ./load-env.js server.js",
     "probar:correo": "node --import ./load-env.js scripts/probar-correo.js",
-    "test": "node --test --test-concurrency=1 tests/"
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
