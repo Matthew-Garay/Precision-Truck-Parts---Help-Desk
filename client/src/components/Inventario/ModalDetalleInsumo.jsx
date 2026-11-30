@@ -23,6 +23,7 @@ import { FS } from '../../utils/tipografia.js';
 import LogoModal from '../LogoModal.jsx';
 import { colorStock } from '../../utils/stock.js';
 import PiezasSerie from './PiezasSerie.jsx';
+import HistorialInsumo from './HistorialInsumo.jsx';
 const ORANGE = "var(--color-primary)";
 
 const ESTADO_META = {
@@ -320,6 +321,9 @@ export default function ModalDetalleInsumo({ insumo, onClose, T, ocultarStock = 
 
             {/* Piezas con número de serie (solo administración, en Inventario) */}
             {gestionarPiezas && <PiezasSerie insumo={insumo} T={T} onCambio={onCambio} />}
+
+            {/* Historial: solo en la vista de administración (muestra stock) */}
+            {!ocultarStock && <HistorialInsumo idInsumo={insumo.id_insumo} />}
 
             {/* ── Descripción ── */}
             <div>

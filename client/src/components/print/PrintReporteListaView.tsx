@@ -146,7 +146,7 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
       <span style={{ fontFamily: "monospace", fontSize: "7pt", color: "var(--pr-ink)" }}>{s.folio_solicitud}</span>,
       <div>
         <div style={{ fontSize: "7.5pt", color: "var(--pr-ink)" }}>{s.nombre_empleado || "—"}</div>
-        <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)" }}>{s.nombre_departamento || "—"}</div>
+        {s.nombre_departamento && <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)" }}>{s.nombre_departamento}</div>}
       </div>,
       <span style={{ fontSize: "7pt", color: "var(--pr-muted)" }}>{s.nombre_sucursal || "—"}</span>,
       // Ruta del material elegida por el administrador (origen → destino)

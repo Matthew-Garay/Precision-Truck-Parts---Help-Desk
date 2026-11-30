@@ -21,9 +21,19 @@ import pdfjs, { PDFJS_PARAMS } from '../utils/pdfjs.js';
 const cache    = new Map(); // url → objectURL | null
 const inflight = new Map(); // url → Promise
 
+// Portadas ya dibujadas, guardadas en el navegador: al volver a la página no
+// se vuelve a descargar ni a renderizar ningún PDF.
+const LS_PREFIX = "ptp_portada:";
+function leerPortada(url) { try { return localStorage.getItem(LS_PREFIX + url); } catch { return null; } }
+function guardarPortada(url, dataUrl) {
+  try { localStorage.setItem(LS_PREFIX + url, dataUrl); } catch { /* sin espacio o modo privado */ }
+}
+
 async function renderCover(url) {
   if (cache.has(url))    return cache.get(url);
   if (inflight.has(url)) return inflight.get(url);
+  const guardada = leerPortada(url);
+  if (guardada) { cache.set(url, guardada); return guardada; }
 
   const promise = (async () => {
     try {
@@ -61,11 +71,10 @@ async function renderCover(url) {
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
       await task.destroy();
 
-      const objectUrl = await new Promise((resolve, reject) =>
-        canvas.toBlob(b => b ? resolve(URL.createObjectURL(b)) : reject(), "image/jpeg", 0.85)
-      );
-      cache.set(url, objectUrl);
-      return objectUrl;
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      guardarPortada(url, dataUrl);
+      cache.set(url, dataUrl);
+      return dataUrl;
     } catch (err) {
       console.error("[usePdfCover] Error rendering cover:", err);
       cache.set(url, null);

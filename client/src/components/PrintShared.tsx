@@ -153,9 +153,6 @@ export function PageFooter({ right, logoSrc }: { right: string; logoSrc?: string
           <img src={logoSrc} alt="Precision HelpDesk" className="pr-footer-logo" />
         </span>
       )}
-      <span className="pr-footer-center-text">
-        Empresa Demo
-      </span>
       <span className="pr-footer-side pr-footer-right-text">{right}</span>
     </footer>
   );
@@ -267,7 +264,6 @@ export function Firma({ nombre, rol, placeholder = false }: {
         {nombre?.trim() ? nombre : "\u00a0"}
       </span>
       <span className="pr-signature-role">{rol}</span>
-      <span className="pr-signature-role">Empresa Demo</span>
     </div>
   );
 }
