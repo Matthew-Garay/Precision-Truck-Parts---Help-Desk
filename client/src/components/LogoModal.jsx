@@ -24,7 +24,7 @@ export default function LogoModal({ alto = 20, claro, style }) {
   return (
     <img
       src={oscuro ? "/assets/img/logo blanco.png" : "/assets/img/logo negro.png"}
-      alt="Empresa Demo"
+      alt="HelpDesk TI"
       draggable={false}
       style={{ height: alto, width: "auto", objectFit: "contain", flexShrink: 0,
                opacity: oscuro ? 0.85 : 0.75, userSelect: "none", ...style }}

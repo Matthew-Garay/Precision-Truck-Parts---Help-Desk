@@ -75,7 +75,7 @@ function SidebarContent({ T, activo, onNavigate, onClose, onLogout }) {
       <div className="flex flex-col items-center justify-center px-4"
         style={{ borderBottom: `1px solid rgba(255,255,255,0.06)`, paddingTop: "clamp(16px,2.5vh,28px)", paddingBottom: "clamp(14px,2vh,24px)" }}>
         <button onClick={() => onNavigate("/admin/dashboard")} className="focus:outline-none" style={{ cursor: "pointer" }}>
-          <img src="/assets/img/logo.png" alt="HD"
+          <img src="/assets/img/logo.png" alt="HelpDesk TI"
             className="object-contain"
             style={{ height: "clamp(72px,10vh,110px)", width: "auto", maxWidth: "200px", mixBlendMode: "screen" }} />
         </button>

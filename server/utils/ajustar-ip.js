@@ -7,7 +7,7 @@
  * enlaces de los correos y el regreso de Zoho fallan. Aquí, si la IP del .env
  * ya no está en esta PC pero hay otra en la MISMA red (mismos 3 primeros
  * números, p. ej. 192.168.0.x), se reemplaza en memoria y se avisa en la
- * consola. Una IP de otra red (VPN como Radmin 26.x) nunca se toma.
+ * consola. Una IP de otra red (por ejemplo, una VPN) nunca se toma.
  *
  * Lo definitivo sigue siendo reservar la IP en el router. Zoho además necesita
  * la dirección nueva registrada en su consola.

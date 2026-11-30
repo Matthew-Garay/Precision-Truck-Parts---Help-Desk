@@ -65,8 +65,8 @@ function resolverAppUrl(_req) {
     return process.env.APP_URL.replace(/\/+$/, "");
   }
   // Sin APP_URL solo puede ser desarrollo local (en producción server.js exige
-  // APP_URL al arrancar). IP de red local del servidor (según .env).
-  return "http://192.168.0.23:5173";
+  // APP_URL al arrancar), así que basta con localhost.
+  return "http://localhost:5173";
 }
 
 /**

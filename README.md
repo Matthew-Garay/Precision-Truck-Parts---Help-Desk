@@ -1,12 +1,15 @@
 <p align="center">
-  <img src="client/public/assets/img/logo.png" alt="Empresa Demo" width="140">
+  <img src="client/public/assets/img/logo negro.png" alt="HelpDesk TI" width="320">
 </p>
 
-<h1 align="center">Mesa de Ayuda · Empresa Demo</h1>
+<p align="center">
+  Mesa de ayuda, solicitudes de insumos e inventario de TI con trazabilidad completa.<br>
+  En prueba piloto en el área de TI de una empresa de autopartes (nombre omitido por confidencialidad).
+</p>
 
 <p align="center">
-  Plataforma interna de soporte técnico, solicitudes de insumos y control de inventario<br>
-  para <b>Empresa Demo</b>
+  <a href="https://github.com/Matthew-Garay/HelpDesk-TI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Matthew-Garay/HelpDesk-TI/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue">
 </p>
 
 <p align="center">
@@ -378,6 +381,5 @@ Internet ──HTTPS──▶ Caddy :443 ──▶ Node 127.0.0.1:3001 ──▶
 ---
 
 <p align="center">
-  Desarrollado por <b>Matthew Garay</b> · Departamento de Tecnologías de la Información<br>
-  Empresa Demo · Uso interno
+  Desarrollado por <b>Matthew Garay</b> · Departamento de Tecnologías de la Información
 </p>

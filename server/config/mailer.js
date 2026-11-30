@@ -232,7 +232,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
               `</p>` +
 
               `<p class="r-t-sub" style="margin:0 0 24px 0;font-size:13px;line-height:1.75;color:#444444;text-align:left;">` +
-                `Hemos recibido una solicitud para restablecer la contrasena de tu cuenta en Empresa Demo - HelpDesk. Para continuar, utiliza el siguiente codigo de verificacion:` +
+                `Hemos recibido una solicitud para restablecer la contrasena de tu cuenta en HelpDesk TI. Para continuar, utiliza el siguiente codigo de verificacion:` +
               `</p>` +
 
               `<p style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:#111111;text-align:center;letter-spacing:0;">${codigoStr}</p>` +

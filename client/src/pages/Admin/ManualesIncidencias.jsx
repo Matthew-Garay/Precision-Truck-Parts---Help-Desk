@@ -599,7 +599,7 @@ export default function ManualesAdmin({ T }) {
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <img
               src={isDark ? "/assets/img/logo%20blanco.png" : "/assets/img/logo%20negro.png"}
-              alt="Empresa Demo"
+              alt="HelpDesk TI"
               style={{ height: 48, objectFit: "contain", flexShrink: 0 }}
             />
             <div style={{ width: 1, height: 40, background: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.10)", flexShrink: 0 }} />

@@ -120,7 +120,7 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
   return (
     <header className="pr-page-header">
       <div className="pr-header-logo">
-        <img src={logoSrc} alt="Empresa Demo" className="pr-logo-img" />
+        <img src={logoSrc} alt="HelpDesk TI" className="pr-logo-img" />
       </div>
       <div className="pr-header-center">
         {titulo    && <span className="pr-header-doc">{titulo}</span>}
@@ -150,7 +150,7 @@ export function PageFooter({ right, logoSrc }: { right: string; logoSrc?: string
     <footer className="pr-page-footer">
       {logoSrc && (
         <span className="pr-footer-logo-wrap">
-          <img src={logoSrc} alt="Empresa Demo" className="pr-footer-logo" />
+          <img src={logoSrc} alt="HelpDesk TI" className="pr-footer-logo" />
         </span>
       )}
       <span className="pr-footer-center-text">

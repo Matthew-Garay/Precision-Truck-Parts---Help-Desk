@@ -22,7 +22,7 @@ describe("componentes separados", () => {
     ];
     render(<TablaEmpleados empleados={empleados} filtrosKey="x" T={T} isDark={false}
       onEditar={() => {}} onHistorial={() => {}} onToggleEstatus={() => {}} onEliminar={() => {}} />);
-    expect(screen.getAllByText(/ana@hd\.com\.mx/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ana@empresa\.test/).length).toBeGreaterThan(0);
   });
 
   test("un insumo del carrito cambia su cantidad y nunca baja de 1", () => {
