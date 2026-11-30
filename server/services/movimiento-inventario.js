@@ -76,7 +76,7 @@ const FROM_JOIN = `
 const SELECT_JOIN = `
   SELECT m.id_movimiento, m.tipo, m.cantidad, m.stock_anterior, m.stock_nuevo,
          m.id_sucursal_origen, m.id_sucursal_destino, m.id_solicitud, m.id_salida,
-         m.id_empleado, m.fecha, m.fecha_registro,
+         m.id_empleado, m.uso, m.fecha, m.fecha_registro,
          COALESCE(m.motivo,
            CASE
              WHEN sa.id_salida IS NOT NULL THEN CONCAT('[', sa.folio_salida, '] Salida interna',
@@ -108,15 +108,6 @@ const SELECT_JOIN = `
          sa.id_responsable,
          COALESCE(${NOMBRE("er")}, sa.responsable_texto) AS nombre_responsable
   ${FROM_JOIN}`;
-
-/** Categorías de insumo que cuentan como consumo de SOPORTE (reparaciones e instalaciones). */
-export const CATEGORIAS_SOPORTE = [
-  "Herramientas",
-  "Herramientas de Diagnóstico y Mantenimiento",
-  "Accesorios de Energía",
-  "Etiquetas",
-  "Infraestructura de Conectividad y Redes",
-];
 
 const MovimientoInventario = {
 
@@ -254,7 +245,7 @@ const MovimientoInventario = {
    *   totales    { piezas, operaciones, insumos, meses }
    */
   consumo: async ({ desde, hasta, ambito = "todos" }) => {
-    // "soporte": lo que gasta el técnico en reparaciones e instalaciones.
+    // "soporte": consumo interno de Soporte Técnico (reparaciones, instalaciones, preventivo), no entregas a usuarios.
     const esSoporte = ambito === "soporte";
     const [rows] = await pool.query(
       `SELECT DATE_FORMAT(m.fecha, '%Y-%m') AS mes,
@@ -265,7 +256,6 @@ const MovimientoInventario = {
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
          FROM movimiento_inventario m
          JOIN insumo i               ON i.id_insumo = m.id_insumo
-         LEFT JOIN categoria cat     ON cat.id_categoria = i.id_categoria
          LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
          LEFT JOIN departamento dsa  ON dsa.id_departamento = esa.id_departamento
@@ -279,10 +269,10 @@ const MovimientoInventario = {
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
-          ${esSoporte ? "AND cat.nombre_categoria IN (?)" : ""}
+          ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
         GROUP BY mes, m.id_insumo, area, sucursal
         ORDER BY mes, piezas DESC`,
-      esSoporte ? [desde, hasta, CATEGORIAS_SOPORTE] : [desde, hasta]
+      [desde, hasta]
     );
 
     // Meses del rango (para que los meses sin consumo aparezcan con 0).
@@ -390,14 +380,13 @@ const MovimientoInventario = {
          LEFT JOIN area aa            ON aa.id_area = d.id_area
          LEFT JOIN sucursal sd        ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal se        ON se.id_sucursal = e.id_sucursal
-         LEFT JOIN categoria cat      ON cat.id_categoria = i.id_categoria
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
-          ${esSoporte ? "AND cat.nombre_categoria IN (?)" : ""}
+          ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
         GROUP BY grupo, m.id_insumo, dia
         ORDER BY grupo, m.id_insumo, dia`,
-      esSoporte ? [desde, hasta, CATEGORIAS_SOPORTE] : [desde, hasta]
+      [desde, hasta]
     );
     const DIA = 86400000;
     const aFecha = (s) => { const [y, mo, d] = s.split("-").map(Number); return new Date(y, mo - 1, d); };

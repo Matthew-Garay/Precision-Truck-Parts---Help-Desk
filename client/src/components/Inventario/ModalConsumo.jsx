@@ -178,7 +178,7 @@ export default function ModalConsumo({ T, onClose }) {
         {/* Periodo */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
           <button onClick={() => setAmbito("todos")} style={chip(ambito === "todos")}>Todo el consumo</button>
-          <button onClick={() => setAmbito("soporte")} style={chip(ambito === "soporte")}>Soporte</button>
+          <button onClick={() => setAmbito("soporte")} style={chip(ambito === "soporte")}>Consumo interno de soporte</button>
           {PERIODOS.map(([n, l]) => <button key={n} onClick={() => elegirPeriodo(n)} style={chip(periodo === n)}>{l}</button>)}
           <button onClick={() => setPeriodo(0)} style={chip(periodo === 0)}>Fechas…</button>
           {periodo === 0 && (

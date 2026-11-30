@@ -166,6 +166,7 @@ CREATE TABLE `movimiento_inventario` (
   `id_movimiento` int NOT NULL AUTO_INCREMENT,
   `id_insumo` int NOT NULL,
   `tipo` enum('Entrada','Salida','Ajuste') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `uso` enum('entrega','soporte_interno') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'entrega' COMMENT 'entrega a usuario o consumo interno de Soporte Técnico',
   `cantidad` int NOT NULL,
   `stock_anterior` int NOT NULL DEFAULT '0',
   `stock_nuevo` int NOT NULL DEFAULT '0',
