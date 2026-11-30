@@ -82,6 +82,14 @@ export async function exportarExcel(datos) {
   wb.created = new Date();
 
   const ws = wb.addWorksheet("Inventario", { views: [{ state: "frozen", ySplit: 5 }] });
+  // Impresión: horizontal, todas las columnas en el ancho de la hoja, encabezado
+  // de tabla repetido en cada hoja y número de página al pie.
+  ws.pageSetup = {
+    orientation: "landscape", paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+    margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.25 },
+    printTitlesRow: "5:5",
+  };
+  ws.headerFooter = { oddFooter: "&L&8Precision HelpDesk · Inventario de insumos&R&8Página &P de &N" };
 
   const NAVY   = "FF0F172A";
   const TEAL_X = "FF0D9488";
@@ -200,7 +208,9 @@ export async function exportarExcel(datos) {
       i.descripcion || "",         // J
       i.etiqueta || "",            // K
     ]);
-    row.height = IMG_ROW_H;
+    // Altura según la descripción (antes fija: el texto largo se cortaba).
+    const lineasDesc = Math.ceil(String(i.descripcion || "").length / 48);
+    row.height = Math.min(120, Math.max(IMG_ROW_H, lineasDesc * 13 + 8));
 
     row.eachCell({ includeEmpty: true }, (cell, colNum) => {
       cell.fill      = { type: "pattern", pattern: "solid", fgColor: { argb: bgArgb } };

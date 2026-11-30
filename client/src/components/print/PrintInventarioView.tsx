@@ -27,6 +27,7 @@ interface InsumoRow {
   disponibilidad?: string | null;
   stock?: number | null;
   descripcion?: string | null;
+  etiqueta?: string | null;
   imagen_url?: string | null;
 }
 
@@ -124,6 +125,7 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
               <tr>
                 <th className="pr-inv-th">Imagen</th>
                 <th className="pr-inv-th">Nombre</th>
+                <th className="pr-inv-th">Serie · Etiqueta</th>
                 <th className="pr-inv-th">Categoría</th>
                 <th className="pr-inv-th">Estado</th>
                 <th className="pr-inv-th">Stock</th>
@@ -132,7 +134,7 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
             <tbody>
               {datos.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: 20, textAlign: "center", color: "var(--pr-faint)", fontStyle: "italic", fontSize: "7.5pt" }}>
+                  <td colSpan={6} style={{ padding: 20, textAlign: "center", color: "var(--pr-faint)", fontStyle: "italic", fontSize: "7.5pt" }}>
                     Sin registros con los filtros actuales.
                   </td>
                 </tr>
@@ -164,6 +166,11 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
                         </div>
                       </div>
                     </td>
+                    {/* Serie y etiqueta: lo que se usa para localizar el equipo físicamente */}
+                    <td className="pr-inv-td">
+                      <div style={{ fontSize: "7pt", color: "var(--pr-ink)", lineHeight: 1.35, fontFamily: "monospace" }}>{i.num_serie || "—"}</div>
+                      <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)", lineHeight: 1.35 }}>{i.etiqueta ? `Etiq. ${i.etiqueta}` : ""}</div>
+                    </td>
                     {/* Categoría — chip con el mismo color que en pantalla */}
                     <td className="pr-inv-td">
                       {i.nombre_categoria ? (
@@ -187,6 +194,7 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
                           <div style={{ width: `${stockPct}%`, height: "100%", background: nivelColor, borderRadius: "99px" }} />
                         </div>
                       </div>
+                      {i.disponibilidad && <div style={{ fontSize: "6pt", color: "var(--pr-muted)", marginTop: 2, textAlign: "right" }}>{i.disponibilidad}</div>}
                     </td>
                   </tr>
                 );

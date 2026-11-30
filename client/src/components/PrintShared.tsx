@@ -144,7 +144,7 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
 }
 
 /* ── PageFooter ─────────────────────────────────────────────────── */
-export function PageFooter({ right, logoSrc }: { right: string; logoSrc?: string }) {
+export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: string; logoSrc?: string }) {
   return (
     <footer className="pr-page-footer">
       {logoSrc && (
