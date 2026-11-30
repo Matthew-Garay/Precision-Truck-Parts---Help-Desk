@@ -105,6 +105,18 @@ export { API_ROUTES };
 let _token = null;
 
 export const getToken   = () => _token ?? localStorage.getItem("_tk") ?? null;
+
+/** URL de un archivo protegido (manuales): exige sesión; el token va en ?t=. */
+export const urlProtegido = (ruta) => {
+  const t = getToken();
+  return `${API_BASE}${ruta}${t ? `?t=${encodeURIComponent(t)}` : ""}`;
+};
+
+/** URL de una foto de ticket: exige sesión; el token va en ?t= porque <img> no envía cabeceras. */
+export const urlEvidencia = (folio, nombre) => {
+  const t = getToken();
+  return `${API_BASE}/storage/Evidencias_Tickets/${encodeURIComponent(folio)}/${nombre}${t ? `?t=${encodeURIComponent(t)}` : ""}`;
+};
 export const setToken   = (t) => { _token = t; if (t) localStorage.setItem("_tk", t); else localStorage.removeItem("_tk"); };
 export const clearToken = () => { _token = null; localStorage.removeItem("_tk"); };
 

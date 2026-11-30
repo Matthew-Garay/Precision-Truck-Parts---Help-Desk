@@ -31,7 +31,7 @@ import {
   Trash2, Pencil, Download, Eye, Tag, Clock, AlertTriangle,
   LayoutGrid, List, ChevronUp, ChevronDown,
 } from "lucide-react";
-import API, { apiFetch, API_ROUTES } from '../../services/api-client.js';
+import API, { apiFetch, API_ROUTES, urlProtegido } from '../../services/api-client.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 import { usePdfCover } from '../../hooks/use-pdf-cover.js';
 import { RADIUS, SLATE, SEMANTIC } from '../../utils/design-system.js';
@@ -320,7 +320,7 @@ const FilaThumb = memo(function FilaThumb({ pdfUrl, isDark, onClick }) {
 // ── Tarjeta fila vista lista (Admin) ─────────────────────────────
 function CardManualFila({ m, T, onVer, onEditar, onEliminar }) {
   const isDark = T.isDark;
-  const pdfUrl = `${API}${m.url}`;
+  const pdfUrl = urlProtegido(m.url);
   const fecha = m.fecha_cambio
     ? fechaCorta(m.fecha_cambio)
     : null;
@@ -387,7 +387,7 @@ function CardManualFila({ m, T, onVer, onEditar, onEliminar }) {
 // ── Tarjeta de manual (Admin) ─────────────────────────────────────
 function CardManual({ m, T, onVer, onEditar, onEliminar }) {
   const isDark = T.isDark;
-  const pdfUrl = `${API}${m.url}`;
+  const pdfUrl = urlProtegido(m.url);
   const fecha  = m.fecha_cambio
     ? fechaCorta(m.fecha_cambio)
     : null;

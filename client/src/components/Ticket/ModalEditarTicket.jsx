@@ -8,7 +8,7 @@
 import { useState, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import Modal from '../Modal.jsx';
-import { apiFetch, textoError, textoExcepcion } from '../../services/api-client.js';
+import { apiFetch, textoError, textoExcepcion, urlEvidencia } from '../../services/api-client.js';
 import { FS } from '../../utils/tipografia.js';
 
 
@@ -311,7 +311,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
                     const marcada = eliminarEv.includes(nombre);
                     return (
                       <div key={nombre} className="relative" style={{width:72,height:72}}>
-                        <img src={`/storage/Evidencias_Tickets/${ticket.folio_ticket}/${nombre}`}
+                        <img src={urlEvidencia(ticket.folio_ticket, nombre)}
                           alt={nombre} className="w-full h-full object-cover rounded-xl"
                           style={{border:`2px solid ${marcada?"#dc2626":isDark?"rgba(255,255,255,0.12)":T.border}`,opacity:marcada?0.4:1,transition:"all .2s"}}/>
                         <button type="button" onClick={()=>toggleEliminar(nombre)}

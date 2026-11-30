@@ -29,7 +29,7 @@ import {
   FileText, Inbox, Tag, Search,
   HardDrive, Wifi, Monitor, Cpu, Settings,
 } from "lucide-react";
-import API, { apiFetch } from '../../services/api-client.js';
+import API, { apiFetch, urlProtegido } from '../../services/api-client.js';
 import { RADIUS, SLATE } from '../../utils/design-system.js';
 import { usePdfCover } from '../../hooks/use-pdf-cover.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
@@ -59,7 +59,7 @@ function getCatKey(nombre = "") {
 // ── Drawer visor PDF con <iframe> ─────────────────────────────────
 function DrawerVisor({ manual, T, onClose }) {
   const isDark = T.isDark;
-  const pdfUrl = `${API}${manual.url}`;
+  const pdfUrl = urlProtegido(manual.url);
   const nombre = manual.nombre;
   return (
     <>
@@ -135,7 +135,7 @@ function PdfThumb({ url, isDark }) {
 // ── Tarjeta de manual ─────────────────────────────────────────────
 function CardManual({ m, T, onVer }) {
   const isDark = T.isDark;
-  const pdfUrl = `${API}${m.url}`;
+  const pdfUrl = urlProtegido(m.url);
   const fecha  = m.fecha_cambio
     ? fechaCorta(m.fecha_cambio)
     : null;

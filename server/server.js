@@ -93,6 +93,7 @@ import helmet            from "helmet";
 import jwt               from "jsonwebtoken";
 import path              from "path";
 import pool              from './config/db.js';
+import { RUTA_EVIDENCIAS, verEvidencia, tokenEnUrl } from './middlewares/evidencia-acceso.js';
 import { requireAuth }   from './middlewares/auth-middleware.js';
 import { setIO }         from './config/socket-instance.js';
 import { smtpConfigurado } from './config/mailer.js';
@@ -284,6 +285,15 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Servidor de archivos estaticos para /storage.
 // Bloquea el acceso a archivos .json y .env por seguridad.
 // Aplica cabeceras de cache de 7 dias para imagenes y PDFs.
+// Fotos de tickets: privadas (sesión + dueño del ticket o administrador).
+// Va ANTES del estático, que ya no las sirve.
+app.get(RUTA_EVIDENCIAS, ...verEvidencia);
+// Manuales: solo con sesión (cualquier empleado autenticado, igual que la lista).
+app.use((req, res, next) => {
+  if (!/^\/storage\/Manuales\//.test(req.path)) return next();
+  return tokenEnUrl(req, res, () => requireAuth(req, res, next));
+});
+
 app.use("/storage", (req, res, next) => {
   const blocked = /(\.json|\.env)$/i;
   if (blocked.test(req.path)) return res.status(403).json({ error: "Acceso no permitido" });

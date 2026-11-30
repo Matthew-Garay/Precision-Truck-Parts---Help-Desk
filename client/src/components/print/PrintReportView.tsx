@@ -15,6 +15,7 @@ import {
   Stars, PageHeader, PageFooter, PageSize, Section, DataGrid, Firma,
   PRIO_META, fmt, nowFechaGen,
 } from '../PrintShared.tsx';
+import { urlEvidencia } from '../../services/api-client.js';
 
 interface Ticket {
   folio_ticket: string;
@@ -55,7 +56,7 @@ function EvidenceGallery({ folio, imagenes }: { folio: string; imagenes: string[
       {imagenes.map((nombre, i) => (
         <div key={nombre} className="pr-gallery-item">
           <img
-            src={`${apiBase}/storage/Evidencias_Tickets/${folio}/${nombre}`}
+            src={urlEvidencia(folio, nombre)}
             alt={`Evidencia ${i + 1}`}
             className="pr-gallery-img"
             loading="eager"
