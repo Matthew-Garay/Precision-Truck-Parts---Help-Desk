@@ -1705,3 +1705,16 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
 .table-cell  { padding: 12px 16px; font-size: 13px; color: var(--hd-text); }
 .table-row:hover { background: var(--hd-neutral); }
 .table-loading-row td { padding: 32px 16px; text-align: center; color: var(--hd-muted); }
+
+/* ── Móvil: campos de 16px para que iOS y Android no hagan zoom al enfocarlos ──
+   Los campos usan FS.cuerpo (11px) en escritorio; en pantallas pequeñas se
+   suben a 16px y a un alto táctil cómodo. Escritorio no cambia. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  textarea { min-height: 88px; }
+}
