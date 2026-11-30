@@ -1,6 +1,6 @@
 # Arquitectura y requisitos
 
-Sistema: Mesa de Ayuda y gestion de activos (ITAM) para el departamento de Tecnologias de la Informacion de Precision Truck Parts HelpDesk (RFV Truck Parts and Accessories, division Precision Truck Parts HelpDesk).
+Sistema: Mesa de Ayuda y gestion de activos (ITAM) para el departamento de Tecnologias de la Informacion de Precision HelpDesk (RFV Truck Parts and Accessories, division Precision HelpDesk).
 
 ## Problema operativo
 

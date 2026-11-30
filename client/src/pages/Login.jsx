@@ -391,7 +391,7 @@ function PantallaEntrada() {
               background: "radial-gradient(circle, rgba(244,121,32,0.15) 0%, transparent 70%)",
               animation: "pulse-glow 2s ease-in-out infinite",
             }} />
-          <img src="/assets/img/logo.png" alt="Precision Truck Parts HelpDesk"
+          <img src="/assets/img/logo.png" alt="Precision HelpDesk"
             className="h-[90px] w-auto object-contain"
             style={{ filter: "drop-shadow(0 0 18px rgba(244,121,32,0.40))", animation: "fade-in 0.5s ease-out forwards" }} />
         </div>
@@ -399,7 +399,7 @@ function PantallaEntrada() {
         <div className="text-center flex flex-col gap-1">
           <p className="text-white text-[16px] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
-            Precision Truck Parts HelpDesk
+            Precision HelpDesk
           </p>
           <p className="text-[10px] font-medium uppercase tracking-widest"
             style={{ color: "rgba(255,255,255,0.35)", animation: "slide-up 0.5s 0.28s ease-out both" }}>
@@ -629,7 +629,7 @@ export default function Login({ onLogin }) {
                 borderBottom: "1px solid #E2E8F0",
                 background: "#F8FAFC",
               }}>
-              <img src="/assets/img/log.png" alt="Precision Truck Parts HelpDesk"
+              <img src="/assets/img/log.png" alt="Precision HelpDesk"
                 className="login-logo object-contain flex-shrink-0"
                 style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
               <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
@@ -873,7 +873,7 @@ export default function Login({ onLogin }) {
               {/* Divider + Footer */}
               <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
-                  © 2026 Precision Truck Parts HelpDesk
+                  © 2026 Precision HelpDesk
                 </p>
               </div>
             </div>

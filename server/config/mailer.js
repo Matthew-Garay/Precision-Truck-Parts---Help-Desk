@@ -174,7 +174,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
   // placa blanca. El fondo blanco va en el atributo style (además de la clase)
   // porque algunos clientes de correo ignoran las hojas de estilo.
   const logoTag =
-    `<img src="cid:logohd" alt="Precision Truck Parts HelpDesk" width="94" height="73" ` +
+    `<img src="cid:logohd" alt="Precision HelpDesk" width="94" height="73" ` +
     `style="display:block;margin:0 auto;border:0;width:94px;height:73px;background:#ffffff;" />`;
 
   const html =
@@ -188,7 +188,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
       // modo oscuro (Gmail/Outlook en móvil) y vuelva negro el fondo del logo.
       `<meta name="color-scheme" content="light dark"/>` +
       `<meta name="supported-color-schemes" content="light dark"/>` +
-      `<title>Codigo de verificacion - Precision Truck Parts HelpDesk</title>` +
+      `<title>Codigo de verificacion - Precision HelpDesk</title>` +
       `<style>` +
         `body,table,td,p,a,div{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif!important;}` +
         `body{background-color:#ffffff;}` +
@@ -232,7 +232,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
               `</p>` +
 
               `<p class="r-t-sub" style="margin:0 0 24px 0;font-size:13px;line-height:1.75;color:#444444;text-align:left;">` +
-                `Hemos recibido una solicitud para restablecer la contrasena de tu cuenta en Precision Truck Parts HelpDesk. Para continuar, utiliza el siguiente codigo de verificacion:` +
+                `Hemos recibido una solicitud para restablecer la contrasena de tu cuenta en Precision HelpDesk. Para continuar, utiliza el siguiente codigo de verificacion:` +
               `</p>` +
 
               `<p style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:#111111;text-align:center;letter-spacing:0;">${codigoStr}</p>` +
@@ -263,7 +263,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
               `<p class="r-t-foot" style="margin:0 0 4px 0;font-size:11px;color:#888888;line-height:1.7;text-align:left;">` +
                 `Este correo fue generado de forma automatica por el sistema. Por favor no respondas directamente a esta direccion.` +
               `</p>` +
-              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Precision Truck Parts HelpDesk 2026.</p>` +
+              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Precision HelpDesk 2026.</p>` +
             `</td>` +
           `</tr>` +
 

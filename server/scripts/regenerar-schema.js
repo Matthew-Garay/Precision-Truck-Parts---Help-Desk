@@ -30,7 +30,7 @@ const c = await mysql.createConnection({
 try {
   const cabecera = `-- =============================================================================
 --  ESQUEMA (solo estructura, sin datos)
---  Precision Truck Parts HelpDesk — regenerado ${fecha} con server/scripts/regenerar-schema.js
+--  Precision HelpDesk — regenerado ${fecha} con server/scripts/regenerar-schema.js
 --  desde la base con las migraciones hasta la ${ULTIMA} aplicadas.
 --  No editar a mano: los cambios van en database/migraciones/NNN_*.sql.
 -- =============================================================================

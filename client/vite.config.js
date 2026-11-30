@@ -1,7 +1,7 @@
 /**
  * vite.config.js
  *
- * Configuracion de Vite para el frontend de Precision Truck Parts HelpDesk.
+ * Configuracion de Vite para el frontend de Precision HelpDesk.
  *
  * Plugins:
  *   react       - soporte JSX, Fast Refresh y React DevTools

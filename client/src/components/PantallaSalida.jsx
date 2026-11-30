@@ -39,7 +39,7 @@ export default function PantallaSalida() {
               background: "radial-gradient(circle, rgba(244,121,32,0.15) 0%, transparent 70%)",
               animation: "pulse-glow 2s ease-in-out infinite",
             }} />
-          <img src="/assets/img/logo.png" alt="Precision Truck Parts HelpDesk"
+          <img src="/assets/img/logo.png" alt="Precision HelpDesk"
             className="h-[90px] w-auto object-contain"
             style={{ filter: "drop-shadow(0 0 18px rgba(244,121,32,0.40))", animation: "fade-in 0.5s ease-out forwards" }} />
         </div>
@@ -47,7 +47,7 @@ export default function PantallaSalida() {
         <div className="text-center flex flex-col gap-1">
           <p className="text-white text-[16px] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
-            Precision Truck Parts HelpDesk
+            Precision HelpDesk
           </p>
           <p className="text-[10px] font-medium uppercase tracking-widest"
             style={{ color: "rgba(255,255,255,0.35)", animation: "slide-up 0.5s 0.28s ease-out both" }}>

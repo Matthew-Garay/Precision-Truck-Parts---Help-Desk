@@ -20,7 +20,7 @@
  * @exports EyeOffIcon
  */
 // ================================================================
-//  ICONS - Precision Truck Parts HelpDesk
+//  ICONS - Precision HelpDesk
 //  Uso: import { EyeIcon, EyeOffIcon, GoogleIcon, LogoIcon } from './Icons.jsx'
 // ================================================================
 

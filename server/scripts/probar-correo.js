@@ -31,7 +31,7 @@ const linea = (etapa, ok, msg) => {
   console.log(`  [${marca}] ${etapa.padEnd(22)} \x1b[${color}m${msg}\x1b[0m`);
 };
 
-console.log("\n=== Prueba de correo · Precision Truck Parts HelpDesk ===\n");
+console.log("\n=== Prueba de correo · Precision HelpDesk ===\n");
 
 // -- 1. Variables de entorno ----------------------------------------
 const cfg = {
@@ -123,12 +123,12 @@ try {
   await transporter.sendMail({
     from: remitente,
     to: destinatario,
-    subject: "Prueba de correo · Precision Truck Parts HelpDesk",
-    text: "Si lees esto, el correo de Precision Truck Parts HelpDesk funciona correctamente.",
+    subject: "Prueba de correo · Precision HelpDesk",
+    text: "Si lees esto, el correo de Precision HelpDesk funciona correctamente.",
     html: `
       <div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto">
         <div style="background:#111;color:#fff;padding:20px;text-align:center;font-weight:700">
-          Precision Truck Parts HelpDesk
+          Precision HelpDesk
         </div>
         <div style="border:1px solid #e5e7eb;border-top:0;padding:28px">
           <p style="margin:0 0 14px;font-size:15px;color:#111">
