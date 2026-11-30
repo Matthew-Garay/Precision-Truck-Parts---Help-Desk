@@ -5,35 +5,35 @@
 /* ── TOKENS ─────────────────────────────────────────────────────── */
 /* ══════════════════════════════════════════════════════════════════
    TOKENS — identidad Precision HelpDesk
-   Documento estrictamente en BLANCO Y NEGRO: tinta negra sobre papel
-   blanco, sin grises ni colores. La jerarquía se logra con tamaño, peso
-   y mayúsculas; la estructura, con reglas y bordes negros.
+   Documento ejecutivo: tinta grafito sobre papel blanco; estructura con
+   separadores grises finos (1px); acento naranja corporativo solo para
+   destacar (el mes elegido, el dato clave). Jerarquía por tamaño y peso.
    ══════════════════════════════════════════════════════════════════ */
 :root {
-  --pr-ink:    #000000;   /* negro del rombo */
-  --pr-muted:  #000000;
-  --pr-faint:  #000000;
-  --pr-border: #000000;
-  --pr-hair:   #000000;
-  --pr-light:  #ffffff;
-  --pr-surface: #ffffff;
+  --pr-ink:    #1d1d1b;   /* grafito: texto principal y títulos */
+  --pr-muted:  #5b6472;   /* metadatos y etiquetas */
+  --pr-faint:  #8a919c;   /* notas al pie y textos secundarios */
+  --pr-border: #d6dbe3;   /* bordes y separadores */
+  --pr-hair:   #e6e9ef;   /* separadores de fila */
+  --pr-light:  #f4f5f7;   /* encabezados de tabla */
+  --pr-surface: #fafbfc;  /* filas alternas */
   --pr-white:  #ffffff;
-  --pr-navy:   #000000;   /* alias: los encabezados son en negro, no azul */
-  --pr-accent: #000000;   /* negro: sin color de acento */
-  --pr-accent-ink: rgba(0, 0, 0, 0.10);
+  --pr-navy:   #1d1d1b;
+  --pr-accent: #f47920;   /* naranja corporativo: acentos */
+  --pr-accent-ink: rgba(244, 121, 32, 0.10);
 
   /* ── Escala tipográfica unificada ────────────────────────────────
      Una sola escala para TODAS las hojas (solicitud de insumos,
      ticket/reporte, salidas, inventario…): mismo tamaño de letra en
      el mismo rol. Para ajustar un documento se cambia aqui y cambia
      en todas partes. */
-  --pr-fs-label:   7pt;     /* etiquetas de campo (micro-label, info-label) */
-  --pr-fs-value:   8.5pt;   /* valores de campo */
-  --pr-fs-h2:      8.5pt;   /* titulos de seccion */
-  --pr-fs-body:    9pt;     /* prosa del documento */
-  --pr-fs-table:   7.5pt;   /* celdas de tabla */
-  --pr-fs-th:      5.5pt;   /* encabezados de tabla */
-  --pr-fs-num:     8pt;     /* cifras destacadas en tablas */
+  --pr-fs-label:   7.5pt;   /* etiquetas de campo (micro-label, info-label) */
+  --pr-fs-value:   9pt;     /* valores de campo */
+  --pr-fs-h2:      9pt;     /* titulos de seccion */
+  --pr-fs-body:    9.5pt;   /* prosa del documento */
+  --pr-fs-table:   8pt;     /* celdas de tabla */
+  --pr-fs-th:      7pt;     /* encabezados de tabla (antes 5.5pt: ilegible) */
+  --pr-fs-num:     8.5pt;   /* cifras destacadas en tablas */
 }
 
 /* ── PRINT ──────────────────────────────────────────────────────── */
@@ -657,7 +657,7 @@
 .pr-items-table tbody td {
   padding: 7px 8px 7px 0;
   vertical-align: top;
-  border-bottom: 1px solid #000000;   /* gris muy tenue, solo horizontal */
+  border-bottom: 1px solid var(--pr-border);   /* gris muy tenue, solo horizontal */
   border-left: none;
   border-right: none;
   line-height: 1.35;
