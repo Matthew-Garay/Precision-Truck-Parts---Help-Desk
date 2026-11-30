@@ -30,8 +30,9 @@
  *     Valida que id_acceso sea un entero positivo.
  *
  *   schemaActualizarPerfil
- *     Valida campos opcionales del perfil del empleado. Aplica refinement
- *     para exigir password_actual cuando se envia password_nueva.
+ *     Valida campos opcionales del perfil del empleado. Cambiar datos o la
+ *     contraseña no pide contraseña actual ni código: la sesión autenticada
+ *     identifica al empleado.
  *
  *   schemaCrearEmpleado
  *     Valida todos los campos obligatorios del nuevo empleado incluyendo

@@ -115,16 +115,6 @@ const Empleado = {
     return rows[0] || null;
   },
 
-  // findByIdConPassword — solo para verificar contraseña actual (cambio de clave)
-  findByIdConPassword: async (id) => {
-    const [rows] = await pool.query(
-      `SELECT e.id_empleado, e.password, e.estatus
-       FROM empleado e WHERE e.id_empleado = ? LIMIT 1`,
-      [id]
-    );
-    return rows[0] || null;
-  },
-
   updatePerfil: async (id, { nombre, ap_paterno, ap_materno, email, password }) => {
     // SQL estático - sin construcción dinámica de nombres de columna
     await pool.query(
