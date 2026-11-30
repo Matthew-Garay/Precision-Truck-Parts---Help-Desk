@@ -62,6 +62,7 @@ const FROM_JOIN = `
   LEFT JOIN sucursal       so ON m.id_sucursal_origen  = so.id_sucursal
   LEFT JOIN sucursal       sd ON m.id_sucursal_destino = sd.id_sucursal
   LEFT JOIN solicitud      s  ON m.id_solicitud        = s.id_solicitud
+  LEFT JOIN empleado       esol ON s.id_empleado       = esol.id_empleado
   LEFT JOIN v_salida_interna sa ON m.id_salida         = sa.id_salida
   LEFT JOIN empleado       e  ON m.id_empleado         = e.id_empleado
   LEFT JOIN empleado       es ON sa.id_solicitante     = es.id_empleado
@@ -100,7 +101,7 @@ const SELECT_JOIN = `
          sa.justificacion,
          sa.destino_texto,
          sa.id_solicitante,
-         COALESCE(${NOMBRE("es")}, sa.solicitante_texto) AS nombre_solicitante,
+         COALESCE(${NOMBRE("es")}, ${NOMBRE("esol")}, sa.solicitante_texto) AS nombre_solicitante,
          ds.nombre_departamento AS puesto_solicitante,
          ss.nombre_sucursal     AS sucursal_solicitante,
          es.num_empleado        AS num_empleado_solicitante,
@@ -369,7 +370,8 @@ const MovimientoInventario = {
    *   confianza       "baja" (2 entregas) | "media" (3–4) | "alta" (5+)
    * Orden: primero lo que ya toca o está atrasado, luego por frecuencia.
    */
-  frecuencia: async ({ desde, hasta, agrupar = "sucursal", hoy = new Date() }) => {
+  frecuencia: async ({ desde, hasta, agrupar = "sucursal", hoy = new Date(), ambito = "todos" }) => {
+    const esSoporte = ambito === "soporte";
     const GRUPO = {
       area:     "COALESCE(aa.nombre_area, d.nombre_departamento, 'Sin área')",
       puesto:   "COALESCE(d.nombre_departamento, 'Sin puesto')",
@@ -388,12 +390,14 @@ const MovimientoInventario = {
          LEFT JOIN area aa            ON aa.id_area = d.id_area
          LEFT JOIN sucursal sd        ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal se        ON se.id_sucursal = e.id_sucursal
+         LEFT JOIN categoria cat      ON cat.id_categoria = i.id_categoria
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
+          ${esSoporte ? "AND cat.nombre_categoria IN (?)" : ""}
         GROUP BY grupo, m.id_insumo, dia
         ORDER BY grupo, m.id_insumo, dia`,
-      [desde, hasta]
+      esSoporte ? [desde, hasta, CATEGORIAS_SOPORTE] : [desde, hasta]
     );
     const DIA = 86400000;
     const aFecha = (s) => { const [y, mo, d] = s.split("-").map(Number); return new Date(y, mo - 1, d); };

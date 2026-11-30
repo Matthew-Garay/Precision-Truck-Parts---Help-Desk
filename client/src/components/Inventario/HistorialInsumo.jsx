@@ -57,6 +57,7 @@ export default function HistorialInsumo({ idInsumo }) {
                 </div>
                 <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: "2px 12px", fontSize: FS.cuerpo, opacity: 0.85 }}>
                   <span style={{ fontVariantNumeric: "tabular-nums" }}>Stock: {m.stock_anterior} → {m.stock_nuevo}</span>
+                  {m.nombre_solicitante && <span>Pidió: <strong>{m.nombre_solicitante}</strong></span>}
                   {m.motivo && <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{m.motivo}</span>}
                 </div>
               </li>

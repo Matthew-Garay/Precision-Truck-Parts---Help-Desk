@@ -81,11 +81,11 @@ export default function ModalConsumo({ T, onClose }) {
   useEffect(() => {
     if (vista !== "frecuencia" || frec || !datos) return;
     setCargandoFrec(true);
-    apiFetch(`/api/solicitudes/consumo/frecuencia?agrupar=sucursal&fecha_inicio=${desde}&fecha_fin=${hasta}`)
+    apiFetch(`/api/solicitudes/consumo/frecuencia?agrupar=sucursal&fecha_inicio=${desde}&fecha_fin=${hasta}&ambito=${ambito}`)
       .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d?.error || `HTTP ${r.status}`); setFrec(d); })
       .catch(e => setError(e.message || "No se pudo calcular la frecuencia"))
       .finally(() => setCargandoFrec(false));
-  }, [vista, frec, datos, desde, hasta]);
+  }, [vista, frec, datos, desde, hasta, ambito]);
 
   const elegirPeriodo = (n) => { setPeriodo(n); if (n) { setDesde(desdeMeses(n)); setHasta(iso(hoy)); } };
 

@@ -784,7 +784,8 @@ export const getFrecuenciaConsumo = async (req, res) => {
   if (desde > hasta) return res.status(400).json({ error: "La fecha inicial no puede ser mayor que la final" });
   const agrupar = ["area", "puesto", "sucursal"].includes(req.query.agrupar) ? req.query.agrupar : "sucursal";
   try {
-    res.json({ desde, hasta, ...(await MovimientoInventario.frecuencia({ desde, hasta, agrupar })) });
+    const ambito = req.query.ambito === "soporte" ? "soporte" : "todos";
+    res.json({ desde, hasta, ambito, ...(await MovimientoInventario.frecuencia({ desde, hasta, agrupar, ambito })) });
   } catch (err) {
     res.status(err.statusCode === 400 ? 400 : 500).json({ error: err.statusCode === 400 ? err.message : "Error al calcular la frecuencia de consumo", ...errDetalle(err) });
   }

@@ -269,6 +269,11 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
         .pr-solicitud .pr-solicitud-firmas { margin-top: 40px; padding-top: 24px; align-items: flex-start; grid-template-columns: 1fr 1fr; }
         .pr-hoja { break-after: page; page-break-after: always; }
         .pr-hoja:last-child { break-after: auto; page-break-after: auto; }
+        /* Cada hoja ocupa una carta completa: el pie queda abajo con margen, no pegado al borde. */
+        @media print {
+          .pr-solicitud .pr-hoja { min-height: 10.1in; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 0.55in; }
+          .pr-solicitud .pr-hoja > .pr-page-footer { margin-top: auto !important; }
+        }
       `}</style>
 
       {hojas.map((h, idx) => (
