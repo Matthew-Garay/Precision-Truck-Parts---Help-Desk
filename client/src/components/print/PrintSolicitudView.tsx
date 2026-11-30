@@ -96,17 +96,21 @@ function PrioridadPill({ prioridad }: { prioridad: string }) {
   return <Pill tone={tone}>{(PRIO_META[prioridad] ?? PRIO_META.Baja).label}</Pill>;
 }
 
-function InsumosTable({ items, cerrado }: {
+function InsumosTable({ items, cerrado, totales, etiqueta = "Total de piezas solicitadas" }: {
   items: DetalleItem[];
   cerrado: boolean;
+  /** Totales de TODA la solicitud (no solo de la hoja). */
+  totales?: DetalleItem[];
+  etiqueta?: string;
 }) {
   if (!items.length) {
     return <p className="pr-empty">No hay insumos registrados en esta solicitud.</p>;
   }
 
-  const totalSolicitado = items.reduce((s, d) => s + solicitadoDe(d), 0);
+  const base = totales ?? items;
+  const totalSolicitado = base.reduce((s, d) => s + solicitadoDe(d), 0);
   const totalAprobado = cerrado
-    ? items.filter(d => d.aprobado === 1 || (d.aprobado as unknown) === true)
+    ? base.filter(d => d.aprobado === 1 || (d.aprobado as unknown) === true)
         .reduce((s, d) => s + entregadoDe(d), 0)
     : null;
 
@@ -175,7 +179,7 @@ function InsumosTable({ items, cerrado }: {
       </tbody>
       <tfoot>
         <tr>
-          <td colSpan={4}>Total de piezas solicitadas</td>
+          <td colSpan={4}>{etiqueta}</td>
           <td className="pr-num">{totalSolicitado}</td>
           <td className="pr-num">{cerrado ? totalAprobado : "—"}</td>
           <td colSpan={1} style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400, color: "var(--pr-faint)" }}>
@@ -231,17 +235,21 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
 
   // Hojas: la primera lleva los datos de la solicitud y pocos renglones; las
   // siguientes, más renglones. Cada hoja repite encabezado y pie con su número.
-  const POR_HOJA_PRIMERA = 6;
-  const POR_HOJA = 14;
+  // Alturas medidas en la vista previa: una hoja carta aguanta ~6 renglones con encabezado.
+  const POR_HOJA_PRIMERA = 4;
+  const POR_HOJA = 6;
   const hojas: { items: DetalleItem[]; primera: boolean; ultima: boolean }[] = (() => {
     const all = solicitud.detalle;
-    if (all.length <= POR_HOJA_PRIMERA) return [{ items: all, primera: true, ultima: true }];
+    if (all.length <= 2) return [{ items: all, primera: true, ultima: true }];
     const out: { items: DetalleItem[]; primera: boolean; ultima: boolean }[] = [
       { items: all.slice(0, POR_HOJA_PRIMERA), primera: true, ultima: false },
     ];
     for (let i = POR_HOJA_PRIMERA; i < all.length; i += POR_HOJA)
       out.push({ items: all.slice(i, i + POR_HOJA), primera: false, ultima: false });
-    out[out.length - 1].ultima = true;
+    // La última hoja lleva estado y firmas (~400 px): si ya trae varios renglones, esas firmas van en hoja propia.
+    const ultimaHoja = out[out.length - 1];
+    if (ultimaHoja.items.length > 3) out.push({ items: [], primera: false, ultima: true });
+    else ultimaHoja.ultima = true;
     return out;
   })();
   const totalHojas = hojas.length;
@@ -366,10 +374,10 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
   
               </>
             ) : (
-              <div className="pr-doc-h2">Insumos solicitados (continúa)</div>
+              h.items.length > 0 && <div className="pr-doc-h2">Insumos solicitados (continúa)</div>
             )}
 
-            <InsumosTable items={h.items} cerrado={cerrado} />
+            {h.items.length > 0 && <InsumosTable items={h.items} cerrado={cerrado} totales={solicitud.detalle} etiqueta={`Total de la solicitud (${solicitud.detalle.length} ítems)`} />}
 
             {h.ultima && (
               <>
