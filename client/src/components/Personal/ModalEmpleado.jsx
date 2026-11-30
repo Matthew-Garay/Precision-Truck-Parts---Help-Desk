@@ -3,7 +3,7 @@
  * Separado de pages/Admin/Personal.jsx para que la pantalla sea más fácil de mantener.
  */
 import { useState, useEffect } from "react";
-import { emailCorporativoValido, DOMINIOS_PERMITIDOS } from '../../utils/email.js';
+import { emailCorporativoValido, dominiosPermitidos } from '../../utils/email.js';
 import { evaluarPassword, passwordSeguro } from '../../utils/password.js';
 import { X, Eye, EyeOff } from "lucide-react";
 import { FS } from '../../utils/tipografia.js';
@@ -171,7 +171,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, roles,
                 onChange={e => set("email", e.target.value)}
                 placeholder="usuario@dominio.com.mx" style={inp} onFocus={onFocus} onBlur={onBlur} />
               <p style={{ fontSize: FS.secundario, color: tk.textFaint, marginTop: 4, lineHeight: 1.4 }}>
-                Dominios permitidos: {DOMINIOS_PERMITIDOS.map(d => `@${d}`).join(", ")}
+                Dominios permitidos: {dominiosPermitidos().map(d => `@${d}`).join(", ")}
               </p>
             </Field>
             <Field htmlFor="fe-pass" label={isEdit ? "Nueva contraseña (opcional)" : "Contraseña"} required={!isEdit} textFaint={tk.textFaint}>

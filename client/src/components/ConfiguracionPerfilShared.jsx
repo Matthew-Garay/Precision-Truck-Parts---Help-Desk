@@ -38,7 +38,7 @@
 import { useState, useEffect } from "react";
 import { User } from "lucide-react";
 import { apiFetch, textoExcepcion } from '../services/api-client.js';
-import { emailCorporativoValido, DOMINIOS_PERMITIDOS } from '../utils/email.js';
+import { emailCorporativoValido, dominiosPermitidos } from '../utils/email.js';
 import { evaluarPassword, passwordSeguro } from '../utils/password.js';
 import { EyeBtn, usePerfilStyles, generarPDFAccesos } from './PerfilShared.jsx';
 
@@ -230,7 +230,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               <input style={{ ...inp, fontSize: FS.subtitulo, lineHeight: "1.35" }} type="email" value={email} onChange={e => { setEmail(e.target.value); setEmailEditado(true); }}
                 onFocus={e => e.target.style.borderColor = T.orange} onBlur={e => e.target.style.borderColor = T.border} />
               <span className="text-[10px] leading-tight" style={{ color: T.textFaint }}>
-                Dominios permitidos: {DOMINIOS_PERMITIDOS.map(d => `@${d}`).join(", ")}
+                Dominios permitidos: {dominiosPermitidos().map(d => `@${d}`).join(", ")}
               </span>
             </div>
           </div>

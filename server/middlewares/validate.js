@@ -182,12 +182,13 @@ const passwordPolicy = z.string()
 // dominio coincida EXACTAMENTE. Se rechazan subdominios (mail.empresa.test),
 // dominios truqueros (empresa.test.evil.com, x-ebatruck.com.mx), variantes
 // de mayúsculas y homógrafos Unicode (ej. "рtp.com.mx" con letra cirílica).
-export const DOMINIOS_PERMITIDOS = Object.freeze([
-  "Empresa Demo.com.mx",
-  "empresa.test",
-  "megapartes.com.mx",
-  "ebatruck.com.mx",
-]);
+/** Dominios corporativos aceptados. Se leen de DOMINIOS_CORPORATIVOS (lista separada
+ *  por comas) para no escribir dominios reales en el repositorio. */
+const DOMINIOS_POR_DEFECTO = "Empresa Demo.com.mx,empresa.test,megapartes.com.mx,ebatruck.com.mx";
+export function dominiosPermitidos() {
+  return (process.env.DOMINIOS_CORPORATIVOS || DOMINIOS_POR_DEFECTO)
+    .split(",").map(d => d.trim().toLowerCase()).filter(Boolean);
+}
 
 // Parte local en formato dot-atom RFC 5322: un solo punto entre átomos
 // (sin puntos al inicio/fin ni puntos consecutivos).
@@ -197,7 +198,7 @@ const RE_ETIQUETA_DOMINIO = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** Texto estándar que lista los dominios aceptados. */
 export function mensajeDominiosPermitidos() {
-  return `Dominio no permitido. Usa un correo corporativo de: ${DOMINIOS_PERMITIDOS.map(d => "@" + d).join(", ")}`;
+  return `Dominio no permitido. Usa un correo corporativo de: ${dominiosPermitidos().map(d => "@" + d).join(", ")}`;
 }
 
 /**
@@ -241,7 +242,7 @@ export function validarEmailCorporativo(valor) {
   if (etiquetas.length < 2 || etiquetas.some(e => !RE_ETIQUETA_DOMINIO.test(e)))
     return "Formato de dominio inválido";
 
-  if (!DOMINIOS_PERMITIDOS.includes(dominio)) return mensajeDominiosPermitidos();
+  if (!dominiosPermitidos().includes(dominio)) return mensajeDominiosPermitidos();
   return null;
 }
 
