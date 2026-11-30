@@ -61,7 +61,6 @@ import { Router }    from "express";
 import rateLimit     from "express-rate-limit";
 import { csrfProtection } from '../middlewares/security.js';
 import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/auth-middleware.js';
-import { solicitarCodigoPerfil } from '../controllers/codigo-perfil.js';
 import { validate, schemaLogin, schemaLogout, schemaActualizarPerfil, schemaCrearEmpleado, schemaUpdateEmpleadoAdmin } from '../middlewares/validate.js';
 import {
   login, logout, actualizarPerfil, getAccesos, getAllAccesos,
@@ -141,7 +140,6 @@ router.get("/zoho/callback", zohoCallback);
 
 // Rutas protegidas
 router.use(requireAuth);
-router.post("/perfil/codigo",       requireAuth, recuperarLimiter, solicitarCodigoPerfil);
 router.put("/perfil/:id",          validate(schemaActualizarPerfil), actualizarPerfil);
 router.get("/accesos/:id",         requireOwnerOrAdmin("id"), getAccesos);
 router.get("/departamentos",       getDepartamentos);

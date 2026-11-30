@@ -1,17 +1,14 @@
 /**
- * perfil.test.js — Cambio de contraseña y de correo desde "Configuración".
- *
- * Ambos cambios exigen el código de 6 dígitos que llega al correo registrado
- * (ver controllers/codigo-perfil.js). Sin código, o con uno incorrecto, no cambia nada.
+ * perfil.test.js — Configuración de perfil: cambiar datos y contraseña sin contraseña
+ * actual ni código. La validación de la contraseña nueva y los permisos siguen activos.
  */
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import { prepararBD, cerrarBD, respuesta } from "./_bd-prueba.js";
 
-let auth, pool, codigoPerfil, schemas;
-const ACTUAL = "Actual#2026";
-const NUEVA  = "Nueva#2026x";
+let auth, pool, schemas;
+const NUEVA = "Nueva#2026x";
 
 const cambiar = async (body) => {
   const res = respuesta();
@@ -21,71 +18,40 @@ const cambiar = async (body) => {
 const hashDe3 = async () => (await pool.query("SELECT password FROM empleado WHERE id_empleado = 3"))[0][0].password;
 const correoDe3 = async () => (await pool.query("SELECT email FROM empleado WHERE id_empleado = 3"))[0][0].email.toLowerCase();
 
-describe("cambio de contraseña en el perfil", () => {
+describe("perfil: datos y contraseña sin contraseña actual", () => {
   before(async () => {
     await prepararBD();
-    auth        = await import("../controllers/auth-controller.js");
-    codigoPerfil = await import("../controllers/codigo-perfil.js");
-    schemas     = await import("../middlewares/validate.js");
-    pool        = (await import("../config/db.js")).default;
-    await pool.query("UPDATE empleado SET password = ? WHERE id_empleado = 3", [await bcrypt.hash(ACTUAL, 4)]);
+    auth    = await import("../controllers/auth-controller.js");
+    schemas = await import("../middlewares/validate.js");
+    pool    = (await import("../config/db.js")).default;
+    await pool.query("UPDATE empleado SET password = ?, email = 'usuario3@empresa.test' WHERE id_empleado = 3", [await bcrypt.hash("Actual#2026", 4)]);
   });
   after(cerrarBD);
 
-  test("sin código: 400 y no cambia", async () => {
-    const antes = await hashDe3();
+  test("cambiar la contraseña sin contraseña actual ni código sí funciona", async () => {
     const res = await cambiar({ password_nueva: NUEVA });
-    assert.equal(res.statusCode, 400);
-    assert.equal(await hashDe3(), antes);
-  });
-
-  test("código incorrecto: 400 (no 401, para no cerrar la sesión) y no cambia", async () => {
-    await codigoPerfil.generarCodigoPerfil(3);
-    const antes = await hashDe3();
-    const res = await cambiar({ codigo: "000000", password_nueva: NUEVA });
-    assert.equal(res.statusCode, 400);
-    assert.equal(await hashDe3(), antes);
-  });
-
-  test("código correcto sí cambia, y el código se usa una sola vez", async () => {
-    const codigo = await codigoPerfil.generarCodigoPerfil(3);
-    const res = await cambiar({ codigo, password_nueva: NUEVA });
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
     assert.ok(await bcrypt.compare(NUEVA, await hashDe3()));
-    const otra = await cambiar({ codigo, password_nueva: "Otra#2026y" });
-    assert.equal(otra.statusCode, 400, "el código ya no sirve");
   });
 
-  test("el esquema exige el código cuando hay contraseña nueva", () => {
-    assert.throws(() => schemas.schemaActualizarPerfil.parse({ password_nueva: NUEVA }));
-    assert.doesNotThrow(() => schemas.schemaActualizarPerfil.parse({ password_nueva: NUEVA, codigo: "123456" }));
-  });
-
-  test("después de 5 intentos fallidos el código deja de servir", async () => {
-    const codigo = await codigoPerfil.generarCodigoPerfil(3);
-    for (let i = 0; i < 5; i++) await cambiar({ codigo: "000000", password_nueva: NUEVA });
-    const res = await cambiar({ codigo, password_nueva: NUEVA });
-    assert.equal(res.statusCode, 400);
-  });
-
-  // ── Correo: también exige código ──
-  test("guardar el mismo correo (cambiando solo el nombre) no pide código", async () => {
-    await pool.query("UPDATE empleado SET email = 'usuario3@empresa.test' WHERE id_empleado = 3");
-    const res = await cambiar({ nombre: "Usuario", ap_paterno: "Tres", email: "Usuario3@empresa.test" });
-    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
-  });
-
-  test("cambiar el correo sin código: 400 y no cambia", async () => {
+  test("cambiar el correo sin ningún código sí funciona", async () => {
     const res = await cambiar({ email: "otro3@empresa.test" });
-    assert.equal(res.statusCode, 400);
-    assert.equal(await correoDe3(), "usuario3@empresa.test");
-  });
-
-  test("cambiar el correo con código correcto sí cambia", async () => {
-    const codigo = await codigoPerfil.generarCodigoPerfil(3);
-    const res = await cambiar({ email: "otro3@empresa.test", codigo });
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
     assert.equal(await correoDe3(), "otro3@empresa.test");
+  });
+
+  test("actualizar solo datos (sin contraseña ni correo) funciona", async () => {
+    const res = await cambiar({ nombre: "Usuario", ap_paterno: "Tres" });
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  });
+
+  test("la contraseña nueva debe cumplir la política (esquema)", () => {
+    assert.throws(() => schemas.schemaActualizarPerfil.parse({ password_nueva: "corta" }));
+    assert.doesNotThrow(() => schemas.schemaActualizarPerfil.parse({ password_nueva: NUEVA }));
+  });
+
+  test("el esquema ya no pide contraseña actual ni código", () => {
+    assert.doesNotThrow(() => schemas.schemaActualizarPerfil.parse({ nombre: "Ana", email: "ana@empresa.test" }));
   });
 
   test("nadie puede cambiar el perfil de otro usuario", async () => {

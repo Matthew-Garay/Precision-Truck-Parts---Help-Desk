@@ -19,7 +19,7 @@
  *
  *   actualizarPerfil
  *     Permite al propio empleado actualizar su nombre, apellidos, correo y contrasena.
- *     Para cambiar la contrasena se requiere la contrasena actual correcta.
+ *     Para cambiar la contrasena basta la sesion autenticada y la politica de contrasena.
  *     Verifica que el id del parametro de ruta coincide con el id del JWT para
  *     impedir que un usuario modifique el perfil de otro.
  *
@@ -72,7 +72,6 @@
  * @exports actualizarPerfil
  */
 import Empleado from '../services/empleado.js';
-import { consumirCodigoPerfil } from "./codigo-perfil.js";
 import bcrypt   from "bcryptjs";
 import jwt      from "jsonwebtoken";
 import pool     from '../config/db.js';
@@ -366,7 +365,7 @@ export const actualizarPerfil = async (req, res) => {
   const { id } = req.params;
   if (parseInt(id, 10) !== req.usuario.id_empleado)
     return res.status(403).json({ error: "No puedes modificar el perfil de otro usuario" });
-  const { nombre, ap_paterno, ap_materno, email, codigo, password_nueva } = req.body;
+  const { nombre, ap_paterno, ap_materno, email, password_nueva } = req.body;
   const idNum = parseInt(id, 10);
   // Defensa en profundidad: política de dominios corporativos (además de schemaActualizarPerfil).
   if (email !== undefined) {
@@ -376,15 +375,8 @@ export const actualizarPerfil = async (req, res) => {
   try {
     const empleado = await Empleado.findById(idNum);
     if (!empleado) return res.status(404).json({ error: "Usuario no encontrado" });
-    // Cambiar la contraseña o el correo exige el código que llega al correo
-    // registrado (ver codigo-perfil.js). Así una sesión abierta en un equipo
-    // desatendido no basta para apropiarse de la cuenta.
-    const cambiaCorreo = email !== undefined &&
-      String(email).trim().toLowerCase() !== String(empleado.email ?? "").trim().toLowerCase();
-    if (password_nueva || cambiaCorreo) {
-      const r = await consumirCodigoPerfil(idNum, codigo);
-      if (!r.ok) return res.status(400).json({ error: r.error });
-    }
+    // Actualizar datos o cambiar la contraseña no pide contraseña actual ni código:
+    // la sesión autenticada es la que identifica al usuario.
     const nuevoHash = password_nueva ? await bcrypt.hash(password_nueva, 12) : undefined;
     await Empleado.updatePerfil(idNum, { nombre, ap_paterno, ap_materno, email, password: nuevoHash });
     const actualizado = await Empleado.findById(idNum);

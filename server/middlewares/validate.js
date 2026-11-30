@@ -270,12 +270,8 @@ export const schemaActualizarPerfil = z.object({
   ap_paterno:      z.string().trim().min(1).max(80).transform(nombrePropio).optional(),
   ap_materno:      z.string().trim().max(80).transform(nombrePropio).optional(),
   email:           zEmailCorporativo.optional(),
-  codigo:          z.string().trim().regex(/^\d{6}$/, "El código tiene 6 dígitos").optional(),
   password_nueva:  passwordPolicy.optional(),
-}).refine(
-  (d) => !d.password_nueva || !!d.codigo,
-  { message: "Escribe el código que te enviamos al correo para cambiar la contraseña", path: ["codigo"] }
-);
+});
 
 export const schemaCrearEmpleado = z.object({
   num_empleado:    z.union([z.string().trim().max(20), z.literal(""), z.null()]).transform(v => (v === "" || v === null || (typeof v === "string" && !v.trim())) ? null : String(v).trim()).optional(),

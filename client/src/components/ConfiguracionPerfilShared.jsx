@@ -8,7 +8,7 @@
  * Secciones:
  *   - Banner de perfil con nombre, correo y departamento.
  *   - Datos personales: nombre, apellidos y correo electronico.
- *   - Cambiar contrasena: campo de contrasena actual (de solo lectura,
+ *   - Cambiar contrasena: nueva contrasena y confirmacion (sin contrasena actual ni codigo;
  *     leido desde sessionStorage), nueva contrasena y confirmacion.
  *   - Historial de accesos: tabla paginada con fecha de entrada, salida
  *     y duracion de cada sesion. Los admins pueden filtrar por mes y anio.
@@ -53,10 +53,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   const [apPaterno,  setApPaterno]  = useState(usuario.ap_paterno || "");
   const [apMaterno,  setApMaterno]  = useState(usuario.ap_materno || "");
   const [email,      setEmail]      = useState(usuario.email      || "");
-  // Código de 6 dígitos que llega al correo para confirmar cambios de acceso.
-  const [codigo, setCodigo] = useState("");
-  const [codigoEnviado, setCodigoEnviado] = useState(false);
-  const [enviandoCodigo, setEnviandoCodigo] = useState(false);
+
   const [passNueva,  setPassNueva]  = useState("");
   const [passConf,   setPassConf]   = useState("");
   const [showNueva, setShowNueva] = useState(false);
@@ -147,43 +144,26 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuario?.id_empleado]);
 
-  // Cambiar el correo o la contraseña exige el código que llega al correo registrado.
-  const correoGuardado = (perfil?.email || usuario.email || "").trim().toLowerCase();
-  const cambiaCorreo   = email.trim().toLowerCase() !== correoGuardado;
-  const necesitaCodigo = cambiaCorreo || !!passNueva;
-
-  const pedirCodigo = async () => {
-    setEnviandoCodigo(true); setMsg(null);
-    try {
-      const res  = await apiFetch("/api/auth/perfil/codigo", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) { setMsg({ tipo: "err", texto: data.error || "No se pudo enviar el código" }); return; }
-      setCodigoEnviado(true);
-      setMsg({ tipo: "ok", texto: data.message || "Revisa tu correo: te enviamos el código" });
-    } catch {
-      setMsg({ tipo: "err", texto: "No se pudo conectar. Intenta de nuevo." });
-    } finally { setEnviandoCodigo(false); }
-  };
-
   const guardar = async () => {
-    if (necesitaCodigo && !/^\d{6}$/.test(codigo.trim())) return setMsg({ tipo: "err", texto: "Pide el código a tu correo y escríbelo aquí (6 dígitos)" });
     if (passNueva && passNueva !== passConf) return setMsg({ tipo: "err", texto: "Las contraseñas no coinciden" });
     // Misma política que valida el backend (8 caracteres, mayúscula, número y símbolo)
-    const passErr = passwordSeguro(passNueva);
-    if (passErr) return setMsg({ tipo: "err", texto: `La contraseña debe cumplir: ${passErr.toLowerCase()}` });
+    if (passNueva) {
+      const passErr = passwordSeguro(passNueva);
+      if (passErr) return setMsg({ tipo: "err", texto: `La contraseña debe cumplir: ${passErr.toLowerCase()}` });
+    }
     const emailErr = emailCorporativoValido(email);
     if (emailErr) return setMsg({ tipo: "err", texto: emailErr });
     setLoading(true); setMsg(null);
     try {
       const res  = await apiFetch(`/api/auth/perfil/${usuario.id_empleado}`, {
         method: "PUT",
-        body: { nombre, ap_paterno: apPaterno, ap_materno: apMaterno, email, codigo: necesitaCodigo ? codigo.trim() : undefined, password_nueva: passNueva || undefined },
+        body: { nombre, ap_paterno: apPaterno, ap_materno: apMaterno, email, password_nueva: passNueva || undefined },
       });
       const data = await res.json();
       if (!res.ok) { setMsg({ tipo: "err", texto: data.error || "Error al guardar" }); return; }
       setMsg({ tipo: "ok", texto: "Datos actualizados correctamente" });
       setEmailEditado(false);
-      setCodigo(""); setCodigoEnviado(false); setPassNueva(""); setPassConf("");
+      setPassNueva(""); setPassConf("");
       setTimeout(() => setMsg(null), 4000);
       const u = JSON.parse(sessionStorage.getItem("usuario") || "{}");
       const actualizado = { ...u, ...data.usuario };
@@ -252,11 +232,6 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               <span className="text-[10px] leading-tight" style={{ color: T.textFaint }}>
                 Dominios permitidos: {DOMINIOS_PERMITIDOS.map(d => `@${d}`).join(", ")}
               </span>
-              {cambiaCorreo && (
-                <span className="text-[11px] leading-tight font-semibold" style={{ color: "#F47920" }}>
-                  Para guardar el nuevo correo confirma el cambio con el código que te enviamos.
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -286,28 +261,6 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
 
           {/* Body */}
           <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "14px" }}>
-
-            {/* Código de confirmación: se pide solo si cambias el correo o la contraseña */}
-            {necesitaCodigo && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "10px 12px", borderRadius: "8px", background: isDark ? "rgba(244,121,32,0.08)" : "rgba(244,121,32,0.06)", border: "1px solid rgba(244,121,32,0.35)" }}>
-                <span style={{ fontSize: FS.cuerpo, fontWeight: 600, color: T.text }}>
-                  Para confirmar, te enviamos un código de 6 dígitos a tu correo.
-                </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-                  <button type="button" onClick={pedirCodigo} disabled={enviandoCodigo}
-                    style={{ padding: "9px 14px", borderRadius: "8px", border: "none", background: "#F47920", color: "#fff", fontWeight: 700, fontSize: FS.cuerpo, cursor: enviandoCodigo ? "wait" : "pointer", minHeight: "40px" }}>
-                    {enviandoCodigo ? "Enviando…" : codigoEnviado ? "Reenviar código" : "Enviar código a mi correo"}
-                  </button>
-                  <input
-                    style={{ ...inp, width: "140px", letterSpacing: "0.3em", textAlign: "center", fontSize: FS.subtitulo, color: T.text, WebkitTextFillColor: T.text, caretColor: T.text }}
-                    inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-                    value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="000000" aria-label="Código de confirmación"
-                    onFocus={e => e.target.style.borderColor = "#F47920"} onBlur={e => e.target.style.borderColor = T.border}
-                  />
-                </div>
-              </div>
-            )}
 
             {/* Nueva Contraseña */}
             <div style={{ display: "grid", gridTemplateColumns: "14px 140px 1fr", alignItems: "baseline", gap: "10px", padding: "8px 0", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : "#f1f5f9"}` }}>
