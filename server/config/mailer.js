@@ -288,3 +288,24 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
     }] : [],
   });
 }
+
+/**
+ * Envía el código para confirmar un cambio de contraseña o de correo en el perfil.
+ * Texto propio (no el de recuperación): el usuario ya tiene sesión abierta.
+ */
+export async function enviarCodigoPerfil({ to, nombre, codigo }) {
+  if (!process.env.SMTP_USER) return;
+  const html =
+    `<div style="font-family:Arial,Helvetica,sans-serif;color:#111111;max-width:480px">` +
+      `<p>Hola ${esc(nombre.trim().split(/\s+/)[0] ?? "")}:</p>` +
+      `<p>Para confirmar el cambio de contraseña o de correo en tu cuenta de Precision HelpDesk, escribe este código:</p>` +
+      `<p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:18px 0">${esc(String(codigo))}</p>` +
+      `<p style="font-size:13px;color:#444444">Vence en 10 minutos. Si no fuiste tú, ignora este correo y cambia tu contraseña.</p>` +
+    `</div>`;
+  await transporter.sendMail({
+    from:    process.env.SMTP_FROM || process.env.SMTP_USER,
+    to,
+    subject: "=?UTF-8?Q?C=C3=B3digo_para_confirmar_cambios?=",
+    html,
+  });
+}

@@ -362,12 +362,14 @@ CREATE TABLE `ticket_evidencia` (
   `id_ticket` int NOT NULL COMMENT 'FK ticket',
   `nombre_archivo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Nombre dentro de storage/Evidencias_Tickets/<folio>/',
   `tipo_mime` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'image/jpeg, video/mp4…',
+  `tipo` enum('incidencia','solucion') NOT NULL DEFAULT 'incidencia' COMMENT 'Foto del reporte o foto de la solución del técnico',
   `tamano_bytes` int unsigned DEFAULT NULL COMMENT 'Tamaño del archivo',
   `id_subio` int DEFAULT NULL COMMENT 'FK empleado: quién lo subió',
   `fecha_subida` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Cuándo se subió',
   PRIMARY KEY (`id_evidencia`),
   UNIQUE KEY `uq_evidencia_archivo` (`id_ticket`,`nombre_archivo`),
   KEY `idx_evidencia_subio` (`id_subio`),
+  KEY `idx_evidencia_tipo` (`id_ticket`,`tipo`),
   CONSTRAINT `fk_ev_subio` FOREIGN KEY (`id_subio`) REFERENCES `empleado` (`id_empleado`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_ev_ticket` FOREIGN KEY (`id_ticket`) REFERENCES `ticket` (`id_ticket`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Archivos adjuntos (evidencias) de cada ticket';

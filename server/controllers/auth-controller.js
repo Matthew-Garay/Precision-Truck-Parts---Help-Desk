@@ -72,6 +72,7 @@
  * @exports actualizarPerfil
  */
 import Empleado from '../services/empleado.js';
+import { consumirCodigoPerfil } from "./codigo-perfil.js";
 import bcrypt   from "bcryptjs";
 import jwt      from "jsonwebtoken";
 import pool     from '../config/db.js';
@@ -365,7 +366,7 @@ export const actualizarPerfil = async (req, res) => {
   const { id } = req.params;
   if (parseInt(id, 10) !== req.usuario.id_empleado)
     return res.status(403).json({ error: "No puedes modificar el perfil de otro usuario" });
-  const { nombre, ap_paterno, ap_materno, email, password_actual, password_nueva } = req.body;
+  const { nombre, ap_paterno, ap_materno, email, codigo, password_nueva } = req.body;
   const idNum = parseInt(id, 10);
   // Defensa en profundidad: política de dominios corporativos (además de schemaActualizarPerfil).
   if (email !== undefined) {
@@ -375,25 +376,14 @@ export const actualizarPerfil = async (req, res) => {
   try {
     const empleado = await Empleado.findById(idNum);
     if (!empleado) return res.status(404).json({ error: "Usuario no encontrado" });
-    // Cambiar el correo también exige la contraseña actual: con el correo se
-    // inicia sesión, así que quien encuentre una sesión abierta podría
-    // apropiarse de la cuenta cambiándolo.
+    // Cambiar la contraseña o el correo exige el código que llega al correo
+    // registrado (ver codigo-perfil.js). Así una sesión abierta en un equipo
+    // desatendido no basta para apropiarse de la cuenta.
     const cambiaCorreo = email !== undefined &&
       String(email).trim().toLowerCase() !== String(empleado.email ?? "").trim().toLowerCase();
     if (password_nueva || cambiaCorreo) {
-      if (!password_actual)
-        return res.status(400).json({
-          error: cambiaCorreo && !password_nueva
-            ? "Para cambiar tu correo escribe tu contraseña actual"
-            : "La contraseña actual es requerida",
-        });
-      // Usar findByIdConPassword solo cuando se necesita verificar el hash
-      const empConPass = await Empleado.findByIdConPassword(idNum);
-      const coincide = empConPass ? await bcrypt.compare(password_actual, empConPass.password) : false;
-      // 400 y no 401: el cliente trata 401 como "sesión vencida" y cerraba la sesión
-      // del usuario solo por equivocarse al escribir su contraseña actual.
-      if (!coincide)
-        return res.status(400).json({ error: "La contraseña actual es incorrecta" });
+      const r = await consumirCodigoPerfil(idNum, codigo);
+      if (!r.ok) return res.status(400).json({ error: r.error });
     }
     const nuevoHash = password_nueva ? await bcrypt.hash(password_nueva, 12) : undefined;
     await Empleado.updatePerfil(idNum, { nombre, ap_paterno, ap_materno, email, password: nuevoHash });

@@ -273,7 +273,8 @@ export const getImagenesTicket = async (req, res) => {
         return res.status(403).json({ error: "Acceso no autorizado" });
     }
 
-    res.json(await Evidencia.listar(idTicket));
+    const tipo = req.query?.tipo === "solucion" || req.query?.tipo === "incidencia" ? req.query.tipo : null;
+    res.json(await Evidencia.listar(idTicket, tipo));
   } catch (err) {
     console.error("[getImagenesTicket]", err.message);
     res.status(500).json({ error: "Error al obtener imágenes" });
@@ -451,6 +452,11 @@ export const agregarImagenesTicket = async (req, res) => {
     const ticket = await Ticket.getFolioById(idTicket);
     if (!ticket) return res.status(404).json({ error: "Ticket no encontrado" });
     const { id_rol, id_empleado } = req.usuario;
+    // Foto de la solución: solo la sube un técnico (administrador). El dueño del
+    // ticket sí puede verla después, pero no subirla.
+    const tipo = req.query?.tipo === "solucion" ? "solucion" : "incidencia";
+    if (tipo === "solucion" && id_rol !== 1)
+      return res.status(403).json({ error: "Solo un técnico puede subir la foto de la solución" });
     if (id_rol !== 1) {
       const [ownerRows] = await pool.query("SELECT id_empleado FROM ticket WHERE id_ticket = ? LIMIT 1", [idTicket]);
       if (!ownerRows[0] || ownerRows[0].id_empleado !== id_empleado)
@@ -458,13 +464,14 @@ export const agregarImagenesTicket = async (req, res) => {
     }
     const archivos = req.files || [];
     if (archivos.length === 0) return res.status(400).json({ error: "No se recibieron imágenes" });
-    const existentes = await Evidencia.contar(idTicket);
+    // El límite de MAX_EVIDENCIAS es por tipo: la solución no compite con las fotos del reporte.
+    const existentes = await Evidencia.contar(idTicket, tipo);
     if (existentes + archivos.length > MAX_EVIDENCIAS) {
       // Limpiar archivos subidos antes de rechazar
       archivos.forEach(f => { try { fs.unlinkSync(f.path); } catch {} });
       return res.status(400).json({ error: `El ticket ya tiene ${existentes} imagen(es). Solo se permiten ${MAX_EVIDENCIAS} en total.` });
     }
-    await Evidencia.guardar({ id_ticket: idTicket, folio: ticket.folio_ticket, archivos, id_subio: id_empleado });
+    await Evidencia.guardar({ id_ticket: idTicket, folio: ticket.folio_ticket, archivos, id_subio: id_empleado, tipo });
     res.json({ ok: true, agregadas: archivos.length });
   } catch (err) {
     console.error("[agregarImagenesTicket]", err.message);

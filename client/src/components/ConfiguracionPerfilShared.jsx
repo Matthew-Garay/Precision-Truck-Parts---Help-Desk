@@ -53,13 +53,15 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   const [apPaterno,  setApPaterno]  = useState(usuario.ap_paterno || "");
   const [apMaterno,  setApMaterno]  = useState(usuario.ap_materno || "");
   const [email,      setEmail]      = useState(usuario.email      || "");
-  // La contraseña actual la escribe el usuario; nunca se guarda en el navegador.
-  const [passActual, setPassActual] = useState("");
+  // Código de 6 dígitos que llega al correo para confirmar cambios de acceso.
+  const [codigo, setCodigo] = useState("");
+  const [codigoEnviado, setCodigoEnviado] = useState(false);
+  const [enviandoCodigo, setEnviandoCodigo] = useState(false);
   const [passNueva,  setPassNueva]  = useState("");
   const [passConf,   setPassConf]   = useState("");
   const [showNueva, setShowNueva] = useState(false);
   const [showConf,  setShowConf]  = useState(false);
-  const [showActual, setShowActual] = useState(false);
+
 
   // Política de contraseña: se evalúa en vivo con cada tecla
   const evaluacion = evaluarPassword(passNueva);
@@ -145,13 +147,26 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuario?.id_empleado]);
 
-  // El servidor pide la contraseña actual si el correo cambia.
+  // Cambiar el correo o la contraseña exige el código que llega al correo registrado.
   const correoGuardado = (perfil?.email || usuario.email || "").trim().toLowerCase();
   const cambiaCorreo   = email.trim().toLowerCase() !== correoGuardado;
+  const necesitaCodigo = cambiaCorreo || !!passNueva;
+
+  const pedirCodigo = async () => {
+    setEnviandoCodigo(true); setMsg(null);
+    try {
+      const res  = await apiFetch("/api/auth/perfil/codigo", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) { setMsg({ tipo: "err", texto: data.error || "No se pudo enviar el código" }); return; }
+      setCodigoEnviado(true);
+      setMsg({ tipo: "ok", texto: data.message || "Revisa tu correo: te enviamos el código" });
+    } catch {
+      setMsg({ tipo: "err", texto: "No se pudo conectar. Intenta de nuevo." });
+    } finally { setEnviandoCodigo(false); }
+  };
 
   const guardar = async () => {
-    if (passNueva && !passActual) return setMsg({ tipo: "err", texto: "Escribe tu contraseña actual para poder cambiarla" });
-    if (cambiaCorreo && !passActual) return setMsg({ tipo: "err", texto: "Para cambiar tu correo escribe tu contraseña actual (abajo, en \"Contraseña actual\")" });
+    if (necesitaCodigo && !/^\d{6}$/.test(codigo.trim())) return setMsg({ tipo: "err", texto: "Pide el código a tu correo y escríbelo aquí (6 dígitos)" });
     if (passNueva && passNueva !== passConf) return setMsg({ tipo: "err", texto: "Las contraseñas no coinciden" });
     // Misma política que valida el backend (8 caracteres, mayúscula, número y símbolo)
     const passErr = passwordSeguro(passNueva);
@@ -162,13 +177,13 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
     try {
       const res  = await apiFetch(`/api/auth/perfil/${usuario.id_empleado}`, {
         method: "PUT",
-        body: { nombre, ap_paterno: apPaterno, ap_materno: apMaterno, email, password_actual: passActual || undefined, password_nueva: passNueva || undefined },
+        body: { nombre, ap_paterno: apPaterno, ap_materno: apMaterno, email, codigo: necesitaCodigo ? codigo.trim() : undefined, password_nueva: passNueva || undefined },
       });
       const data = await res.json();
       if (!res.ok) { setMsg({ tipo: "err", texto: data.error || "Error al guardar" }); return; }
       setMsg({ tipo: "ok", texto: "Datos actualizados correctamente" });
       setEmailEditado(false);
-      setPassActual(""); setPassNueva(""); setPassConf("");
+      setCodigo(""); setCodigoEnviado(false); setPassNueva(""); setPassConf("");
       setTimeout(() => setMsg(null), 4000);
       const u = JSON.parse(sessionStorage.getItem("usuario") || "{}");
       const actualizado = { ...u, ...data.usuario };
@@ -239,7 +254,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               </span>
               {cambiaCorreo && (
                 <span className="text-[11px] leading-tight font-semibold" style={{ color: "#F47920" }}>
-                  Para guardar el nuevo correo escribe tu contraseña actual abajo.
+                  Para guardar el nuevo correo confirma el cambio con el código que te enviamos.
                 </span>
               )}
             </div>
@@ -272,21 +287,27 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
           {/* Body */}
           <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "14px" }}>
 
-            {/* Contraseña actual: se pide para confirmar que es el dueño de la cuenta */}
-            <div style={{ display: "grid", gridTemplateColumns: "14px 140px 1fr", alignItems: "baseline", gap: "10px", padding: "8px 0", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : "#f1f5f9"}` }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={isDark ? "rgba(255,255,255,0.22)" : "#c0c9d6"} strokeWidth="2" style={{ marginTop: "1px" }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span style={{ fontSize: FS.etiqueta, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: isDark ? "rgba(255,255,255,0.30)" : "#a0aec0" }}>Contraseña actual</span>
-              <div style={{ position: "relative" }}>
-                <input
-                  style={{ ...inp, paddingRight: "36px", fontSize: FS.subtitulo, color: T.text, WebkitTextFillColor: T.text, caretColor: T.text }}
-                  type={showActual ? "text" : "password"} value={passActual} onChange={e => setPassActual(e.target.value)}
-                  autoComplete="current-password" placeholder="Solo si cambias tu correo o contraseña"
-                  onFocus={e => e.target.style.borderColor = "#F47920"}
-                  onBlur={e => e.target.style.borderColor = T.border}
-                />
-                <EyeBtn show={showActual} onToggle={() => setShowActual(s => !s)} textFaint={T.textFaint} />
+            {/* Código de confirmación: se pide solo si cambias el correo o la contraseña */}
+            {necesitaCodigo && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "10px 12px", borderRadius: "8px", background: isDark ? "rgba(244,121,32,0.08)" : "rgba(244,121,32,0.06)", border: "1px solid rgba(244,121,32,0.35)" }}>
+                <span style={{ fontSize: FS.cuerpo, fontWeight: 600, color: T.text }}>
+                  Para confirmar, te enviamos un código de 6 dígitos a tu correo.
+                </span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+                  <button type="button" onClick={pedirCodigo} disabled={enviandoCodigo}
+                    style={{ padding: "9px 14px", borderRadius: "8px", border: "none", background: "#F47920", color: "#fff", fontWeight: 700, fontSize: FS.cuerpo, cursor: enviandoCodigo ? "wait" : "pointer", minHeight: "40px" }}>
+                    {enviandoCodigo ? "Enviando…" : codigoEnviado ? "Reenviar código" : "Enviar código a mi correo"}
+                  </button>
+                  <input
+                    style={{ ...inp, width: "140px", letterSpacing: "0.3em", textAlign: "center", fontSize: FS.subtitulo, color: T.text, WebkitTextFillColor: T.text, caretColor: T.text }}
+                    inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+                    value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000" aria-label="Código de confirmación"
+                    onFocus={e => e.target.style.borderColor = "#F47920"} onBlur={e => e.target.style.borderColor = T.border}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Nueva Contraseña */}
             <div style={{ display: "grid", gridTemplateColumns: "14px 140px 1fr", alignItems: "baseline", gap: "10px", padding: "8px 0", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : "#f1f5f9"}` }}>

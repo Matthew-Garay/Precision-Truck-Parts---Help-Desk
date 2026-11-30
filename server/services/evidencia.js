@@ -24,15 +24,21 @@ export const MAX_EVIDENCIAS = 8;
 const RE_EVIDENCIA = /\.(jpg|jpeg|png|gif|webp|mp4|webm|mov|avi)$/i;
 
 const Evidencia = {
-  listar: async (id_ticket) => {
-    const [rows] = await pool.query(
-      "SELECT nombre_archivo FROM ticket_evidencia WHERE id_ticket = ? ORDER BY nombre_archivo", [id_ticket]
-    );
+  /** tipo: "incidencia" | "solucion" | null (todas). */
+  listar: async (id_ticket, tipo = null) => {
+    const [rows] = tipo
+      ? await pool.query(
+          "SELECT nombre_archivo FROM ticket_evidencia WHERE id_ticket = ? AND tipo = ? ORDER BY nombre_archivo", [id_ticket, tipo])
+      : await pool.query(
+          "SELECT nombre_archivo FROM ticket_evidencia WHERE id_ticket = ? ORDER BY nombre_archivo", [id_ticket]);
     return rows.map(r => r.nombre_archivo);
   },
 
-  contar: async (id_ticket) => {
-    const [[r]] = await pool.query("SELECT COUNT(*) AS n FROM ticket_evidencia WHERE id_ticket = ?", [id_ticket]);
+  /** Cuántas evidencias hay del tipo indicado (o de todos si no se indica). */
+  contar: async (id_ticket, tipo = null) => {
+    const [[r]] = tipo
+      ? await pool.query("SELECT COUNT(*) AS n FROM ticket_evidencia WHERE id_ticket = ? AND tipo = ?", [id_ticket, tipo])
+      : await pool.query("SELECT COUNT(*) AS n FROM ticket_evidencia WHERE id_ticket = ?", [id_ticket]);
     return Number(r.n) || 0;
   },
 
@@ -41,7 +47,7 @@ const Evidencia = {
    * El número de cada archivo es el SIGUIENTE al mayor que ya existe (no el
    * conteo): si se borró la 02 de 01..03, la nueva es 04 y no pisa la 03.
    */
-  guardar: async ({ id_ticket, folio, archivos, id_subio }) => {
+  guardar: async ({ id_ticket, folio, archivos, id_subio, tipo = "incidencia" }) => {
     if (!archivos?.length) return [];
     const destDir = safeResolvePath(EVIDENCIAS_BASE, folio);
     fs.mkdirSync(destDir, { recursive: true });
@@ -62,9 +68,9 @@ const Evidencia = {
       let tamano = null;
       try { tamano = fs.statSync(destino).size; } catch { /* sin tamaño */ }
       await pool.query(
-        `INSERT INTO ticket_evidencia (id_ticket, nombre_archivo, tipo_mime, tamano_bytes, id_subio)
-         VALUES (?, ?, ?, ?, ?)`,
-        [id_ticket, nombre, file.mimetype || null, tamano, id_subio ?? null]
+        `INSERT INTO ticket_evidencia (id_ticket, nombre_archivo, tipo_mime, tamano_bytes, id_subio, tipo)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [id_ticket, nombre, file.mimetype || null, tamano, id_subio ?? null, tipo]
       );
       nuevos.push(nombre);
     }

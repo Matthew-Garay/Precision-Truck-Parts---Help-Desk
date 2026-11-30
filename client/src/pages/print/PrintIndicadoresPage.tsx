@@ -186,7 +186,7 @@ export default function PrintIndicadoresPage() {
       <div className="pr-root pr-landscape" data-ready="true" style={{ background: "#ffffff" }}>
         <PageSize landscape />
         <div className="pr-content">
-          <PageHeader titulo="Indicadores mensuales" subtitulo="Soporte Técnico — reporte para dirección"
+          <PageHeader titulo="Indicadores mensuales" subtitulo="Soporte Técnico — reporte para dirección" logoSrc="/assets/img/log.png"
             metaRows={[{ label: "Periodo", value: mesAnio(mes), mono: true }, { label: "Generado", value: fechaGen }]} />
 
           <KpiStrip items={[
@@ -255,7 +255,7 @@ export default function PrintIndicadoresPage() {
             Piezas = insumos que salieron del inventario (salidas internas y solicitudes aceptadas; las salidas anuladas no cuentan).
           </p>
         </div>
-        <PageFooter right={`Indicadores ${mesAnio(mes)} · ${fechaGen}`} />
+        <PageFooter right={`Indicadores ${mesAnio(mes)} · ${fechaGen}`} logoSrc="/assets/img/log.png" />
       </div>
     </>
   );

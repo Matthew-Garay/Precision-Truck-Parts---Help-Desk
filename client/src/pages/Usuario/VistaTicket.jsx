@@ -218,11 +218,43 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
 
   useEffect(() => {
     if (!ticket.id_ticket) return;
-    apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes`)
+    apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes?tipo=incidencia`)
       .then(r => r.json())
       .then(d => setImgs(Array.isArray(d) ? d : []))
       .catch(() => setImgs([]));
   }, [ticket.id_ticket]);
+
+  // Foto de la solución del técnico (aparte de las del reporte)
+  const [imgsSol,    setImgsSol]    = useState([]);
+  const [subiendoSol, setSubiendoSol] = useState(false);
+  const [errorSol,   setErrorSol]   = useState("");
+  const cargarSolucion = useCallback(() => {
+    apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes?tipo=solucion`)
+      .then(r => r.json())
+      .then(d => setImgsSol(Array.isArray(d) ? d : []))
+      .catch(() => setImgsSol([]));
+  }, [ticket.id_ticket]);
+  useEffect(() => { cargarSolucion(); }, [cargarSolucion]);
+
+  const subirSolucion = async (e) => {
+    const archivos = Array.from(e.target.files || []).slice(0, 4);
+    e.target.value = "";
+    if (archivos.length === 0) return;
+    setSubiendoSol(true); setErrorSol("");
+    try {
+      const fd = new FormData();
+      archivos.forEach(f => fd.append("evidencias", f, f.name));
+      const r = await apiFetch(`/api/tickets/${ticket.id_ticket}/imagenes?tipo=solucion`, { method: "POST", body: fd });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        setErrorSol(d.error || "No se pudieron subir las fotos");
+        return;
+      }
+      cargarSolucion();
+    } catch {
+      setErrorSol("No se pudieron subir las fotos. Revisa tu conexión.");
+    } finally { setSubiendoSol(false); }
+  };
 
   // Escuchar cambios en tiempo real del ticket abierto usando el socket global
   const handleSocketEvento = useCallback(({ tipo, data: d }) => {
@@ -623,6 +655,37 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 )}
               </div>
             </div>
+
+            {/* Foto de la solución: la sube el técnico al resolver; el dueño la ve */}
+            {(esAdmin || imgsSol.length > 0) && (
+              <div style={card}>
+                <div className="px-6 py-4 flex items-center justify-between" style={hdr}>
+                  <p className="font-semibold uppercase tracking-[0.12em]" style={{ fontSize: FS.secundario, color: T.textFaint }}>Foto de la solución</p>
+                  {esAdmin && (
+                    <label className="text-[11px] font-bold px-3 py-1.5 rounded-lg" style={{ background: "#F47920", color: "#fff", cursor: subiendoSol ? "wait" : "pointer", minHeight: 32, display: "inline-flex", alignItems: "center" }}>
+                      {subiendoSol ? "Subiendo…" : "Agregar fotos"}
+                      <input type="file" accept="image/*" multiple className="hidden" disabled={subiendoSol} onChange={subirSolucion} />
+                    </label>
+                  )}
+                </div>
+                <div className="px-6 py-4 flex flex-col gap-3">
+                  {errorSol && <p role="alert" style={{ margin: 0, fontSize: FS.cuerpo, color: "#dc2626" }}>{errorSol}</p>}
+                  {imgsSol.length === 0 ? (
+                    <p style={{ margin: 0, fontSize: FS.cuerpo, color: T.textFaint }}>Aún no hay fotos de la solución.</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {imgsSol.map(img => (
+                        <a key={img} href={`${API}/storage/Evidencias_Tickets/${ticket.folio_ticket}/${img}`} target="_blank" rel="noreferrer"
+                          className="block rounded-lg overflow-hidden" style={{ aspectRatio: "4 / 3", border: `1px solid ${T.border}` }}>
+                          <img src={`${API}/storage/Evidencias_Tickets/${ticket.folio_ticket}/${img}`} alt="Foto de la solución" loading="lazy"
+                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Comentarios */}
             <div

@@ -229,9 +229,25 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
   const quienEntregaTxt = solicitud.quien_entrega?.trim()
     || (solicitud.estatus === "Rechazado" ? "Solicitud rechazada" : "Pendiente de entrega");
 
+  // Hojas: la primera lleva los datos de la solicitud y pocos renglones; las
+  // siguientes, más renglones. Cada hoja repite encabezado y pie con su número.
+  const POR_HOJA_PRIMERA = 6;
+  const POR_HOJA = 14;
+  const hojas: { items: DetalleItem[]; primera: boolean; ultima: boolean }[] = (() => {
+    const all = solicitud.detalle;
+    if (all.length <= POR_HOJA_PRIMERA) return [{ items: all, primera: true, ultima: true }];
+    const out: { items: DetalleItem[]; primera: boolean; ultima: boolean }[] = [
+      { items: all.slice(0, POR_HOJA_PRIMERA), primera: true, ultima: false },
+    ];
+    for (let i = POR_HOJA_PRIMERA; i < all.length; i += POR_HOJA)
+      out.push({ items: all.slice(i, i + POR_HOJA), primera: false, ultima: false });
+    out[out.length - 1].ultima = true;
+    return out;
+  })();
+  const totalHojas = hojas.length;
+
   return (
     <div className="pr-root pr-solicitud" data-ready="true">
-      {/* Carta vertical: este documento cabe en una hoja tamaño carta */}
       <PageSize />
 
       {/* Firmas iguales a la salida interna: área amplia para sello/pluma. */}
@@ -243,127 +259,147 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
         .pr-solicitud .pr-signature-name { white-space: nowrap; overflow-wrap: normal; text-align: center; min-height: 1em; line-height: 1.35; }
         .pr-solicitud .pr-signature-role { white-space: nowrap; overflow-wrap: normal; text-align: center; }
         .pr-solicitud .pr-solicitud-firmas { margin-top: 40px; padding-top: 24px; align-items: flex-start; grid-template-columns: 1fr 1fr; }
+        .pr-hoja { break-after: page; page-break-after: always; }
+        .pr-hoja:last-child { break-after: auto; page-break-after: auto; }
       `}</style>
 
-      <PageHeader
-        logoSrc="/assets/img/logo.png"
-        titulo="Solicitud de Insumos"
-        subtitulo="Departamento de Soporte Técnico"
-        metaRows={[
-          { label: "Folio", value: solicitud.folio_solicitud, mono: true },
-          { label: "Fecha", value: fmt.fechaCorta(solicitud.fecha) },
-          { label: "Generado", value: fechaGen },
-        ]}
-      />
+      {hojas.map((h, idx) => (
+        <div key={idx} className="pr-hoja">
+        <PageHeader
+          logoSrc="/assets/img/logo.png"
+          titulo="Solicitud de Insumos"
+          subtitulo="Departamento de Soporte Técnico"
+          metaRows={[
+            { label: "Folio", value: solicitud.folio_solicitud, mono: true },
+            { label: "Fecha", value: fmt.fechaCorta(solicitud.fecha) },
+            { label: "Generado", value: fechaGen },
+          ]}
+        />
 
-      {veRuta && (
-        <div className="pr-doc-ruta" style={{ marginTop: 6, padding: "0 10px" }}>
-          <span className="pr-doc-ruta-label">Ruta del material</span>
-          {rutaOrigen || rutaDestino ? (
-            <span className="pr-doc-ruta-val">
-              {rutaOrigen ?? "—"} → {rutaDestino ?? "—"}
-            </span>
-          ) : (
-            <span className="pr-doc-ruta-val">Por definir</span>
+        {veRuta && (
+          <div className="pr-doc-ruta" style={{ marginTop: 6, padding: "0 10px" }}>
+            <span className="pr-doc-ruta-label">Ruta del material</span>
+            {rutaOrigen || rutaDestino ? (
+              <span className="pr-doc-ruta-val">
+                {rutaOrigen ?? "—"} → {rutaDestino ?? "—"}
+              </span>
+            ) : (
+              <span className="pr-doc-ruta-val">Por definir</span>
+            )}
+          </div>
+        )}
+  
+
+          <div className="pr-content">
+            {h.primera ? (
+              <>
+  
+          {/* Cuadrícula de datos generales: dos columnas */}
+          <div className="pr-info-grid">
+            <div>
+              <div className="pr-info-col-title">Origen</div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Solicitante</span>
+                <span className="pr-info-value">{solicitud.nombre_empleado}</span>
+              </div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Puesto</span>
+                <span className="pr-info-value">{solicitud.nombre_departamento}</span>
+              </div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Sucursal</span>
+                <span className="pr-info-value">{solicitud.nombre_sucursal || "—"}</span>
+              </div>
+            </div>
+  
+            <div>
+              <div className="pr-info-col-title">Control</div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Fecha de solicitud</span>
+                <span className="pr-info-value">{fechaSol}</span>
+              </div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Estatus</span>
+                <span className="pr-info-value"><StatusPill estatus={solicitud.estatus} /></span>
+              </div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Prioridad</span>
+                <span className="pr-info-value"><PrioridadPill prioridad={solicitud.prioridad} /></span>
+              </div>
+            </div>
+          </div>
+  
+          <div className="pr-doc-h2">
+            Insumos solicitados — {solicitud.detalle.length} ítem{solicitud.detalle.length !== 1 ? "s" : ""}
+          </div>
+  
+          {solicitud.justificacion && (
+            <div className="pr-inv-section" style={{ padding: "6px 10px 10px" }}>
+              <div className="pr-inv-section-hdr">
+                <span className="pr-inv-section-title">Justificación del solicitante</span>
+              </div>
+              <div style={{ padding: "8px 12px", lineHeight: 1.5, color: "var(--pr-ink)" }}>
+                {solicitud.justificacion}
+              </div>
+            </div>
           )}
-        </div>
-      )}
+  
+          {/* Observacion de Soporte Tecnico (solo se imprime si existe) */}
+          {solicitud.observacion && (
+            <div className="pr-inv-section" style={{ padding: "6px 10px 10px" }}>
+              <div className="pr-inv-section-hdr">
+                <span className="pr-inv-section-title">Observación de Soporte Técnico</span>
+              </div>
+              <div style={{ padding: "8px 12px", lineHeight: 1.5, color: "var(--pr-ink)" }}>
+                {solicitud.observacion}
+                {(solicitud.observacion_autor || solicitud.observacion_fecha) && (
+                  <div className="pr-item-note" style={{ marginTop: 4 }}>
+                    {[
+                      solicitud.observacion_autor,
+                      solicitud.observacion_fecha ? fmt.fechaHora(solicitud.observacion_fecha) : null,
+                    ].filter(Boolean).join(" · ")}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+  
+              </>
+            ) : (
+              <div className="pr-doc-h2">Insumos solicitados (continúa)</div>
+            )}
 
-      <div className="pr-content">
+            <InsumosTable items={h.items} cerrado={cerrado} />
 
-        {/* Cuadrícula de datos generales: dos columnas */}
-        <div className="pr-info-grid">
-          <div>
-            <div className="pr-info-col-title">Origen</div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Solicitante</span>
-              <span className="pr-info-value">{solicitud.nombre_empleado}</span>
-            </div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Puesto</span>
-              <span className="pr-info-value">{solicitud.nombre_departamento}</span>
-            </div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Sucursal</span>
-              <span className="pr-info-value">{solicitud.nombre_sucursal || "—"}</span>
-            </div>
+            {h.ultima && (
+              <>
+          <div className="pr-doc-h2">
+            Estado de la solicitud
+          </div>
+          <EstadoSolicitud estatus={solicitud.estatus} fechaSolicitud={fechaSol} />
+  
+          {/* Firmas estilo salida interna. "Quien recibe" queda en BLANCO: el
+              area es para firmar a mano. "Quien entrega" muestra al admin (o
+              soporte) que acepto la solicitud, o un texto claro en gris si aun
+              no se ha atendido. */}
+          <div className="pr-firmas pr-solicitud-firmas" style={{ padding: "0 14px" }}>
+            <Firma nombre="" rol="Quien recibe" />
+            <Firma
+              nombre={quienEntregaTxt}
+              rol="Quien entrega"
+              placeholder={!solicitud.quien_entrega?.trim()}
+            />
+          </div>
+              </>
+            )}
           </div>
 
-          <div>
-            <div className="pr-info-col-title">Control</div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Fecha de solicitud</span>
-              <span className="pr-info-value">{fechaSol}</span>
-            </div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Estatus</span>
-              <span className="pr-info-value"><StatusPill estatus={solicitud.estatus} /></span>
-            </div>
-            <div className="pr-info-row">
-              <span className="pr-info-label">Prioridad</span>
-              <span className="pr-info-value"><PrioridadPill prioridad={solicitud.prioridad} /></span>
-            </div>
-          </div>
-        </div>
-
-        <div className="pr-doc-h2">
-          Insumos solicitados — {solicitud.detalle.length} ítem{solicitud.detalle.length !== 1 ? "s" : ""}
-        </div>
-
-        {solicitud.justificacion && (
-          <div className="pr-inv-section" style={{ padding: "6px 10px 10px" }}>
-            <div className="pr-inv-section-hdr">
-              <span className="pr-inv-section-title">Justificación del solicitante</span>
-            </div>
-            <div style={{ padding: "8px 12px", lineHeight: 1.5, color: "var(--pr-ink)" }}>
-              {solicitud.justificacion}
-            </div>
-          </div>
-        )}
-
-        {/* Observacion de Soporte Tecnico (solo se imprime si existe) */}
-        {solicitud.observacion && (
-          <div className="pr-inv-section" style={{ padding: "6px 10px 10px" }}>
-            <div className="pr-inv-section-hdr">
-              <span className="pr-inv-section-title">Observación de Soporte Técnico</span>
-            </div>
-            <div style={{ padding: "8px 12px", lineHeight: 1.5, color: "var(--pr-ink)" }}>
-              {solicitud.observacion}
-              {(solicitud.observacion_autor || solicitud.observacion_fecha) && (
-                <div className="pr-item-note" style={{ marginTop: 4 }}>
-                  {[
-                    solicitud.observacion_autor,
-                    solicitud.observacion_fecha ? fmt.fechaHora(solicitud.observacion_fecha) : null,
-                  ].filter(Boolean).join(" · ")}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        <InsumosTable items={solicitud.detalle} cerrado={cerrado} />
-
-        <div className="pr-doc-h2">
-          Estado de la solicitud
-        </div>
-        <EstadoSolicitud estatus={solicitud.estatus} fechaSolicitud={fechaSol} />
-
-        {/* Firmas estilo salida interna. "Quien recibe" queda en BLANCO: el
-            area es para firmar a mano. "Quien entrega" muestra al admin (o
-            soporte) que acepto la solicitud, o un texto claro en gris si aun
-            no se ha atendido. */}
-        <div className="pr-firmas pr-solicitud-firmas" style={{ padding: "0 14px" }}>
-          <Firma nombre="" rol="Quien recibe" />
-          <Firma
-            nombre={quienEntregaTxt}
-            rol="Quien entrega"
-            placeholder={!solicitud.quien_entrega?.trim()}
+          <PageFooter
+            right={`${solicitud.folio_solicitud} · ${fechaGen} · Hoja ${idx + 1} de ${totalHojas}`}
+            logoSrc="/assets/img/logo.png"
           />
         </div>
-
-      </div>
-
-      <PageFooter right={`${solicitud.folio_solicitud} · ${fechaGen}`} logoSrc="/assets/img/logo.png" />
+      ))}
     </div>
   );
 }
