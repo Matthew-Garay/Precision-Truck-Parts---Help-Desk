@@ -515,7 +515,13 @@ export const getSalidasMiSucursal = async (req, res) => {
       id_sucursal_relacionada: id_sucursal,
       q: typeof q.q === "string" && q.q.trim() ? q.q.trim().slice(0, 100) : undefined,
     });
-    res.json({ rows, total });
+    // Los datos internos no se entregan al rol Usuario: el stock antes y después
+    // de cada salida, quién la registró (empleado y responsable) y su id.
+    // Administración sigue viendo todo.
+    const salida = (u.id_rol === 1)
+      ? rows
+      : rows.map(({ stock_anterior, stock_nuevo, id_empleado, id_responsable, nombre_responsable, num_empleado_solicitante, ...resto }) => resto);
+    res.json({ rows: salida, total });
   } catch (err) {
     res.status(500).json({ error: "Error al obtener las salidas de la sucursal", ...errDetalle(err) });
   }
