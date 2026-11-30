@@ -26,6 +26,7 @@ jobs:
       DB_USER: root
       DB_PASSWORD: ci_root
       TEST_DB_NAME: helpdesk_ti_test
+      TZ: America/Mexico_City
       JWT_SECRET: ci-solo-para-pruebas-no-es-un-secreto-real-0123456789
     steps:
       - uses: actions/checkout@v4
