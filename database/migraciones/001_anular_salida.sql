@@ -5,7 +5,7 @@
 -- qué. El stock se regresa con un movimiento de tipo 'Entrada' por cada
 -- renglón, ligado a la misma salida (id_salida), así el kardex sigue cuadrando.
 --
--- Aplicar UNA vez:  mysql -u root -p helpdesk_ti < database/migraciones/001_anular_salida.sql
+-- Aplicar UNA vez:  mysql -u root -p precision_helpdesk < database/migraciones/001_anular_salida.sql
 
 ALTER TABLE `salida_interna`
   ADD COLUMN `estatus` enum('Activa','Anulada') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Activa' AFTER `justificacion`,

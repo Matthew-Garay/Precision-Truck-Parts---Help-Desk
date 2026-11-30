@@ -5,7 +5,7 @@
 #  Pensado para la VM gratuita de Oracle Cloud (Always Free), pero sirve en
 #  cualquier Ubuntu. Instala Node.js 22 LTS, MySQL 8, Caddy (HTTPS
 #  automático) y PM2, abre los puertos 80/443 y deja el proyecto en
-#  /opt/helpdesk-ti.
+#  /opt/precision-helpdesk.
 #
 #  Uso (en el servidor, con un usuario que tenga sudo):
 #    curl -fsSL https://raw.githubusercontent.com/<usuario>/<repo>/master/deploy/instalar-servidor.sh -o instalar.sh
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 REPO="${1:?Uso: bash instalar.sh <url-del-repositorio-git>}"
-DIR="/opt/helpdesk-ti"
+DIR="/opt/precision-helpdesk"
 paso() { echo; echo "==> $*"; }
 
 paso "Actualizando el sistema"

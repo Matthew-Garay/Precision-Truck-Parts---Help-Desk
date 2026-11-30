@@ -4,7 +4,7 @@
  *
  * La base real puede no tener tickets ni solicitudes, y varias pantallas (vista
  * de ticket, vista de solicitud, métricas) solo aparecen con datos. Este script:
- *   1. recrea la base de PRUEBA (helpdesk_ti_test) como las pruebas
+ *   1. recrea la base de PRUEBA (precision_helpdesk_test) como las pruebas
  *      automáticas y le agrega un ticket, una solicitud y un área de ejemplo;
  *   2. enciende un servidor aparte (modo producción) en el puerto 5192 contra
  *      esa base;

@@ -1,7 +1,7 @@
 /**
  * server.js
  *
- * Punto de entrada del servidor backend de HelpDesk TI.
+ * Punto de entrada del servidor backend de Precision HelpDesk.
  *
  * Responsabilidades en orden de ejecucion:
  *

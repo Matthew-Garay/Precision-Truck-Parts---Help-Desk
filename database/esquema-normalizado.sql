@@ -8,7 +8,7 @@
 -- documenta docs/normalizacion-bd.md. El paso de la base actual a este esquema
 -- se hace por fases con migraciones (ver la sección "Plan de migración" del
 -- documento). Se puede cargar en una base VACÍA para revisarlo:
---     CREATE DATABASE helpdesk_norm_revision; USE helpdesk_norm_revision;
+--     CREATE DATABASE precision_norm_revision; USE precision_norm_revision;
 --     SOURCE database/esquema-normalizado.sql;
 --
 -- Convenciones:

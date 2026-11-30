@@ -97,7 +97,7 @@ Las **entradas** se pueden corregir (`PUT /api/solicitudes/movimientos/:id`, sol
 La guía completa está en [despliegue.md](despliegue.md). Medidas propias del entorno publicado:
 
 - **HTTPS obligatorio** con Caddy (certificado automático y HSTS). Node escucha solo en `127.0.0.1` (`HOST`), así que el puerto 3001 no es accesible desde internet.
-- **Usuario de MySQL con permisos mínimos** (`deploy/mysql-usuario.sql`): solo SELECT/INSERT/UPDATE/DELETE sobre `helpdesk_ti`; nunca `root`.
+- **Usuario de MySQL con permisos mínimos** (`deploy/mysql-usuario.sql`): solo SELECT/INSERT/UPDATE/DELETE sobre `precision_helpdesk`; nunca `root`.
 - **`JWT_SECRET` de 32+ caracteres**: el servidor se niega a arrancar en producción con una clave más corta.
 - **Pool de MySQL acotado** (`DB_POOL_SIZE`, 20 por defecto) para no agotar las conexiones del servidor.
 - **Socket.io solo con el protocolo actual** (se quitó `allowEIO3`).

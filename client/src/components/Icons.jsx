@@ -20,7 +20,7 @@
  * @exports EyeOffIcon
  */
 // ================================================================
-//  ICONS - HelpDesk TI
+//  ICONS - Precision HelpDesk
 //  Uso: import { EyeIcon, EyeOffIcon, GoogleIcon, LogoIcon } from './Icons.jsx'
 // ================================================================
 

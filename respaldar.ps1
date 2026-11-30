@@ -1,5 +1,5 @@
 ﻿<#
-  respaldar.ps1 — Copia de seguridad de HelpDesk TI
+  respaldar.ps1 — Copia de seguridad de Precision HelpDesk
   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
   Guarda DOS cosas, porque ninguna basta sola:
@@ -71,7 +71,7 @@ if (Test-Path $carpeta) {
 New-Item -ItemType Directory -Path $carpeta -Force | Out-Null
 
 Write-Host ''
-Write-Host '  Respaldando HelpDesk TI' -ForegroundColor Cyan
+Write-Host '  Respaldando Precision HelpDesk' -ForegroundColor Cyan
 Write-Host "  → $carpeta`n"
 
 # ── 1. Volcado de la base de datos ───────────────────────────────────

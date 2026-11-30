@@ -11,7 +11,7 @@
 --   4. Disparador trg_salida_sincroniza_kardex.
 --
 -- Aplicar UNA vez (con el cliente mysql, que entiende DELIMITER):
---   mysql -u root -p helpdesk_ti < database/migraciones/005_integridad_fase1.sql
+--   mysql -u root -p precision_helpdesk < database/migraciones/005_integridad_fase1.sql
 
 -- ── 1. Claves foráneas a RESTRICT ───────────────────────────────────────────
 ALTER TABLE solicitud

@@ -4,7 +4,7 @@
  * Las pruebas automáticas crean su base desde ese archivo.
  *
  * Uso (normalmente desde la copia de ensayo ya migrada):
- *   node --import ./server/load-env.js server/scripts/regenerar-schema.js helpdesk_ensayo_test "006"
+ *   node --import ./server/load-env.js server/scripts/regenerar-schema.js precision_ensayo_test "006"
  *   (el segundo argumento es la última migración incluida, para la cabecera)
  */
 import fs from "fs";
@@ -30,13 +30,13 @@ const c = await mysql.createConnection({
 try {
   const cabecera = `-- =============================================================================
 --  ESQUEMA (solo estructura, sin datos)
---  HelpDesk TI — regenerado ${fecha} con server/scripts/regenerar-schema.js
+--  Precision HelpDesk — regenerado ${fecha} con server/scripts/regenerar-schema.js
 --  desde la base con las migraciones hasta la ${ULTIMA} aplicadas.
 --  No editar a mano: los cambios van en database/migraciones/NNN_*.sql.
 -- =============================================================================
 
-CREATE DATABASE IF NOT EXISTS \`helpdesk_ti\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE \`helpdesk_ti\`;
+CREATE DATABASE IF NOT EXISTS \`precision_helpdesk\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE \`precision_helpdesk\`;
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;

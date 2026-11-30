@@ -23,7 +23,7 @@ Archivo de referencia: `server/.env.example` (variables del servidor) y `client/
 | --- | --- | --- |
 | PORT | no | Puerto del backend (default 3001) |
 | NODE_ENV | no | `production` activa trust proxy, sirve `dist/` y oculta detalles de errores |
-| DB_HOST, DB_USER, DB_PASSWORD, DB_NAME | si | Conexion MySQL a `helpdesk_ti` |
+| DB_HOST, DB_USER, DB_PASSWORD, DB_NAME | si | Conexion MySQL a `precision_helpdesk` |
 | DB_PORT | no | Puerto de MySQL (default del driver) |
 | DB_SSL | no | `true` activa SSL con verificacion de certificado cuando DB_HOST no es localhost |
 | JWT_SECRET | si | Secreto de firma; generar con `node -e "require('crypto').randomBytes(64).toString('hex')"` |
@@ -151,7 +151,7 @@ Manual para la persona que opera el sistema sin ser programador: [manual-operaci
 npm test
 ```
 
-Corren contra una base **aparte** (`helpdesk_ti_test`), que se borra y recrea desde `database/schema.sql`
+Corren contra una base **aparte** (`precision_helpdesk_test`), que se borra y recrea desde `database/schema.sql`
 en cada corrida; nunca tocan la base real (se niegan a correr si el nombre no termina en `_test`).
 Cubren folios, stock (salidas, entradas, rollback, anulación, kardex, stock bajo, consumo), el borrado lógico
 de empleados y la mesa de ayuda (crear ticket, permisos, asignar técnico, resolver, no reabrir, historial,
@@ -190,12 +190,12 @@ Procedimiento seguro para una migración nueva:
 
 ```bash
 npm run respaldar
-node --import ./server/load-env.js server/scripts/copiar-base.js helpdesk_ensayo_test        # copia con datos reales
-npm run migrar -- database/migraciones/NNN_….sql --base helpdesk_ensayo_test                  # ensayo
-node --import ./server/load-env.js server/scripts/regenerar-schema.js helpdesk_ensayo_test NNN # schema.sql para las pruebas
+node --import ./server/load-env.js server/scripts/copiar-base.js precision_ensayo_test        # copia con datos reales
+npm run migrar -- database/migraciones/NNN_….sql --base precision_ensayo_test                  # ensayo
+node --import ./server/load-env.js server/scripts/regenerar-schema.js precision_ensayo_test NNN # schema.sql para las pruebas
 npm test                                                                                      # todo en verde
 npm run migrar -- database/migraciones/NNN_….sql                                              # base real
-node --import ./server/load-env.js server/scripts/copiar-base.js helpdesk_ensayo_test --borrar
+node --import ./server/load-env.js server/scripts/copiar-base.js precision_ensayo_test --borrar
 ``` Propuesta de normalización: [normalizacion-bd.md](normalizacion-bd.md).
 
 Verificacion periodica: revisar que la carpeta del dia tenga `base_datos.sql` con tamano creciente y `storage/` completo.
@@ -203,7 +203,7 @@ Verificacion periodica: revisar que la carpeta del dia tenga `base_datos.sql` co
 ### Restauracion
 
 ```powershell
-# Segura: crea helpdesk_ti_restaurada sin tocar la base actual
+# Segura: crea precision_helpdesk_restaurada sin tocar la base actual
 powershell -ExecutionPolicy Bypass -File restaurar.ps1 -Copia backups\respaldo_20261012_2300
 
 # Reemplazo: pide confirmacion escribiendo SI
@@ -217,7 +217,7 @@ powershell -ExecutionPolicy Bypass -File restaurar.ps1 -Copia backups\respaldo_2
 ```powershell
 mysqldump --single-transaction --quick --routines --triggers --events `
   --set-gtid-purged=OFF --default-character-set=utf8mb4 `
-  --result-file=base_datos.sql helpdesk_ti
+  --result-file=base_datos.sql precision_helpdesk
 ```
 
 El usuario de MySQL del `.env` necesita los privilegios `SELECT, LOCK TABLES, TRIGGER, SHOW VIEW, EVENT` ademas de lectura de las tablas.

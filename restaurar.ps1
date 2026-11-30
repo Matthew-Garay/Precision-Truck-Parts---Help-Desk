@@ -50,7 +50,7 @@ $tam = (Get-Item $dump).Length
 if ($tam -lt 1024) { throw "El archivo base_datos.sql pesa $tam bytes: la copia esta incompleta." }
 
 Write-Host ''
-Write-Host '  Restaurando HelpDesk TI' -ForegroundColor Cyan
+Write-Host '  Restaurando Precision HelpDesk' -ForegroundColor Cyan
 Write-Host "  Copia   : $Copia ($([math]::Round($tam / 1KB)) KB)"
 Write-Host "  Destino : $dbDestino`n"
 

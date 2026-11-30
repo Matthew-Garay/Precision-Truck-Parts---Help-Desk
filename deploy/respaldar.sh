@@ -7,7 +7,7 @@
 #  Lee las credenciales de server/.env sin mostrarlas en la lista de procesos.
 #
 #  Programar todos los días a las 02:30 (crontab -e):
-#    30 2 * * * /opt/helpdesk-ti/deploy/respaldar.sh >> /var/log/helpdesk-respaldo.log 2>&1
+#    30 2 * * * /opt/precision-helpdesk/deploy/respaldar.sh >> /var/log/helpdesk-respaldo.log 2>&1
 # =============================================================================
 set -euo pipefail
 

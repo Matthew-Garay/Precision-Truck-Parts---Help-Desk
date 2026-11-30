@@ -78,7 +78,7 @@ export async function toPngBase64White(dataUrl, w, h) {
 export async function exportarExcel(datos) {
   const [{ default: ExcelJS }, { saveAs }] = await Promise.all([import("exceljs"), import("file-saver")]);
   const wb = new ExcelJS.Workbook();
-  wb.creator = "HelpDesk TI";
+  wb.creator = "Precision HelpDesk";
   wb.created = new Date();
 
   const ws = wb.addWorksheet("Inventario", { views: [{ state: "frozen", ySplit: 5 }] });

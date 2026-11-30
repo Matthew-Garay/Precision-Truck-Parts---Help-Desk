@@ -1,7 +1,7 @@
 /**
  * main.jsx
  *
- * Punto de entrada del frontend de HelpDesk TI.
+ * Punto de entrada del frontend de Precision HelpDesk.
  * Monta el arbol de React en el elemento #root del index.html.
  *
  * Responsabilidades:

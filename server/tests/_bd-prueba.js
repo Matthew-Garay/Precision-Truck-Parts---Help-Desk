@@ -2,7 +2,7 @@
  * _bd-prueba.js
  *
  * Prepara una base de datos DE PRUEBA para las pruebas automáticas. Nunca
- * toca la base real: usa `helpdesk_ti_test` (o TEST_DB_NAME) y se
+ * toca la base real: usa `precision_helpdesk_test` (o TEST_DB_NAME) y se
  * niega a continuar si el nombre no termina en "_test".
  *
  * Cada archivo de prueba llama a `prepararBD()`, que:
@@ -23,7 +23,7 @@ import { fileURLToPath } from "url";
 
 // La base de prueba se fija ANTES de cargar el .env (dotenv no sobrescribe
 // variables ya definidas) y antes de importar el pool de conexiones.
-process.env.DB_NAME  = process.env.TEST_DB_NAME || "helpdesk_ti_test";
+process.env.DB_NAME  = process.env.TEST_DB_NAME || "precision_helpdesk_test";
 process.env.NODE_ENV = "test";
 // Evidencias de tickets en una carpeta temporal, nunca en storage/ real.
 process.env.EVIDENCIAS_DIR = (await import("path")).join((await import("os")).tmpdir(), `helpdesk-evidencias-test-${process.pid}`);
@@ -62,8 +62,8 @@ export async function prepararBD() {
   });
   try {
     let sql = fs.readFileSync(SCHEMA, "utf8")
-      .replace(/CREATE DATABASE IF NOT EXISTS `helpdesk_ti`/g, `CREATE DATABASE IF NOT EXISTS \`${DB}\``)
-      .replace(/USE `helpdesk_ti`;/g, `USE \`${DB}\`;`);
+      .replace(/CREATE DATABASE IF NOT EXISTS `precision_helpdesk`/g, `CREATE DATABASE IF NOT EXISTS \`${DB}\``)
+      .replace(/USE `precision_helpdesk`;/g, `USE \`${DB}\`;`);
     await conn.query(`DROP DATABASE IF EXISTS \`${DB}\``);
     // El disparador viene en un bloque DELIMITER (sintaxis del cliente mysql):
     // las tablas van de un jalón y el disparador como sentencia aparte.

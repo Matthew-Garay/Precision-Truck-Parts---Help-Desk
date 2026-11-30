@@ -5,10 +5,10 @@
 --  Si vas a restaurar un respaldo existente (base_datos.sql), NO lo necesitas.
 --
 --    mysql -u root -p < database/schema.sql
---    mysql -u root -p helpdesk_ti < database/datos-iniciales.sql
+--    mysql -u root -p precision_helpdesk < database/datos-iniciales.sql
 -- =============================================================================
 
-USE helpdesk_ti;
+USE precision_helpdesk;
 SET NAMES utf8mb4;
 
 -- Roles: el sistema asume 1 = Administrador y 2 = Usuario

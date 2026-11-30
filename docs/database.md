@@ -1,6 +1,6 @@
 # Modelo y estructura de datos
 
-Base de datos: `helpdesk_ti` en MySQL 8.0 (servidor verificado en 8.0.46), motor InnoDB, juego de caracteres utf8mb4, collacion `utf8mb4_unicode_ci` por defecto (`movimiento_inventario` y `ticket_historial` usan `utf8mb4_0900_ai_ci`). Zona horaria fijada por la aplicacion en `-06:00`.
+Base de datos: `precision_helpdesk` en MySQL 8.0 (servidor verificado en 8.0.46), motor InnoDB, juego de caracteres utf8mb4, collacion `utf8mb4_unicode_ci` por defecto (`movimiento_inventario` y `ticket_historial` usan `utf8mb4_0900_ai_ci`). Zona horaria fijada por la aplicacion en `-06:00`.
 
 Fuentes de este documento:
 
@@ -26,13 +26,13 @@ El modelo esta en 3FN. Justificacion por formulario:
 Script de creacion del esquema tal como opera en el servidor. Se omiten los valores de `AUTO_INCREMENT` (estado de datos, no de esquema) y las clausulas de charset por columna cuando coinciden con el charset de la tabla.
 
 ```sql
--- helpdesk_ti - DDL oficial (MySQL 8.0 / InnoDB / utf8mb4)
+-- precision_helpdesk - DDL oficial (MySQL 8.0 / InnoDB / utf8mb4)
 -- Extraido del esquema vivo del servidor el 12/10/2026.
 
-CREATE SCHEMA IF NOT EXISTS `helpdesk_ti`
+CREATE SCHEMA IF NOT EXISTS `precision_helpdesk`
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
-USE `helpdesk_ti`;
+USE `precision_helpdesk`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -404,7 +404,7 @@ Catalogos de una sola columna de texto, todos con nombre UNIQUE (`uq_nombre_depa
 ## DBML para dbdiagram.io
 
 ```dbml
-// helpdesk_ti - esquema DBML
+// precision_helpdesk - esquema DBML
 // Derivado del esquema vivo (MySQL 8.0.46, 12/10/2026). Pegar en dbdiagram.io.
 
 Enum estatus_empleado {

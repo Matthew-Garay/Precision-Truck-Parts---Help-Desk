@@ -4,7 +4,7 @@
 -- su registro y todo su historial (tickets, solicitudes, salidas, accesos)
 -- se conservan. Se guarda quién lo eliminó y cuándo.
 --
--- Aplicar UNA vez:  mysql -u root -p helpdesk_ti < database/migraciones/002_empleado_eliminado.sql
+-- Aplicar UNA vez:  mysql -u root -p precision_helpdesk < database/migraciones/002_empleado_eliminado.sql
 
 ALTER TABLE `empleado`
   ADD COLUMN `eliminado` tinyint(1) NOT NULL DEFAULT 0,

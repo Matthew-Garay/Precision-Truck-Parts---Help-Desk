@@ -1,4 +1,4 @@
-# CHANGELOG — HelpDesk TI
+# CHANGELOG — Precision HelpDesk
 
 ## [2026-10-12] — Folio format & requestor fixes
 

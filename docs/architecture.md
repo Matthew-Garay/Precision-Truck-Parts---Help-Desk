@@ -136,7 +136,7 @@ flowchart TD
     D --> E["Controllers"]
     E -->|"emit"| C
     E --> F["Models - pool mysql2"]
-    F --> G[("MySQL 8.0 InnoDB - helpdesk_ti")]
+    F --> G[("MySQL 8.0 InnoDB - precision_helpdesk")]
     E --> H[("storage - manuales PDF, imagenes, evidencias")]
     E --> I["Nodemailer - SMTP"]
     J["Workers - jobs programados"] --> F

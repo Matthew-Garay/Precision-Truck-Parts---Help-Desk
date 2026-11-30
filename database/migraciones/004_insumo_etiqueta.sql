@@ -3,7 +3,7 @@
 -- insumo (p. ej. "INV-0042" o "Anaquel 3"), para identificarlo en el almacén.
 -- Opcional; se captura en Inventario → Nuevo/Editar insumo y se puede buscar.
 --
--- Aplicar UNA vez:  mysql -u root -p helpdesk_ti < database/migraciones/004_insumo_etiqueta.sql
+-- Aplicar UNA vez:  mysql -u root -p precision_helpdesk < database/migraciones/004_insumo_etiqueta.sql
 
 ALTER TABLE `insumo`
   ADD COLUMN `etiqueta` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL

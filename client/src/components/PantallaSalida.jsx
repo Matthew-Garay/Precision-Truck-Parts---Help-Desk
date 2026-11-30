@@ -39,7 +39,7 @@ export default function PantallaSalida() {
               background: "radial-gradient(circle, rgba(244,121,32,0.15) 0%, transparent 70%)",
               animation: "pulse-glow 2s ease-in-out infinite",
             }} />
-          <img src="/assets/img/logo.png" alt="HelpDesk TI"
+          <img src="/assets/img/logo.png" alt="Precision HelpDesk"
             className="h-[90px] w-auto object-contain"
             style={{ filter: "drop-shadow(0 0 18px rgba(244,121,32,0.40))", animation: "fade-in 0.5s ease-out forwards" }} />
         </div>

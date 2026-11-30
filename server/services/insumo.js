@@ -1,7 +1,7 @@
 /**
  * insumo.js
  *
- * Insumo Service - HelpDesk TI
+ * Insumo Service - Precision HelpDesk
  * Gestiona las operaciones relacionadas con los insumos.
  *
  * @module server/services/insumo

@@ -6,7 +6,7 @@
 -- el sistema (Inventario → historial de salidas → "Corregir fecha") y cada
 -- cambio queda aquí: qué campo, valor anterior y nuevo, motivo, quién y cuándo.
 --
--- Aplicar UNA vez:  mysql -u root -p helpdesk_ti < database/migraciones/003_salida_cambios.sql
+-- Aplicar UNA vez:  mysql -u root -p precision_helpdesk < database/migraciones/003_salida_cambios.sql
 
 CREATE TABLE IF NOT EXISTS `salida_cambio` (
   `id_cambio` int NOT NULL AUTO_INCREMENT,

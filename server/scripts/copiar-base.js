@@ -3,8 +3,8 @@
  * otra base, para ENSAYAR una migración con los datos reales sin tocarlos.
  *
  * Uso:
- *   node --import ./server/load-env.js server/scripts/copiar-base.js helpdesk_ensayo_test
- *   node --import ./server/load-env.js server/scripts/copiar-base.js helpdesk_ensayo_test --borrar
+ *   node --import ./server/load-env.js server/scripts/copiar-base.js precision_ensayo_test
+ *   node --import ./server/load-env.js server/scripts/copiar-base.js precision_ensayo_test --borrar
  *
  * Por seguridad el nombre destino debe terminar en "_test".
  */

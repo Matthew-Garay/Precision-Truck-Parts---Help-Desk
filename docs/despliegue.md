@@ -73,7 +73,7 @@ bash /tmp/repo/deploy/instalar-servidor.sh https://github.com/<usuario>/<repo>.g
 
 El script ([`deploy/instalar-servidor.sh`](../deploy/instalar-servidor.sh))
 instala Node 22, MySQL 8, Caddy y PM2, abre los puertos 80/443 en el firewall
-interno de Ubuntu, clona el proyecto en `/opt/helpdesk-ti`, instala
+interno de Ubuntu, clona el proyecto en `/opt/precision-helpdesk`, instala
 dependencias y compila el frontend.
 
 > Si el repositorio es **privado** (recomendado), GitHub pedirá usuario y un
@@ -95,15 +95,15 @@ dependencias y compila el frontend.
    scp -i llave.key backups/respaldo_AAAAMMDD_HHMM/base_datos.sql ubuntu@<IP>:/tmp/
    scp -i llave.key -r backups/respaldo_AAAAMMDD_HHMM/storage ubuntu@<IP>:/tmp/storage
    # en la VM
-   sudo mysql helpdesk_ti < /tmp/base_datos.sql
-   cp -r /tmp/storage/* /opt/helpdesk-ti/storage/
+   sudo mysql precision_helpdesk < /tmp/base_datos.sql
+   cp -r /tmp/storage/* /opt/precision-helpdesk/storage/
    rm -rf /tmp/base_datos.sql /tmp/storage
    ```
 
 ### 3.5 Configuración (`server/.env`)
 
 ```bash
-cd /opt/helpdesk-ti
+cd /opt/precision-helpdesk
 cp server/.env.example server/.env
 nano server/.env
 chmod 600 server/.env        # solo tu usuario puede leerlo
@@ -133,7 +133,7 @@ pm2 start deploy/ecosystem.config.cjs      # arranca el backend
 pm2 save && pm2 startup                    # y lo vuelve a levantar al reiniciar la VM
                                            # (pm2 startup imprime un comando sudo: ejecútalo)
 crontab -e                                 # respaldo diario a las 02:30:
-# 30 2 * * * /opt/helpdesk-ti/deploy/respaldar.sh >> /var/log/helpdesk-respaldo.log 2>&1
+# 30 2 * * * /opt/precision-helpdesk/deploy/respaldar.sh >> /var/log/helpdesk-respaldo.log 2>&1
 ```
 
 ### 3.7 Zoho
@@ -162,7 +162,7 @@ Puedes dejar también las de la red local para seguir probando en la oficina.
 ## 5. Actualizar a una versión nueva
 
 ```bash
-cd /opt/helpdesk-ti
+cd /opt/precision-helpdesk
 ./deploy/respaldar.sh            # respaldo antes de actualizar
 git pull --ff-only
 npm ci
@@ -173,7 +173,7 @@ pm2 logs helpdesk --lines 30     # confirma que arrancó sin errores
 
 Si un cambio necesita modificar la base de datos, aplica el script SQL **primero
 en una copia** (`CREATE DATABASE prueba` + importar el respaldo), verifica, y
-solo después en `helpdesk_ti`. El usuario `helpdesk_app` no tiene
+solo después en `precision_helpdesk`. El usuario `helpdesk_app` no tiene
 permisos de esquema: los cambios de estructura se hacen con `sudo mysql`.
 
 ## 6. Lista de seguridad de producción
@@ -208,7 +208,7 @@ permisos de esquema: los cambios de estructura se hacen con `sudo mysql`.
 | Caddy no obtiene el certificado | El dominio no apunta a la IP | `nslookup tu-dominio` y corrige la IP en DuckDNS |
 | `[❌ ERROR] Variables de entorno faltantes` | `.env` incompleto | Completa `APP_URL` y `CORS_ORIGIN` |
 | `JWT_SECRET debe tener al menos 32 caracteres` | Clave débil | Genera una nueva (comando en `.env.example`) |
-| `DB ❌ MySQL sin conexión` | Usuario o contraseña | Prueba `mysql -u helpdesk_app -p helpdesk_ti` |
+| `DB ❌ MySQL sin conexión` | Usuario o contraseña | Prueba `mysql -u helpdesk_app -p precision_helpdesk` |
 | Login con Zoho regresa error | URI no registrada | Agrega la URI exacta en la consola de Zoho |
 | No llegan correos | Variable mal escrita | Debe ser `SMTP_PASS` (no `SMTP_PASSWORD`) |
 | Avisos en tiempo real no llegan | Proxy sin WebSocket | Usa el `Caddyfile` incluido (los soporta sin configuración) |

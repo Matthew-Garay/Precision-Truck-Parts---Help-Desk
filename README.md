@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/public/assets/img/logo negro.png" alt="HelpDesk TI" width="320">
+  <img src="client/public/assets/img/logo negro.png" alt="Precision HelpDesk" width="320">
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matthew-Garay/HelpDesk-TI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Matthew-Garay/HelpDesk-TI/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Matthew-Garay/Precision-Truck-Parts---Help-Desk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Matthew-Garay/Precision-Truck-Parts---Help-Desk/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue">
 </p>
 
@@ -247,8 +247,8 @@ Política completa, riesgos aceptados e incidente de credenciales en
 **Requisitos:** Node.js 22 LTS · npm 10 · MySQL 8.
 
 ```bash
-git clone https://github.com/Matthew-Garay/HelpDesk-TI.git
-cd HelpDesk-TI
+git clone https://github.com/Matthew-Garay/Precision-Truck-Parts---Help-Desk.git
+cd Precision-Truck-Parts---Help-Desk
 npm install                       # npm workspaces: server/ y client/
 cp server/.env.example server/.env
 ```
@@ -257,12 +257,12 @@ cp server/.env.example server/.env
 
 ```bash
 # A) Restaurar un respaldo existente
-mysql -u root -p -e "CREATE DATABASE helpdesk_ti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-mysql -u root -p helpdesk_ti < backups/respaldo_AAAAMMDD_HHMM/base_datos.sql
+mysql -u root -p -e "CREATE DATABASE precision_helpdesk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p precision_helpdesk < backups/respaldo_AAAAMMDD_HHMM/base_datos.sql
 
 # B) Instalación nueva (incluye instrucciones para el primer administrador)
 mysql -u root -p < database/schema.sql
-mysql -u root -p helpdesk_ti < database/datos-iniciales.sql
+mysql -u root -p precision_helpdesk < database/datos-iniciales.sql
 ```
 
 **Arranque**
@@ -330,7 +330,7 @@ Internet ──HTTPS──▶ Caddy :443 ──▶ Node 127.0.0.1:3001 ──▶
   generan `Backups/respaldo_AAAAMMDD_HHMM/` con la base de datos y `storage/`.
   En Windows corre solo cada día a las 23:00 (tarea programada `HelpDesk-Respaldo`).
 - **Errores:** se guardan en `logs/errores-AAAA-MM-DD.log` (30 días).
-- **Pruebas:** `npm test` (base aparte `helpdesk_ti_test`; ver
+- **Pruebas:** `npm test` (base aparte `precision_helpdesk_test`; ver
   [docs/operations.md](docs/operations.md)).
 - **Revisión de código:** `npm run lint` (ESLint; debe quedar en 0 errores).
 - **Restauración:** `restaurar.ps1` recupera en una base nueva sin tocar la actual

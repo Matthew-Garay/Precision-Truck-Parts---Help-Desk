@@ -1,6 +1,6 @@
 # Normalización y auditoría de la base de datos
 
-**Sistema:** Mesa de ayuda de Soporte Técnico — `helpdesk_ti` (MySQL 8.0.46, InnoDB, utf8mb4)
+**Sistema:** Mesa de ayuda de Soporte Técnico — `precision_helpdesk` (MySQL 8.0.46, InnoDB, utf8mb4)
 **Fecha:** 18/11/2026
 **Esquema propuesto:** [`database/esquema-normalizado.sql`](../database/esquema-normalizado.sql)
 **Estado:** las 5 fases **aplicadas** a producción (18 y 19/11/2026; migraciones 004 a 007 y 009).

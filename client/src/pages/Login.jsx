@@ -391,7 +391,7 @@ function PantallaEntrada() {
               background: "radial-gradient(circle, rgba(244,121,32,0.15) 0%, transparent 70%)",
               animation: "pulse-glow 2s ease-in-out infinite",
             }} />
-          <img src="/assets/img/logo.png" alt="HelpDesk TI"
+          <img src="/assets/img/logo.png" alt="Precision HelpDesk"
             className="h-[90px] w-auto object-contain"
             style={{ filter: "drop-shadow(0 0 18px rgba(244,121,32,0.40))", animation: "fade-in 0.5s ease-out forwards" }} />
         </div>
@@ -629,7 +629,7 @@ export default function Login({ onLogin }) {
                 borderBottom: "1px solid #E2E8F0",
                 background: "#F8FAFC",
               }}>
-              <img src="/assets/img/log.png" alt="HelpDesk TI"
+              <img src="/assets/img/log.png" alt="Precision HelpDesk"
                 className="login-logo object-contain flex-shrink-0"
                 style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
               <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
