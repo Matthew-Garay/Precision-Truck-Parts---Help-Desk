@@ -32,6 +32,7 @@ interface Ticket {
   comentarios: string | null;
   calificacion: number | null;
   imagenes: string[];
+  imagenes_solucion?: string[];
 }
 
 const CAL_LABEL = ["", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
@@ -174,11 +175,17 @@ export default function PrintReportView({ ticket }: { ticket: Ticket }) {
 
         <Section title={
           ticket.imagenes.length > 0
-            ? `Evidencias Fotográficas (${ticket.imagenes.length})`
-            : "Evidencias Fotográficas"
+            ? `Evidencias del reporte (${ticket.imagenes.length})`
+            : "Evidencias del reporte"
         }>
           <EvidenceGallery folio={ticket.folio_ticket} imagenes={ticket.imagenes} />
         </Section>
+
+        {(ticket.imagenes_solucion?.length ?? 0) > 0 && (
+          <Section title={`Foto de la solución (${ticket.imagenes_solucion?.length})`}>
+            <EvidenceGallery folio={ticket.folio_ticket} imagenes={ticket.imagenes_solucion ?? []} />
+          </Section>
+        )}
 
       </div>
 

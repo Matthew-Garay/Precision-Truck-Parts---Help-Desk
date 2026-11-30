@@ -178,8 +178,10 @@ export const getTicketByFolio = async (req, res) => {
     if (id_rol !== 1 && ticket.id_empleado !== id_empleado)
       return res.status(403).json({ error: "Acceso no autorizado" });
 
-    const imagenes = await Evidencia.listar(ticket.id_ticket);
-    res.json({ ...ticket, imagenes });
+    // Fotos del reporte y foto de la solución del técnico, por separado.
+    const imagenes = await Evidencia.listar(ticket.id_ticket, "incidencia");
+    const imagenes_solucion = await Evidencia.listar(ticket.id_ticket, "solucion");
+    res.json({ ...ticket, imagenes, imagenes_solucion });
   } catch (err) {
     console.error("[getTicketByFolio]", err.message);
     res.status(500).json({ error: "Error al obtener ticket" });
