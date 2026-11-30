@@ -141,7 +141,10 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
                 const estadoBgCol = ESTADO_BG[i.estado ?? ""]   ?? "var(--pr-surface)";
                 const stockColor  = (i.stock ?? 0) === 0 ? "var(--pr-accent)" : "var(--pr-ink)";
                 const cat         = catColor(i.nombre_categoria ?? "");
-                const stockPct    = Math.min(100, Math.round(((i.stock ?? 0) / 20) * 100));
+                // Barra relativa al insumo con más stock de la lista (no a un número fijo).
+                const stockPct    = Math.round(((i.stock ?? 0) / Math.max(1, ...datos.map(d => d.stock ?? 0))) * 100);
+                // Mismos niveles que Excel y pantalla: agotado, stock bajo (<= 1) y disponible.
+                const nivelColor  = (i.stock ?? 0) === 0 ? "#b91c1c" : (i.stock ?? 0) <= 1 ? "#d97706" : "#15803d";
                 return (
                   <tr key={i.id_insumo}>
                     <td className="pr-inv-td pr-inv-td-img">
@@ -164,7 +167,7 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
                     {/* Categoría — chip con el mismo color que en pantalla */}
                     <td className="pr-inv-td">
                       {i.nombre_categoria ? (
-                        <span className="pr-badge" style={{ fontSize: "6.5pt", background: cat.bg, color: cat.color, border: `1px solid ${cat.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <span className="pr-badge" style={{ fontSize: "6.5pt", background: cat.bg, color: cat.color, border: `1px solid ${cat.border}`, maxWidth: "100%", whiteSpace: "normal", lineHeight: 1.2, display: "inline-block" }}>
                           {i.nombre_categoria}
                         </span>
                       ) : <span style={{ color: "var(--pr-border)" }}>—</span>}
@@ -179,9 +182,9 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
                     {/* Stock — número con color + barra de nivel (igual que en pantalla) */}
                     <td className="pr-inv-td" style={{ padding: "4px 8px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <span style={{ fontFamily: "monospace", fontSize: "9pt", fontWeight: 900, color: stockColor, minWidth: 20, textAlign: "right" }}>{i.stock ?? 0}</span>
-                        <div style={{ flex: 1, height: 4, borderRadius: "99px", background: "var(--pr-border)", overflow: "hidden" }}>
-                          <div style={{ width: `${stockPct}%`, height: "100%", background: stockColor, borderRadius: "99px" }} />
+                        <span style={{ fontFamily: "monospace", fontSize: "9pt", fontWeight: 900, color: nivelColor, minWidth: 20, textAlign: "right" }}>{i.stock ?? 0}</span>
+                        <div style={{ flex: 1, height: 4, borderRadius: "99px", background: "#e5e7eb", overflow: "hidden" }}>
+                          <div style={{ width: `${stockPct}%`, height: "100%", background: nivelColor, borderRadius: "99px" }} />
                         </div>
                       </div>
                     </td>

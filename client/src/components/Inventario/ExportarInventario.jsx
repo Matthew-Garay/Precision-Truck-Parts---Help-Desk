@@ -145,7 +145,7 @@ export async function exportarExcel(datos) {
   ws.getRow(3).height = 14;
   ws.mergeCells("A3:F3");
   const empCell = ws.getCell("A3");
-  empCell.value = "Empresa Demo  ·  Departamento de Soporte Técnico";
+  empCell.value = "Departamento de Soporte Técnico";
   empCell.font  = { name: "Calibri", size: 9, italic: true, color: { argb: GRAY600 } };
   empCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
   empCell.fill  = { type: "pattern", pattern: "solid", fgColor: { argb: WHITE } };
@@ -254,7 +254,7 @@ export async function exportarExcel(datos) {
   totalRow.getCell(9).font = { name: "Calibri", size: 10, bold: true, color: { argb: TEAL_X } };
 
   // ── AutoFilter ────────────────────────────────────────────────
-  ws.autoFilter = { from: "A5", to: `J${5 + datos.length}` };
+  ws.autoFilter = { from: "A5", to: `K${5 + datos.length}` };
 
   const buf = await wb.xlsx.writeBuffer();
   saveAs(
