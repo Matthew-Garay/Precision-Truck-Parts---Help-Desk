@@ -135,6 +135,9 @@ export default function Modal({
       style={{
         position: "fixed", inset: 0, zIndex: 1000,
         background: overlayBg,
+        /* Desenfoque sutil del contenido de fondo: enfoca la atención en el diálogo */
+        backdropFilter: "blur(2px)",
+        WebkitBackdropFilter: "blur(2px)",
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: "16px",
       }}
