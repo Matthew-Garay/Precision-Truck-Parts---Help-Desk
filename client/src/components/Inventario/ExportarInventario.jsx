@@ -139,7 +139,7 @@ export async function exportarExcel(datos) {
   ws.mergeCells("G2:K2");
   ws.getCell("G2").fill = { type: "pattern", pattern: "solid", fgColor: { argb: WHITE } };
   try {
-    const logoRaw = await urlToBase64("/assets/img/log.png");
+    const logoRaw = await urlToBase64("/assets/img/logo-empresa.png");
     if (logoRaw) {
       const logoPng = await toPngBase64White(logoRaw, 220, 52);
       if (logoPng) {

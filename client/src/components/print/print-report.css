@@ -237,6 +237,10 @@
   display: block;
 }
 
+/* Reporte para dirección: el logo es el elemento de mayor jerarquía del encabezado */
+.pr-header-logo--hero { padding-right: 18px; }
+.pr-header-logo--hero .pr-logo-img { height: 96px; }
+
 .pr-header-center {
   flex: 1;
   display: flex;
@@ -1313,10 +1317,18 @@ body, body.print-preview {
 }
 .pr-reporte-table-wrap tbody tr:nth-child(even) { background: #ffffff; }
 .pr-reporte-table-wrap tbody td {
-  padding: 4px 6px;
+  padding: 5px 6px;
   vertical-align: top;
-  border-bottom: 1px solid #000000;
+  /* Separador de fila fino y gris: sin líneas negras pegadas al texto de cada nombre */
+  border-bottom: 1px solid var(--pr-hair);
   word-break: break-word;
   overflow-wrap: break-word;
   line-height: 1.35;
+}
+
+/* Salto de página por filas: cada registro completo cabe en su hoja; el encabezado se repite */
+@media print {
+  .pr-reporte-table-wrap thead { display: table-header-group; }
+  .pr-reporte-table-wrap tbody tr { break-inside: avoid; page-break-inside: avoid; }
+  .pr-reporte-table-wrap tbody td { break-inside: avoid; }
 }

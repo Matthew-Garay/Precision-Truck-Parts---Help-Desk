@@ -110,17 +110,19 @@ export function Stars({ n, size = 13 }: { n: number; size?: number }) {
 }
 
 /* ── PageHeader ─────────────────────────────────────────────────── */
-export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/log.png" }: {
+export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/logo-empresa.png", destacado = false }: {
   titulo: string;
   subtitulo?: string;
   dept?: string;
   metaRows: { label: string; value: React.ReactNode; mono?: boolean }[];
   logoSrc?: string;
+  /* destacado: logo más grande (reportes para dirección) */
+  destacado?: boolean;
 }) {
   return (
     <header className="pr-page-header">
-      <div className="pr-header-logo">
-        <img src={logoSrc} alt="Precision HelpDesk" className="pr-logo-img" />
+      <div className={destacado ? "pr-header-logo pr-header-logo--hero" : "pr-header-logo"}>
+        <img src={logoSrc} alt="Precision Truck Parts" className="pr-logo-img" />
       </div>
       <div className="pr-header-center">
         {titulo    && <span className="pr-header-doc">{titulo}</span>}
@@ -144,12 +146,12 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
 }
 
 /* ── PageFooter ─────────────────────────────────────────────────── */
-export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: string; logoSrc?: string }) {
+export function PageFooter({ right, logoSrc = "/assets/img/logo-empresa.png" }: { right: string; logoSrc?: string }) {
   return (
     <footer className="pr-page-footer">
       {logoSrc && (
         <span className="pr-footer-logo-wrap">
-          <img src={logoSrc} alt="Precision HelpDesk" className="pr-footer-logo" />
+          <img src={logoSrc} alt="Precision Truck Parts" className="pr-footer-logo" />
         </span>
       )}
       <span className="pr-footer-side pr-footer-right-text">{right}</span>
