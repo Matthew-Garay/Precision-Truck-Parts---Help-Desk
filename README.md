@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/public/assets/img/logo negro.png" alt="Precision HelpDesk" width="320">
+  <img src="client/public/assets/img/logo negro.png" alt="Precision Truck Parts HelpDesk" width="320">
 </p>
 
 <p align="center">

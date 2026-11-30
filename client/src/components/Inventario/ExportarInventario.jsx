@@ -78,7 +78,7 @@ export async function toPngBase64White(dataUrl, w, h) {
 export async function exportarExcel(datos) {
   const [{ default: ExcelJS }, { saveAs }] = await Promise.all([import("exceljs"), import("file-saver")]);
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Precision HelpDesk";
+  wb.creator = "Precision Truck Parts HelpDesk";
   wb.created = new Date();
 
   const ws = wb.addWorksheet("Inventario", { views: [{ state: "frozen", ySplit: 5 }] });
@@ -89,7 +89,7 @@ export async function exportarExcel(datos) {
     margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.25 },
     printTitlesRow: "5:5",
   };
-  ws.headerFooter = { oddFooter: "&L&8Precision HelpDesk · Inventario de insumos&R&8Página &P de &N" };
+  ws.headerFooter = { oddFooter: "&L&8Precision Truck Parts HelpDesk · Inventario de insumos&R&8Página &P de &N" };
 
   const NAVY   = "FF0F172A";
   const TEAL_X = "FF0D9488";

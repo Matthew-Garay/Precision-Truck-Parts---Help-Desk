@@ -323,13 +323,13 @@ export default function ManualesIncidencias({ T }) {
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <img
               src={isDark ? "/assets/img/logo%20blanco.png" : "/assets/img/logo%20negro.png"}
-              alt="Precision HelpDesk"
+              alt="Precision Truck Parts HelpDesk"
               style={{ height: 48, objectFit: "contain", flexShrink: 0 }}
             />
             <div style={{ width: 1, height: 40, background: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.10)", flexShrink: 0 }} />
             <div>
               <p style={{ fontSize: FS.etiqueta, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: isDark ? "rgba(255,255,255,0.32)" : SLATE[400] }}>
-                Precision HelpDesk
+                Precision Truck Parts HelpDesk
               </p>
               <p style={{ fontSize: FS.enfasis, fontWeight: 700, color: isDark ? "rgba(255,255,255,0.58)" : SLATE[600] }}>
                 Centro de Conocimientos

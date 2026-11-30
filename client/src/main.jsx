@@ -1,7 +1,7 @@
 /**
  * main.jsx
  *
- * Punto de entrada del frontend de Precision HelpDesk.
+ * Punto de entrada del frontend de Precision Truck Parts HelpDesk.
  * Monta el arbol de React en el elemento #root del index.html.
  *
  * Responsabilidades:

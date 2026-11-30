@@ -23,7 +23,7 @@ Llama al responsable **antes** de restaurar un respaldo o de borrar cualquier co
 ## 2. Dónde está y cómo se usa
 
 - El sistema corre en **esta computadora**, en la carpeta
-  `C:\Users\Soporte\Videos\Precision HelpDesk`.
+  `C:\Users\Soporte\Videos\Precision Truck Parts HelpDesk`.
 - Los demás entran desde su navegador con la dirección del sistema (la misma de siempre).
   Si esta computadora se apaga o se suspende, **nadie puede entrar**.
 - Deja la computadora encendida, con la sesión de Windows abierta y sin suspensión.
@@ -101,7 +101,7 @@ respaldo diario también se copia ahí (se guardan las últimas 4). Si ese lugar
 Los respaldos están en el **mismo disco** que el sistema: si el disco falla, se pierden los dos.
 
 1. Conecta la USB de respaldos.
-2. Abre la carpeta `C:\Users\Soporte\Videos\Precision HelpDesk\Backups`.
+2. Abre la carpeta `C:\Users\Soporte\Videos\Precision Truck Parts HelpDesk\Backups`.
 3. Copia a la USB la carpeta `respaldo_…` **más reciente** (la de fecha más nueva).
 4. Revisa que dentro haya un archivo `base_datos.sql` que pese varios MB y una carpeta `storage`.
 5. Guarda la USB fuera de la oficina o en un lugar distinto a esta computadora.
@@ -111,7 +111,7 @@ Los respaldos están en el **mismo disco** que el sistema: si el disco falla, se
 Antes de algo delicado (actualizar Windows, cambiar de disco, etc.). En PowerShell:
 
 ```powershell
-cd "C:\Users\Soporte\Videos\Precision HelpDesk"
+cd "C:\Users\Soporte\Videos\Precision Truck Parts HelpDesk"
 npm run respaldar
 ```
 
@@ -123,7 +123,7 @@ Al final debe decir que el respaldo terminó y en qué carpeta quedó.
 para revisar que esté bien:
 
 ```powershell
-cd "C:\Users\Soporte\Videos\Precision HelpDesk"
+cd "C:\Users\Soporte\Videos\Precision Truck Parts HelpDesk"
 powershell -ExecutionPolicy Bypass -File restaurar.ps1 -Copia Backups\respaldo_AAAAMMDD_HHMM
 ```
 
@@ -151,7 +151,7 @@ avisa "¿Sigues ahí?"). Es para que en computadoras compartidas nadie entre con
 ## 7. Lo que NO se debe hacer
 
 - No cerrar la ventana negra del sistema (paso 4).
-- No borrar ni mover carpetas dentro de `Precision HelpDesk`, en especial `storage`, `Backups` y `server`.
+- No borrar ni mover carpetas dentro de `Precision Truck Parts HelpDesk`, en especial `storage`, `Backups` y `server`.
 - No editar el archivo `server\.env` ni compartir su contenido: tiene las contraseñas.
 - No cambiar datos directamente en MySQL (Workbench u otro programa): esos cambios no quedan en el historial.
 - No restaurar un respaldo con `-Reemplazar` sin autorización.

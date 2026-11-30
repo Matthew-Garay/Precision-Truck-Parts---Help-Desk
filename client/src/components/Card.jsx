@@ -1,7 +1,7 @@
 /**
  * Card.jsx
  *
- * Componente base de tarjeta del sistema de diseno de Precision HelpDesk.
+ * Componente base de tarjeta del sistema de diseno de Precision Truck Parts HelpDesk.
  * Todo panel, widget, tabla o formulario del sistema debe usar este componente
  * o el hook useCardStyles(T) para mantener consistencia visual en toda la app.
  *

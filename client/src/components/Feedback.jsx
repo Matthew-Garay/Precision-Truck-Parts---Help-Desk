@@ -1,7 +1,7 @@
 /**
  * Feedback.jsx
  *
- * Sistema de retroalimentacion visual del Design System de Precision HelpDesk.
+ * Sistema de retroalimentacion visual del Design System de Precision Truck Parts HelpDesk.
  * Centraliza todos los componentes de interfaz que comunican estados al usuario.
  *
  * Componentes exportados:

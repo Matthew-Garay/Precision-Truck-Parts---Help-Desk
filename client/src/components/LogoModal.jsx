@@ -1,7 +1,7 @@
 /**
  * LogoModal.jsx
  *
- * Logo pequeño de Precision HelpDesk para el encabezado de TODOS los
+ * Logo pequeño de Precision Truck Parts HelpDesk para el encabezado de TODOS los
  * modales del sistema. Elige solo la versión negra (tema claro) o blanca
  * (tema oscuro) a partir de ThemeContext, así que no hace falta pasarle el
  * tema. En encabezados con fondo oscuro fijo (p. ej. el visor de manuales)
@@ -24,7 +24,7 @@ export default function LogoModal({ alto = 20, claro, style }) {
   return (
     <img
       src={oscuro ? "/assets/img/logo blanco.png" : "/assets/img/logo negro.png"}
-      alt="Precision HelpDesk"
+      alt="Precision Truck Parts HelpDesk"
       draggable={false}
       style={{ height: alto, width: "auto", objectFit: "contain", flexShrink: 0,
                opacity: oscuro ? 0.85 : 0.75, userSelect: "none", ...style }}

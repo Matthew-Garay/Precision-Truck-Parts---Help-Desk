@@ -46,7 +46,7 @@ export default class ErrorBoundary extends Component {
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 px-6"
         style={{ background: "#0b0e14", fontFamily: "'Inter','Segoe UI',sans-serif" }}>
-        <img src="/assets/img/logo.png" alt="Precision HelpDesk" style={{ height: "56px", objectFit: "contain" }} />
+        <img src="/assets/img/logo.png" alt="Precision Truck Parts HelpDesk" style={{ height: "56px", objectFit: "contain" }} />
         <div className="text-center">
           <p className="text-white font-black text-[16px]">Algo salió mal</p>
           <p className="text-white/40 text-[12px] mt-1">Ocurrió un error inesperado en esta pantalla. Tus datos guardados no se perdieron: vuelve al inicio e inténtalo de nuevo. Si se repite, avisa a Soporte Técnico.</p>

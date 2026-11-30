@@ -1,7 +1,7 @@
 /**
  * server.js
  *
- * Punto de entrada del servidor backend de Precision HelpDesk.
+ * Punto de entrada del servidor backend de Precision Truck Parts HelpDesk.
  *
  * Responsabilidades en orden de ejecucion:
  *
@@ -403,7 +403,7 @@ httpServer.listen(PORT, process.env.HOST || "0.0.0.0", async () => {
   const hora  = ahora.toLocaleTimeString("es-MX", { hour12: false });
 
   console.log(`\n${line}`);
-  console.log(`  Precision HelpDesk - Mesa de Ayuda (HelpDesk)`);
+  console.log(`  Precision Truck Parts HelpDesk - Mesa de Ayuda (HelpDesk)`);
   console.log(`  Arrancado el ${fecha} a las ${hora}`);
   console.log(line);
 

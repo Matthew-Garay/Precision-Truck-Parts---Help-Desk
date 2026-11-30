@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Sistema integral de gestión de tickets de soporte técnico, solicitudes de insumos, control de inventario, acceso a manuales técnicos y seguimiento de incidencias para Precision HelpDesk",
+  "description": "Sistema integral de gestión de tickets de soporte técnico, solicitudes de insumos, control de inventario, acceso a manuales técnicos y seguimiento de incidencias para Precision Truck Parts HelpDesk",
   "workspaces": [
     "server",
     "client"
