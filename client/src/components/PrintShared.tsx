@@ -110,7 +110,7 @@ export function Stars({ n, size = 13 }: { n: number; size?: number }) {
 }
 
 /* ── PageHeader ─────────────────────────────────────────────────── */
-export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/logo-empresa.png", destacado = false }: {
+export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/log.png", destacado = false }: {
   titulo: string;
   subtitulo?: string;
   dept?: string;
@@ -146,7 +146,7 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
 }
 
 /* ── PageFooter ─────────────────────────────────────────────────── */
-export function PageFooter({ right, logoSrc = "/assets/img/logo-empresa.png" }: { right: string; logoSrc?: string }) {
+export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: string; logoSrc?: string }) {
   return (
     <footer className="pr-page-footer">
       {logoSrc && (

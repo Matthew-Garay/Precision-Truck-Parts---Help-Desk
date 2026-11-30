@@ -114,7 +114,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
       `}</style>
 
       <PageHeader
-        logoSrc="/assets/img/logo-empresa.png"
+        logoSrc="/assets/img/log.png"
         titulo="Salida interna de insumos"
         subtitulo="Departamento de Soporte Técnico"
         metaRows={[

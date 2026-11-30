@@ -109,7 +109,7 @@ function VistaIncidencias({ datos, periodo, fechaGen, nombreEmpleado }: { datos:
       <PageHeader
         titulo="Reporte de Incidencias Técnicas"
         subtitulo="Departamento de Soporte Técnico"
-        logoSrc="/assets/img/logo-empresa.png"
+        logoSrc="/assets/img/log.png"
         metaRows={[
           { label: "Período",    value: periodo },
           { label: "Registros", value: datos.length, mono: true },
@@ -184,7 +184,7 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
       <PageHeader
         titulo="Reporte de Solicitudes de Insumos"
         subtitulo="Departamento de Soporte Técnico"
-        logoSrc="/assets/img/logo-empresa.png"
+        logoSrc="/assets/img/log.png"
         metaRows={[
           { label: "Período",   value: periodo },
           { label: "Registros", value: datos.length, mono: true },
@@ -207,7 +207,7 @@ function VistaRendimiento({ datos, periodo, fechaGen }: { datos: RendimientoRow[
     <PageHeader
       titulo="Reporte de Rendimiento por Técnico"
       subtitulo="Departamento de Soporte Técnico"
-      logoSrc="/assets/img/logo-empresa.png"
+      logoSrc="/assets/img/log.png"
       metaRows={[
         { label: "Período",  value: periodo },
         { label: "Técnicos", value: datos.length, mono: true },

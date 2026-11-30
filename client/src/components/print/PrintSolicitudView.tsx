@@ -279,7 +279,7 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
       {hojas.map((h, idx) => (
         <div key={idx} className="pr-hoja">
         <PageHeader
-          logoSrc="/assets/img/logo-empresa.png"
+          logoSrc="/assets/img/log.png"
           titulo="Solicitud de Insumos"
           subtitulo="Departamento de Soporte Técnico"
           metaRows={[
@@ -409,7 +409,7 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
 
           <PageFooter
             right={`${solicitud.folio_solicitud} · ${fechaGen} · Hoja ${idx + 1} de ${totalHojas}`}
-            logoSrc="/assets/img/logo-empresa.png"
+            logoSrc="/assets/img/log.png"
           />
         </div>
       ))}
