@@ -54,6 +54,8 @@ export default function ModalConsumo({ T, onClose }) {
   const desdeMeses = (n) => iso(new Date(hoy.getFullYear(), hoy.getMonth() - (n - 1), 1));
   const [periodo, setPeriodo] = useState(6);          // meses, o 0 = personalizado
   const [desde, setDesde] = useState(desdeMeses(6));
+  // todos: todo el consumo · soporte: solo reparaciones e instalaciones (categorías de soporte en el servidor)
+  const [ambito, setAmbito] = useState("todos");
   const [hasta, setHasta] = useState(iso(hoy));
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -69,12 +71,12 @@ export default function ModalConsumo({ T, onClose }) {
     if (!desde || !hasta || desde > hasta) { setError("Revisa el rango de fechas."); return; }
     let vivo = true;
     setCargando(true); setError(""); setFrec(null);
-    apiFetch(`/api/solicitudes/consumo?fecha_inicio=${desde}&fecha_fin=${hasta}`)
+    apiFetch(`/api/solicitudes/consumo?fecha_inicio=${desde}&fecha_fin=${hasta}&ambito=${ambito}`)
       .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d?.error || `HTTP ${r.status}`); if (vivo) setDatos(d); })
       .catch(e => vivo && setError(e.message || "No se pudo cargar el reporte"))
       .finally(() => vivo && setCargando(false));
     return () => { vivo = false; };
-  }, [desde, hasta]);
+  }, [desde, hasta, ambito]);
 
   useEffect(() => {
     if (vista !== "frecuencia" || frec || !datos) return;
@@ -175,6 +177,8 @@ export default function ModalConsumo({ T, onClose }) {
 
         {/* Periodo */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+          <button onClick={() => setAmbito("todos")} style={chip(ambito === "todos")}>Todo el consumo</button>
+          <button onClick={() => setAmbito("soporte")} style={chip(ambito === "soporte")}>Soporte</button>
           {PERIODOS.map(([n, l]) => <button key={n} onClick={() => elegirPeriodo(n)} style={chip(periodo === n)}>{l}</button>)}
           <button onClick={() => setPeriodo(0)} style={chip(periodo === 0)}>Fechas…</button>
           {periodo === 0 && (

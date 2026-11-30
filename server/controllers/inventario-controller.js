@@ -799,8 +799,9 @@ export const getReporteConsumo = async (req, res) => {
     ? req.query.fecha_inicio : iso(new Date(hoy.getFullYear(), hoy.getMonth() - 6, 1));
   const hasta = reFecha.test(String(req.query.fecha_fin ?? "")) ? req.query.fecha_fin : iso(hoy);
   if (desde > hasta) return res.status(400).json({ error: "La fecha inicial no puede ser mayor que la final" });
+  const ambito = req.query.ambito === "soporte" ? "soporte" : "todos";
   try {
-    res.json({ desde, hasta, ...(await MovimientoInventario.consumo({ desde, hasta })) });
+    res.json({ desde, hasta, ambito, ...(await MovimientoInventario.consumo({ desde, hasta, ambito })) });
   } catch (err) {
     console.error("[consumo] Error al generar el reporte de consumo:", err);
     res.status(500).json({ error: "Error al generar el reporte de consumo", ...errDetalle(err) });

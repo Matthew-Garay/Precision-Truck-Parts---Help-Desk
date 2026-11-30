@@ -110,7 +110,7 @@ export function Stars({ n, size = 13 }: { n: number; size?: number }) {
 }
 
 /* ── PageHeader ─────────────────────────────────────────────────── */
-export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/logo negro.png" }: {
+export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/log.png" }: {
   titulo: string;
   subtitulo?: string;
   dept?: string;
@@ -124,7 +124,6 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
       </div>
       <div className="pr-header-center">
         {titulo    && <span className="pr-header-doc">{titulo}</span>}
-        <span className="pr-header-company">Empresa Demo</span>
         {(subtitulo || dept) && (
           <span className="pr-header-dept">{subtitulo ?? dept}</span>
         )}

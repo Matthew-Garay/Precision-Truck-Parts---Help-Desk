@@ -108,6 +108,15 @@ const SELECT_JOIN = `
          COALESCE(${NOMBRE("er")}, sa.responsable_texto) AS nombre_responsable
   ${FROM_JOIN}`;
 
+/** Categorías de insumo que cuentan como consumo de SOPORTE (reparaciones e instalaciones). */
+export const CATEGORIAS_SOPORTE = [
+  "Herramientas",
+  "Herramientas de Diagnóstico y Mantenimiento",
+  "Accesorios de Energía",
+  "Etiquetas",
+  "Infraestructura de Conectividad y Redes",
+];
+
 const MovimientoInventario = {
 
   registrar: async (conn, {
@@ -243,7 +252,9 @@ const MovimientoInventario = {
    *   por_mes    [{ mes, piezas }]   (todos los meses del rango, aunque sean 0)
    *   totales    { piezas, operaciones, insumos, meses }
    */
-  consumo: async ({ desde, hasta }) => {
+  consumo: async ({ desde, hasta, ambito = "todos" }) => {
+    // "soporte": lo que gasta el técnico en reparaciones e instalaciones.
+    const esSoporte = ambito === "soporte";
     const [rows] = await pool.query(
       `SELECT DATE_FORMAT(m.fecha, '%Y-%m') AS mes,
               m.id_insumo, i.nombre, i.marca, i.modelo, i.stock,
@@ -253,6 +264,7 @@ const MovimientoInventario = {
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
          FROM movimiento_inventario m
          JOIN insumo i               ON i.id_insumo = m.id_insumo
+         LEFT JOIN categoria cat     ON cat.id_categoria = i.id_categoria
          LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
          LEFT JOIN departamento dsa  ON dsa.id_departamento = esa.id_departamento
@@ -266,9 +278,10 @@ const MovimientoInventario = {
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
+          ${esSoporte ? "AND cat.nombre_categoria IN (?)" : ""}
         GROUP BY mes, m.id_insumo, area, sucursal
         ORDER BY mes, piezas DESC`,
-      [desde, hasta]
+      esSoporte ? [desde, hasta, CATEGORIAS_SOPORTE] : [desde, hasta]
     );
 
     // Meses del rango (para que los meses sin consumo aparezcan con 0).
