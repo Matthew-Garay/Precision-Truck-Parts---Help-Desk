@@ -22,7 +22,8 @@ export async function insumosConStockCritico(pool, ids = null) {
       WHERE i.stock <= ? ${filtroIds}
         AND NOT EXISTS (SELECT 1 FROM categoria c
                          WHERE c.id_categoria = i.id_categoria
-                           AND LOWER(c.nombre_categoria) IN (?))
+                           -- Collation insensible a mayúsculas Y acentos: "Préstamo" = "prestamo"
+                           AND c.nombre_categoria COLLATE utf8mb4_unicode_ci IN (?))
       ORDER BY i.stock ASC, i.nombre ASC`,
     params
   );
