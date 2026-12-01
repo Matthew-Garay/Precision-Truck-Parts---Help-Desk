@@ -552,11 +552,16 @@ export function SeccionInsumos({ T }) {
     let vivo = true;
     Promise.all([
       apiFetch(API_ROUTES.INVENTARIO).then(r => r.json()).catch(() => []),
-      apiFetch(`${API_ROUTES.MOVIMIENTOS_INSUMOS}?limit=500`).then(r => r.json()).catch(() => ({ rows: [] })),
-    ]).then(([inv, movs]) => {
+      // El servidor exige un tipo por consulta (Entrada, Salida o Ajuste).
+      ...["Entrada", "Salida", "Ajuste"].map(tipo =>
+        apiFetch(`${API_ROUTES.MOVIMIENTOS_INSUMOS}?tipo=${tipo}&limit=500`)
+          .then(r => r.json())
+          .then(d => (Array.isArray(d?.rows) ? d.rows : []))
+          .catch(() => [])),
+    ]).then(([inv, ...porTipo]) => {
       if (!vivo) return;
       setInsumos(Array.isArray(inv) ? inv : []);
-      setMovimientos(Array.isArray(movs?.rows) ? movs.rows : []);
+      setMovimientos(porTipo.flat());
     }).finally(() => { if (vivo) setLoading(false); });
     return () => { vivo = false; };
   }, []);
