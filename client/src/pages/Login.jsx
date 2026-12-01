@@ -640,7 +640,7 @@ export default function Login({ onLogin }) {
             <div className="login-card-body" style={{ padding: "8px 36px 30px" }}>
 
               {/* Título */}
-              <div className="login-title-gap" style={{ marginBottom: "22px", textAlign: "center" }}>
+              <div className="login-title-gap" style={{ marginTop: "26px", marginBottom: "22px", textAlign: "center" }}>
                 <h1 style={{ color: "#0F172A", fontSize: "22px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
