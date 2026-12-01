@@ -627,11 +627,12 @@ export default function Login({ onLogin }) {
               <img src="/assets/img/log.png" alt="Precision Truck Parts"
                 className="login-logo object-contain"
                 style={{ height: "clamp(56px, 9vw, 72px)", maxWidth: "200px" }} />
-              <p style={{ margin: "14px 0 0", color: "#0F172A", fontSize: "15px", fontWeight: 700, letterSpacing: "-0.01em", textAlign: "center" }}>
-                Precision HelpDesk
+              <span aria-hidden="true" style={{ display: "block", width: "28px", height: "2px", borderRadius: "2px", background: "#F97316", margin: "16px 0 12px" }} />
+              <p style={{ margin: 0, color: "#0F172A", fontSize: "16px", fontWeight: 700, letterSpacing: "-0.01em", textAlign: "center" }}>
+                HelpDesk
               </p>
-              <p style={{ margin: "3px 0 0", color: "#94A3B8", fontSize: "12px", fontWeight: 500, textAlign: "center" }}>
-                Departamento de Soporte Técnico
+              <p style={{ margin: "2px 0 0", color: "#64748B", fontSize: "12px", fontWeight: 500, textAlign: "center" }}>
+                Soporte Técnico
               </p>
             </div>
 
