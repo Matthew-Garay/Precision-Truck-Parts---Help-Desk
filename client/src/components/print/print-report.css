@@ -1346,58 +1346,46 @@ body, body.print-preview {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  padding: 12px 20px;
+  gap: 12px 24px;
+  padding: 14px 24px;
   background: #ffffff;
   color: #0F172A;
-  border-top: 3px solid #F97316;
   border-bottom: 1px solid #E2E8F0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02);
 }
-.pr-toolbar-izq { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.pr-toolbar-logo { height: 36px; width: auto; display: block; object-fit: contain; }
-.pr-toolbar-doc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pr-toolbar-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #94A3B8; }
-.pr-toolbar-title { font-size: 14px; font-weight: 700; color: #0F172A; line-height: 1.25; }
-.pr-toolbar-acciones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pr-toolbar-sep { width: 1px; height: 24px; background: #E2E8F0; }
-.pr-toolbar-pagina {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.pr-toolbar-mes { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
-.pr-toolbar-mes input { height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #E2E8F0; background: #ffffff; color: #0F172A; font-size: 12px; }
-.pr-zoom-grupo { display: inline-flex; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; }
-.pr-zoom-btn {
-  height: 30px;
-  min-width: 48px;
+.pr-toolbar-izq { display: flex; align-items: center; gap: 14px; min-width: 0; padding-left: 14px; border-left: 2px solid #F97316; }
+.pr-toolbar-logo { height: 32px; width: auto; display: block; object-fit: contain; }
+.pr-toolbar-doc { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pr-toolbar-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: #0F172A; line-height: 1.2; }
+.pr-toolbar-meta { font-size: 12px; color: #64748B; font-variant-numeric: tabular-nums; }
+.pr-toolbar-acciones { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pr-toolbar-mes { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #475569; }
+.pr-toolbar-mes input { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #E2E8F0; background: #ffffff; color: #0F172A; font-size: 12px; }
+
+/* Zoom: control segmentado sobre una pista gris, con el paso activo elevado */
+.pr-zoom { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: #F1F5F9; }
+.pr-zoom-paso, .pr-zoom-ajustar {
+  height: 28px;
   padding: 0 10px;
   border: 0;
-  border-right: 1px solid #E2E8F0;
-  background: #ffffff;
-  color: #475569;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748B;
   font: 600 12px/1 system-ui, "Segoe UI", sans-serif;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
-.pr-zoom-grupo .pr-zoom-btn:last-child { border-right: 0; }
-.pr-zoom-btn:hover { background: #F8FAFC; color: #0F172A; }
-.pr-zoom-btn--activo, .pr-zoom-btn--activo:hover { background: #0F172A; color: #ffffff; }
-.pr-btn { height: 32px; padding: 0 14px; border-radius: 8px; font: 700 12px/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.pr-zoom-paso:hover, .pr-zoom-ajustar:hover { color: #0F172A; }
+.pr-zoom-paso--activo, .pr-zoom-paso--activo:hover { background: #ffffff; color: #0F172A; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+.pr-zoom-ajustar { margin-left: 2px; }
+
+/* Acciones: cerrar como texto; imprimir como acción principal */
+.pr-btn-texto { height: 32px; padding: 0 6px; border: 0; background: transparent; color: #64748B; font: 600 12px/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.pr-btn-texto:hover { color: #0F172A; }
+.pr-btn { height: 34px; padding: 0 16px; border-radius: 8px; font: 600 12px/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; transition: background 0.15s; }
 .pr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .pr-btn--primary { background: #F97316; color: #ffffff; border: 1px solid #F97316; }
 .pr-btn--primary:hover:not(:disabled) { background: #EA580C; border-color: #EA580C; }
-.pr-btn--outline { background: #ffffff; color: #475569; border: 1px solid #E2E8F0; }
-.pr-btn--outline:hover { color: #0F172A; border-color: #CBD5E1; }
 
 /* Vista previa en pantalla: hoja sobre lienzo neutro, con sombra sutil.
    Al imprimir el zoom vuelve a 100 % y la barra desaparece. */

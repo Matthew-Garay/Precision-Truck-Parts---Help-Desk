@@ -166,38 +166,35 @@ export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: 
   );
 }
 
-/* ── PrintToolbar: cabecera de documento para la vista previa (todos los reportes) ──
-   Bloque de documento a la izquierda (etiqueta, título y página);
-   zoom, controles propios (children), cerrar e imprimir a la derecha. */
+/* ── PrintToolbar: cabecera de la vista previa (todos los reportes) ──
+   Logo y título del documento a la izquierda; zoom (75 / 100 / 125 % y
+   ajustar), acción secundaria y acción principal a la derecha. */
 export function PrintToolbar({ titulo, listo = true, children }: { titulo: string; listo?: boolean; children?: React.ReactNode }) {
   const { zoom, setZoom, ajustar, pagina } = usePreviewZoom();
   return (
     <header className="pr-toolbar">
       <div className="pr-toolbar-izq">
         <img src="/assets/img/log.png" alt="Precision Truck Parts" className="pr-toolbar-logo" />
-        <span className="pr-toolbar-sep" aria-hidden="true" />
-      <div className="pr-toolbar-doc">
-        <span className="pr-toolbar-eyebrow">Vista previa</span>
-        <span className="pr-toolbar-title">{titulo}</span>
-      </div>
+        <div className="pr-toolbar-doc">
+          <span className="pr-toolbar-title">{titulo}</span>
+          <span className="pr-toolbar-meta" aria-live="polite">{pagina}</span>
+        </div>
       </div>
       <div className="pr-toolbar-acciones">
         {children}
-        <span className="pr-toolbar-pagina" aria-live="polite">{pagina}</span>
-        <div className="pr-zoom-grupo" role="group" aria-label="Zoom de la vista previa">
+        <div className="pr-zoom" role="group" aria-label="Zoom de la vista previa">
           {PRESETS_ZOOM.map(p => {
             const activo = Math.abs(zoom - p) < 0.001;
             return (
               <button key={p} type="button" aria-pressed={activo}
-                className={`pr-zoom-btn${activo ? " pr-zoom-btn--activo" : ""}`}
+                className={`pr-zoom-paso${activo ? " pr-zoom-paso--activo" : ""}`}
                 onClick={() => setZoom(p)}>{Math.round(p * 100)}%</button>
             );
           })}
-          <button type="button" className="pr-zoom-btn" onClick={ajustar}>Ajustar</button>
+          <button type="button" className="pr-zoom-ajustar" onClick={ajustar}>Ajustar</button>
         </div>
-        <span className="pr-toolbar-sep" aria-hidden="true" />
-        <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-        <button className="pr-btn pr-btn--primary" disabled={!listo} onClick={() => window.print()}>
+        <button type="button" className="pr-btn-texto" onClick={() => window.close()}>Cerrar</button>
+        <button type="button" className="pr-btn pr-btn--primary" disabled={!listo} onClick={() => window.print()}>
           {listo ? "Imprimir / Guardar PDF" : "Cargando…"}
         </button>
       </div>
