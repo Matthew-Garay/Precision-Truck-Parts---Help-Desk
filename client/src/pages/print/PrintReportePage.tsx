@@ -19,7 +19,7 @@
  */
 import { useEffect, useState } from "react";
 import PrintReporteListaView, { type ReportePayload } from '../../components/print/PrintReporteListaView.tsx';
-import { LoadingPrint, ErrorPrint } from '../../components/PrintShared.tsx';
+import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
 
 export const REPORTE_STORAGE_KEY = "pr_reporte_lista_payload";
@@ -49,19 +49,7 @@ export default function PrintReportePage() {
 
   return (
     <>
-      <div className="pr-toolbar">
-        <span className="pr-toolbar-title">Vista previa del reporte</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-          <button
-            className="pr-btn pr-btn--primary"
-            disabled={!ready}
-            onClick={() => window.print()}
-          >
-            {ready ? "🖨  Imprimir / Guardar PDF" : "Cargando…"}
-          </button>
-        </div>
-      </div>
+      <PrintToolbar titulo={"Vista previa del reporte"} listo={ready} />
       <PrintReporteListaView payload={payload} />
     </>
   );

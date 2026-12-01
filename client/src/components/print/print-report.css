@@ -1332,3 +1332,61 @@ body, body.print-preview {
   .pr-reporte-table-wrap tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .pr-reporte-table-wrap tbody td { break-inside: avoid; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   BARRA DE VISTA PREVIA (PrintToolbar) — igual en todos los reportes
+   ══════════════════════════════════════════════════════════════════ */
+.pr-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  background: #1d1d1b;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.pr-toolbar-izq { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.pr-toolbar-title { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #ffffff; }
+.pr-toolbar-pagina { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.7); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-toolbar-der { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-zoom-grupo { display: flex; align-items: center; gap: 4px; }
+.pr-zoom-btn {
+  height: 30px;
+  min-width: 52px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #ffffff;
+  font: 700 12px/1 system-ui, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.pr-zoom-btn:hover { border-color: #ffffff; }
+.pr-zoom-btn--activo, .pr-zoom-btn--activo:hover { background: #f47920; border-color: #f47920; color: #ffffff; }
+.pr-btn { height: 30px; padding: 0 14px; border-radius: 6px; font: 700 12px/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; }
+.pr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pr-btn--primary { background: #f47920; color: #ffffff; border: 1px solid #f47920; }
+.pr-btn--outline { background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.45); }
+
+/* Vista previa en pantalla: hoja sobre lienzo neutro, con sombra sutil.
+   Al imprimir el zoom vuelve a 100 % y la barra desaparece. */
+@media screen {
+  body { background: #e5e7eb !important; }
+  .pr-root {
+    zoom: var(--pr-zoom, 1);
+    background: #ffffff;
+    margin: 24px auto 48px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.10);
+  }
+}
+@media print {
+  .pr-toolbar { display: none !important; }
+  .pr-root { zoom: 1 !important; margin: 0 !important; box-shadow: none !important; }
+}
+.pr-toolbar-mes { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #ffffff; }
+.pr-toolbar-mes input { height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.45); background: #ffffff; color: #1d1d1b; font-size: 12px; }

@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiFetch } from "../../services/api-client.js";
 import { mesAnio, hoyISO } from "../../utils/fechas.js";
-import { PageHeader, PageFooter, PageSize, nowFechaGen, LoadingPrint, ErrorPrint } from "../../components/PrintShared.tsx";
+import { PageHeader, PageFooter, PageSize, nowFechaGen, LoadingPrint, ErrorPrint, PrintToolbar } from "../../components/PrintShared.tsx";
 import "../../components/print/print-report.css";
 
 interface MesTendencia {
@@ -192,19 +192,12 @@ export default function PrintIndicadoresPage() {
 
   return (
     <>
-      <div className="pr-toolbar">
-        <span className="pr-toolbar-title">Vista previa — Indicadores de {mesAnio(mes)}</span>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <label style={{ fontSize: 12, color: "#fff", display: "flex", gap: 6, alignItems: "center" }}>
-            Mes
+      <PrintToolbar titulo={`Vista previa — Indicadores de ${mesAnio(mes)}`}>
+        <label className="pr-toolbar-mes">Mes
             <input type="month" value={mes} max={nowISOmes()}
-              onChange={e => e.target.value && setParams({ mes: e.target.value })}
-              style={{ padding: "4px 6px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 12 }} />
+              onChange={e => e.target.value && setParams({ mes: e.target.value })} />
           </label>
-          <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-          <button className="pr-btn pr-btn--primary" onClick={() => window.print()}>🖨  Imprimir / Guardar PDF</button>
-        </div>
-      </div>
+      </PrintToolbar>
 
       <div className="pr-root pr-landscape" data-ready="true" style={{ background: "#ffffff" }}>
         <PageSize landscape />

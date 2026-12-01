@@ -63,8 +63,6 @@ import UsuarioDashboard from './pages/Usuario/Dashboard.jsx'
 import API_BASE, { setToken, getToken, clearSession, apiFetch } from './services/api-client.js'
 import ErrorBoundary   from './components/ErrorBoundary.jsx'
 import PantallaSalida  from './components/PantallaSalida.jsx'
-import { iniciarZoomImpresion } from './utils/print-zoom.js'
-iniciarZoomImpresion()
 const PrintTicketPage     = lazy(() => import('./pages/print/PrintTicketPage.jsx'))
 const PrintSolicitudPage  = lazy(() => import('./pages/print/PrintSolicitudPage.jsx'))
 const PrintReportePage    = lazy(() => import('./pages/print/PrintReportePage.jsx'))

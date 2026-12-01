@@ -27,6 +27,7 @@ import { useEffect } from "react";
 import { FS } from '../utils/tipografia.js';
 import { fechaCorta, fechaHora, hora } from '../utils/fechas.js';
 import './print/print-report.css';
+import { usePreviewZoom, PRESETS_ZOOM } from '../utils/print-zoom.js';
 
 /* ── Tipos ─────────────────────────────────────────────────────── */
 export interface BadgeMeta { bg: string; color: string; border: string; icon?: string; }
@@ -162,6 +163,39 @@ export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: 
       <span className="pr-footer-center-text">{NOMBRE_LEGAL}</span>
       <span className="pr-footer-side pr-footer-right-text">{right}</span>
     </footer>
+  );
+}
+
+/* ── PrintToolbar: barra de vista previa, la misma en TODOS los reportes ──
+   Título y contador de páginas a la izquierda; zoom, controles propios de la
+   vista (children, p. ej. el mes) e imprimir / guardar PDF a la derecha. */
+export function PrintToolbar({ titulo, listo = true, children }: { titulo: string; listo?: boolean; children?: React.ReactNode }) {
+  const { zoom, setZoom, ajustar, pagina } = usePreviewZoom();
+  return (
+    <div className="pr-toolbar">
+      <div className="pr-toolbar-izq">
+        <span className="pr-toolbar-title">{titulo}</span>
+        <span className="pr-toolbar-pagina" aria-live="polite">{pagina}</span>
+      </div>
+      <div className="pr-toolbar-der">
+        {children}
+        <div className="pr-zoom-grupo" role="group" aria-label="Zoom de la vista previa">
+          {PRESETS_ZOOM.map(p => {
+            const activo = Math.abs(zoom - p) < 0.001;
+            return (
+              <button key={p} type="button" aria-pressed={activo}
+                className={`pr-zoom-btn${activo ? " pr-zoom-btn--activo" : ""}`}
+                onClick={() => setZoom(p)}>{Math.round(p * 100)}%</button>
+            );
+          })}
+          <button type="button" className="pr-zoom-btn" onClick={ajustar}>Ajustar</button>
+        </div>
+        <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
+        <button className="pr-btn pr-btn--primary" disabled={!listo} onClick={() => window.print()}>
+          {listo ? "Imprimir / Guardar PDF" : "Cargando…"}
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { getToken, setToken } from '../../services/api-client.js';
 import PrintSolicitudView from '../../components/print/PrintSolicitudView.tsx';
-import { LoadingPrint, ErrorPrint } from '../../components/PrintShared.tsx';
+import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
 
 interface DetalleItem {
@@ -110,19 +110,7 @@ export default function PrintSolicitudPage() {
 
   return (
     <>
-      <div className="pr-toolbar">
-        <span className="pr-toolbar-title">Vista previa de solicitud {solicitud.folio_solicitud}</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-          <button
-            className="pr-btn pr-btn--primary"
-            disabled={!ready}
-            onClick={() => window.print()}
-          >
-            {ready ? "🖨  Imprimir / Guardar PDF" : "Cargando…"}
-          </button>
-        </div>
-      </div>
+      <PrintToolbar titulo={`Vista previa de solicitud ${solicitud.folio_solicitud}`} listo={ready} />
       <PrintSolicitudView solicitud={solicitud} />
     </>
   );

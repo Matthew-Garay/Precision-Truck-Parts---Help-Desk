@@ -15,7 +15,7 @@
  */
 import { useEffect, useState } from "react";
 import PrintEntradasView, { EntradasPayload } from '../../components/print/PrintEntradasView.tsx';
-import { LoadingPrint, ErrorPrint } from '../../components/PrintShared.tsx';
+import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
 
 const SESSION_KEY = "print_entradas_datos";
@@ -52,19 +52,7 @@ export default function PrintEntradasPage() {
 
   return (
     <>
-      <div className="pr-toolbar">
-        <span className="pr-toolbar-title">Vista previa — {payload?.tipo === "Salida" ? "Salidas" : "Entradas"} de material ({payload.rows.length} registros)</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-          <button
-            className="pr-btn pr-btn--primary"
-            disabled={!ready}
-            onClick={() => window.print()}
-          >
-            {ready ? "🖨  Imprimir / Guardar PDF" : "Cargando…"}
-          </button>
-        </div>
-      </div>
+      <PrintToolbar titulo={`Vista previa — ${payload?.tipo === "Salida" ? "Salidas" : "Entradas"} de material (${payload.rows.length} registros)`} listo={ready} />
       <PrintEntradasView payload={payload} />
     </>
   );

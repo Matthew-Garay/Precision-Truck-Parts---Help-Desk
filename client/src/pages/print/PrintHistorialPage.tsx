@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { getToken, setToken } from '../../services/api-client.js';
 import PrintHistorialView from '../../components/print/PrintHistorialView.tsx';
-import { LoadingPrint, ErrorPrint } from '../../components/PrintShared.tsx';
+import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
 
 interface Acceso {
@@ -113,19 +113,7 @@ export default function PrintHistorialPage() {
 
   return (
     <>
-      <div className="pr-toolbar">
-        <span className="pr-toolbar-title">Historial de accesos — {nombre}</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
-          <button
-            className="pr-btn pr-btn--primary"
-            disabled={!ready}
-            onClick={() => window.print()}
-          >
-            {ready ? "🖨  Imprimir / Guardar PDF" : "Cargando…"}
-          </button>
-        </div>
-      </div>
+      <PrintToolbar titulo={`Historial de accesos — ${nombre}`} listo={ready} />
       <PrintHistorialView data={data} />
     </>
   );
