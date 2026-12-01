@@ -251,7 +251,7 @@ const MovimientoInventario = {
       `SELECT DATE_FORMAT(m.fecha, '%Y-%m') AS mes,
               m.id_insumo, i.nombre, i.marca, i.modelo, i.stock,
               COALESCE(asa.nombre_area, dsa.nombre_departamento, aso.nombre_area, dso.nombre_departamento, 'Sin área') AS area,
-              COALESCE(sd.nombre_sucursal, sa.destino_texto, ss.nombre_sucursal, 'Sin sucursal') AS sucursal,
+              COALESCE(ss.nombre_sucursal, 'Sin sucursal') AS sucursal,
               SUM(m.cantidad) AS piezas,
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
          FROM movimiento_inventario m
@@ -365,7 +365,7 @@ const MovimientoInventario = {
     const GRUPO = {
       area:     "COALESCE(aa.nombre_area, d.nombre_departamento, 'Sin área')",
       puesto:   "COALESCE(d.nombre_departamento, 'Sin puesto')",
-      sucursal: "COALESCE(sd.nombre_sucursal, sa.destino_texto, se.nombre_sucursal, 'Sin sucursal')",
+      sucursal: "COALESCE(se.nombre_sucursal, 'Sin sucursal')",
     }[agrupar];
     if (!GRUPO) throw Object.assign(new Error("Agrupación no válida"), { statusCode: 400 });
     const [rows] = await pool.query(

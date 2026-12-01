@@ -110,10 +110,13 @@ const Indicadores = {
         GROUP BY etiqueta ORDER BY tickets DESC, etiqueta`, [`${mes}-01`, hasta]);
 
     const [consumoSucursal] = await pool.query(
-      `SELECT COALESCE(s.nombre_sucursal, sa.destino_texto, 'Sin sucursal') AS etiqueta, SUM(m.cantidad) AS piezas
+      `SELECT COALESCE(s.nombre_sucursal, 'Sin sucursal') AS etiqueta, SUM(m.cantidad) AS piezas
          FROM movimiento_inventario m
          LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
-         LEFT JOIN sucursal s        ON s.id_sucursal = m.id_sucursal_destino
+         LEFT JOIN solicitud sol     ON sol.id_solicitud = m.id_solicitud
+         LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
+         LEFT JOIN empleado eso      ON eso.id_empleado = sol.id_empleado
+         LEFT JOIN sucursal s        ON s.id_sucursal = COALESCE(esa.id_sucursal, eso.id_sucursal)
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
