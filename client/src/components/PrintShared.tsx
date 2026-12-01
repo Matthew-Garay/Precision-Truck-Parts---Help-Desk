@@ -39,19 +39,19 @@ export interface BadgeMeta { bg: string; color: string; border: string; icon?: s
    etiqueta y con chips sólidos o contorneados. Sin color ni íconos:
    "Urgente" y "Resuelto" se distinguen con chip sólido en negro puro. */
 export const PRIO_META: Record<string, BadgeMeta & { label: string }> = {
-  Urgente: { label: "URGENTE", bg: "#000000", color: "#ffffff", border: "#000000" },
-  Alta:    { label: "ALTA",    bg: "#ffffff", color: "#000000", border: "#000000" },
-  Media:   { label: "MEDIA",   bg: "#ffffff", color: "#000000", border: "#000000" },
-  Baja:    { label: "BAJA",    bg: "#ffffff", color: "#000000", border: "#000000" },
+  Urgente: { label: "URGENTE", bg: "#FEF2F2", color: "#DC2626", border: "#FECACA" },
+  Alta:    { label: "ALTA",    bg: "#FFFBEB", color: "#D97706", border: "#FDE68A" },
+  Media:   { label: "MEDIA",   bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
+  Baja:    { label: "BAJA",    bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
 };
 
 export const ESTATUS_META: Record<string, BadgeMeta> = {
-  "Resuelto":    { bg: "#000000", color: "#ffffff", border: "#000000" },
-  "En proceso":  { bg: "#ffffff", color: "#000000", border: "#000000" },
-  "Pendiente":   { bg: "#ffffff", color: "#000000", border: "#000000" },
-  "No Resuelto": { bg: "#ffffff", color: "#000000", border: "#000000" },
-  "Rechazado":   { bg: "#ffffff", color: "#000000", border: "#000000" },
-  "Cancelado":   { bg: "#ffffff", color: "#000000", border: "#000000" },
+  "Resuelto":    { bg: "#F0FDF4", color: "#16A34A", border: "#BBF7D0" },
+  "En proceso":  { bg: "#FFF7ED", color: "#EA580C", border: "#FED7AA" },
+  "Pendiente":   { bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
+  "No Resuelto": { bg: "#FEF2F2", color: "#DC2626", border: "#FECACA" },
+  "Rechazado":   { bg: "#FEF2F2", color: "#DC2626", border: "#FECACA" },
+  "Cancelado":   { bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" },
 };
 
 /* ── Helpers de formato ─────────────────────────────────────────── */

@@ -36,11 +36,11 @@ interface Indicadores {
   top_insumos: { nombre: string; piezas: number }[];
 }
 
-const NARANJA = "#f47920";   // mes elegido y dato destacado
-const BASE    = "#c5ccd6";   // resto de barras
-const TINTA   = "#1d1d1b";
-const TENUE   = "#5b6472";
-const LINEA   = "#e6e9ef";
+const NARANJA = "#F97316";   // mes elegido y dato destacado
+const BASE    = "#CBD5E1";   // resto de barras
+const TINTA   = "#0F172A";
+const TENUE   = "#475569";
+const LINEA   = "#E2E8F0";
 
 const nowISOmes = () => hoyISO().slice(0, 7);
 const horasTxt = (h: number | null) => h == null ? "—" : h < 24 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} días`;
@@ -243,7 +243,7 @@ export default function PrintIndicadoresPage() {
           <Bloque titulo="Cifras de los últimos 12 meses">
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "8pt", fontVariantNumeric: "tabular-nums" }}>
               <thead>
-                <tr style={{ background: "#f4f5f7" }}>
+                <tr style={{ background: "#F8FAFC" }}>
                   {["Mes", "Tickets", "Resueltos", "No resueltos", "Cancelados", "Abiertos", "Tiempo prom.", "En meta", "Calificación", "Piezas"].map(h =>
                     <th key={h} style={{ textAlign: h === "Mes" ? "left" : "right", padding: "5px 8px", fontSize: "7pt", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: TENUE, borderBottom: `1px solid ${TINTA}` }}>{h}</th>)}
                 </tr>
@@ -252,7 +252,7 @@ export default function PrintIndicadoresPage() {
                 {datos.tendencia.map(m => {
                   const actual = m.mes === mes;
                   return (
-                    <tr key={m.mes} style={{ background: actual ? "#fff4ec" : "transparent", fontWeight: actual ? 700 : 400, color: TINTA }}>
+                    <tr key={m.mes} style={{ background: actual ? "#FFF7ED" : "transparent", fontWeight: actual ? 700 : 400, color: TINTA }}>
                       <td style={{ padding: "4px 8px", borderBottom: `1px solid ${LINEA}` }}>{mesAnio(m.mes)}</td>
                       {[m.tickets, m.resueltos, m.no_resueltos, m.cancelados, m.abiertos, horasTxt(m.horas_promedio),
                         m.pct_meta == null ? "—" : `${m.pct_meta}%`, m.calificacion == null ? "—" : m.calificacion, m.piezas]

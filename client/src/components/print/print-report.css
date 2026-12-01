@@ -10,17 +10,17 @@
    destacar (el mes elegido, el dato clave). Jerarquía por tamaño y peso.
    ══════════════════════════════════════════════════════════════════ */
 :root {
-  --pr-ink:    #1d1d1b;   /* grafito: texto principal y títulos */
-  --pr-muted:  #5b6472;   /* metadatos y etiquetas */
-  --pr-faint:  #8a919c;   /* notas al pie y textos secundarios */
-  --pr-border: #d6dbe3;   /* bordes y separadores */
-  --pr-hair:   #e6e9ef;   /* separadores de fila */
-  --pr-light:  #f4f5f7;   /* encabezados de tabla */
-  --pr-surface: #fafbfc;  /* filas alternas */
+  --pr-ink:    #0F172A;   /* grafito: texto principal y títulos */
+  --pr-muted:  #475569;   /* metadatos y etiquetas */
+  --pr-faint:  #94A3B8;   /* notas al pie y textos secundarios */
+  --pr-border: #E2E8F0;   /* bordes y separadores */
+  --pr-hair:   #E2E8F0;   /* separadores de fila */
+  --pr-light:  #F8FAFC;   /* encabezados de tabla */
+  --pr-surface: #F8FAFC;  /* filas alternas */
   --pr-white:  #ffffff;
-  --pr-navy:   #1d1d1b;
-  --pr-accent: #f47920;   /* naranja corporativo: acentos */
-  --pr-accent-ink: rgba(244, 121, 32, 0.10);
+  --pr-navy:   #0F172A;
+  --pr-accent: #F97316;   /* naranja corporativo: acentos */
+  --pr-accent-ink: rgba(249, 115, 22, 0.10);
 
   /* ── Escala tipográfica unificada ────────────────────────────────
      Una sola escala para TODAS las hojas (solicitud de insumos,
@@ -1349,13 +1349,13 @@ body, body.print-preview {
   gap: 10px 16px;
   padding: 10px 20px;
   background: #ffffff;
-  color: #1d1d1b;
-  border-bottom: 1px solid #e6e9ef;
+  color: #0F172A;
+  border-bottom: 1px solid #E2E8F0;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 .pr-toolbar-izq { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.pr-toolbar-title { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #1d1d1b; }
-.pr-toolbar-pagina { font-size: 11px; font-weight: 600; color: #5b6472; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-toolbar-title { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #0F172A; }
+.pr-toolbar-pagina { font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pr-toolbar-der { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pr-zoom-grupo { display: flex; align-items: center; gap: 4px; }
 .pr-zoom-btn {
@@ -1363,23 +1363,23 @@ body, body.print-preview {
   min-width: 52px;
   padding: 0 10px;
   border-radius: 6px;
-  border: 1px solid #d6dbe3;
+  border: 1px solid #E2E8F0;
   background: #ffffff;
-  color: #1d1d1b;
+  color: #0F172A;
   font: 700 12px/1 system-ui, "Segoe UI", sans-serif;
   cursor: pointer;
 }
-.pr-zoom-btn:hover { border-color: #1d1d1b; }
-.pr-zoom-btn--activo, .pr-zoom-btn--activo:hover { background: #1d1d1b; border-color: #1d1d1b; color: #ffffff; }
+.pr-zoom-btn:hover { border-color: #0F172A; }
+.pr-zoom-btn--activo, .pr-zoom-btn--activo:hover { background: #0F172A; border-color: #0F172A; color: #ffffff; }
 .pr-btn { height: 30px; padding: 0 14px; border-radius: 6px; font: 700 12px/1 system-ui, "Segoe UI", sans-serif; cursor: pointer; }
 .pr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.pr-btn--primary { background: #f47920; color: #ffffff; border: 1px solid #f47920; }
-.pr-btn--outline { background: #ffffff; color: #1d1d1b; border: 1px solid #d6dbe3; }
+.pr-btn--primary { background: #F97316; color: #ffffff; border: 1px solid #F97316; }
+.pr-btn--outline { background: #ffffff; color: #0F172A; border: 1px solid #E2E8F0; }
 
 /* Vista previa en pantalla: hoja sobre lienzo neutro, con sombra sutil.
    Al imprimir el zoom vuelve a 100 % y la barra desaparece. */
 @media screen {
-  body { background: #eef0f3 !important; }
+  body { background: #F1F5F9 !important; }
   .pr-root {
     zoom: var(--pr-zoom, 1);
     background: #ffffff;
@@ -1391,5 +1391,5 @@ body, body.print-preview {
   .pr-toolbar { display: none !important; }
   .pr-root { zoom: 1 !important; margin: 0 !important; box-shadow: none !important; }
 }
-.pr-toolbar-mes { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #1d1d1b; }
-.pr-toolbar-mes input { height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid #d6dbe3; background: #ffffff; color: #1d1d1b; font-size: 12px; }
+.pr-toolbar-mes { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0F172A; }
+.pr-toolbar-mes input { height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid #E2E8F0; background: #ffffff; color: #0F172A; font-size: 12px; }
