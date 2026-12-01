@@ -54,9 +54,11 @@
     box-sizing: border-box;
   }
 
+  /* Altura automática: el contenido se reparte en tantas hojas como necesite.
+     Con height:100% o un flex de altura fija, Chrome recorta todo en una hoja. */
   html, body {
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     background: #fff !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -67,7 +69,7 @@
 
   .pr-root {
     width: 100% !important;
-    min-height: 100vh !important;
+    min-height: 0 !important;
     max-width: none !important;
     margin: 0 !important;
     /* Margenes propios en mm (reemplazan los del navegador) */
@@ -75,8 +77,7 @@
     box-shadow: none !important;
     transform: none !important;
     background: #fff !important;
-    display: flex !important;
-    flex-direction: column !important;
+    display: block !important;
   }
 
   .pr-page-header {
@@ -91,6 +92,7 @@
   .pr-page-header::after { display: none !important; }
 
   .pr-content {
+    display: block !important;
     padding: 0 !important;
     flex: 1 !important;
   }
@@ -949,7 +951,7 @@ body, body.print-preview {
 @media print {
   .pr-root.pr-landscape {
     width: 100% !important;
-    min-height: 100vh !important;
+    min-height: 0 !important;
     max-width: none !important;
   }
   .pr-root.pr-landscape ~ * { display: none; }
