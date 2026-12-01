@@ -1354,6 +1354,8 @@ body, body.print-preview {
   border-bottom: 1px solid #E2E8F0;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
+.pr-toolbar-izq { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.pr-toolbar-logo { height: 36px; width: auto; display: block; object-fit: contain; }
 .pr-toolbar-doc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pr-toolbar-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #94A3B8; }
 .pr-toolbar-title { font-size: 14px; font-weight: 700; color: #0F172A; line-height: 1.25; }

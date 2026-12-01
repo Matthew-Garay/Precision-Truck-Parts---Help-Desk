@@ -173,9 +173,13 @@ export function PrintToolbar({ titulo, listo = true, children }: { titulo: strin
   const { zoom, setZoom, ajustar, pagina } = usePreviewZoom();
   return (
     <header className="pr-toolbar">
+      <div className="pr-toolbar-izq">
+        <img src="/assets/img/log.png" alt="Precision Truck Parts" className="pr-toolbar-logo" />
+        <span className="pr-toolbar-sep" aria-hidden="true" />
       <div className="pr-toolbar-doc">
         <span className="pr-toolbar-eyebrow">Vista previa</span>
         <span className="pr-toolbar-title">{titulo}</span>
+      </div>
       </div>
       <div className="pr-toolbar-acciones">
         {children}
