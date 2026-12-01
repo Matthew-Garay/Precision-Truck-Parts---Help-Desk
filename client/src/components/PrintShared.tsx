@@ -109,6 +109,10 @@ export function Stars({ n, size = 13 }: { n: number; size?: number }) {
   );
 }
 
+/* Nombre legal de la empresa: aparece en encabezados y pies de TODOS los reportes.
+   No va en las líneas de firma. */
+export const NOMBRE_LEGAL = "PRECISION TRUCK PARTS, PARTS AND ACCESORIES, S.A. DE C.V.";
+
 /* ── PageHeader ─────────────────────────────────────────────────── */
 export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/assets/img/log.png", destacado = false }: {
   titulo: string;
@@ -126,6 +130,7 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
       </div>
       <div className="pr-header-center">
         {titulo    && <span className="pr-header-doc">{titulo}</span>}
+        <span className="pr-header-company">{NOMBRE_LEGAL}</span>
         {(subtitulo || dept) && (
           <span className="pr-header-dept">{subtitulo ?? dept}</span>
         )}
@@ -154,6 +159,7 @@ export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: 
           <img src={logoSrc} alt="Precision Truck Parts" className="pr-footer-logo" />
         </span>
       )}
+      <span className="pr-footer-center-text">{NOMBRE_LEGAL}</span>
       <span className="pr-footer-side pr-footer-right-text">{right}</span>
     </footer>
   );
