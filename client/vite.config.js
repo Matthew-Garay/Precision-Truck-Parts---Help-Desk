@@ -25,6 +25,8 @@
  * @requires @tailwindcss/vite
  * @exports default
  */
+// Carga client/.env (VITE_HOST, VITE_PORT, VITE_BACKEND_URL) en process.env antes de leer la configuración.
+import 'dotenv/config'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -33,7 +35,8 @@ const BACKEND_URL = process.env.VITE_BACKEND_URL || `http://localhost:${process.
 const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5173', 10)
 // Vite escucha en 0.0.0.0 (todas las interfaces) para que `npm run all`
 // arranque siempre aunque Windows cambie la IP por DHCP.
-const FRONTEND_HOST = '0.0.0.0'
+// VITE_HOST fija la IP en la que escucha el frontend (p. ej. la IP fija de la PC).
+const FRONTEND_HOST = process.env.VITE_HOST || '0.0.0.0'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

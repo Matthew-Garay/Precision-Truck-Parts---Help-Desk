@@ -414,10 +414,12 @@ httpServer.listen(PORT, process.env.HOST || "0.0.0.0", async () => {
     console.log(`  Frontend ->  ⚠️  http://localhost:5173  (levántalo con: npm run dev)`);
   }
 
+  // Si HOST fija una IP concreta, el backend solo escucha ahí: se muestra solo esa.
   const nets = networkInterfaces();
+  const hostFijo = process.env.HOST && !["0.0.0.0", "127.0.0.1", "localhost"].includes(process.env.HOST) ? process.env.HOST : null;
   for (const iface of Object.values(nets))
     for (const addr of iface)
-      if (addr.family === "IPv4" && !addr.internal)
+      if (addr.family === "IPv4" && !addr.internal && (!hostFijo || addr.address === hostFijo))
         console.log(`  Red      ->  ✅  http://${addr.address}:${PORT}  (LAN)`);
 
   try {
