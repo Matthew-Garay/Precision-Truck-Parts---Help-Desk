@@ -16,7 +16,7 @@
    ReporteTable (PrintShared) las envuelve en <td key={j}>: la clave ya existe. */
 import { fotoMini } from '../../utils/miniatura.js';
 import {
-  PageHeader, PageFooter, PageSize, ReporteTable,
+  PageHeader, PageFooter, PageSize, ReporteTable, Badge,
   PRIO_META, ESTATUS_META, nowFechaGen,
   Stars, fmt,
 } from '../PrintShared.tsx';
@@ -92,8 +92,8 @@ function VistaIncidencias({ datos, periodo, fechaGen, nombreEmpleado }: { datos:
     return [
       <span style={{ fontFamily: "monospace", fontSize: "7pt", color: "var(--pr-accent)", whiteSpace: "nowrap" }}>{t.folio_ticket}</span>,
       <span style={{ fontSize: "7.5pt", color: "var(--pr-ink)", lineHeight: 1.4 }}>{t.titulo}</span>,
-      <span style={{ fontSize: "7pt", color: est.color, whiteSpace: "nowrap" }}>{t.estatus}</span>,
-      <span style={{ fontSize: "7pt", color: prio.color, whiteSpace: "nowrap" }}>{t.prioridad}</span>,
+      <Badge {...est} label={t.estatus} />,
+      <Badge {...prio} label={t.prioridad} />,
       <span style={{ fontSize: "7pt", color: "var(--pr-ink)", lineHeight: 1.35 }}>{t.nombre_empleado || "—"}</span>,
       <span style={{ fontSize: "7pt", color: "var(--pr-muted)", lineHeight: 1.35 }}>{t.nombre_departamento || "—"}</span>,
       <span style={{ fontSize: "7pt", color: t.resuelto_por ? "var(--pr-ink)" : "var(--pr-faint)", fontStyle: t.resuelto_por ? "normal" : "italic", lineHeight: 1.35 }}>{t.resuelto_por || "—"}</span>,
