@@ -43,7 +43,7 @@ import { hoyISO } from '../../utils/fechas.js';
 import { apiFetch, API_ROUTES } from '../../services/api-client.js';
 import { useTheme } from '../../context/theme-context.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
-import { SeccionEstadisticas, SeccionMetricas, SeccionInsumos, KanbanBoard, PanelDerecho } from '../../components/DashboardShared.jsx';
+import { SeccionEstadisticas, SeccionMetricas, KanbanBoard, PanelDerecho } from '../../components/DashboardShared.jsx';
 import CampanaNotificaciones from '../../components/CampanaNotificaciones.jsx';
 import { useTicketNotification } from '../../hooks/use-ticket-notification.js';
 // Cada pantalla se descarga solo cuando se abre (antes todas venían en el
@@ -139,7 +139,6 @@ function DashboardContent({ T, usuario, tickets = [], solicitudes = [], metricas
           </button>
         </div>
         <SeccionMetricas T={T} metricas={metricas} />
-        <SeccionInsumos T={T} />
         <SeccionEstadisticas T={T} tickets={tickets} solicitudes={solicitudes} />
       </div>
       <div className="flex-shrink-0" style={{ padding: "4px var(--content-px) 10px" }}>
