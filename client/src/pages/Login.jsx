@@ -610,11 +610,11 @@ export default function Login({ onLogin }) {
         <div className="fixed inset-0 -z-10" style={BG_IMAGE} />
         <div className="fixed inset-0 -z-10" style={{ background: "rgba(10,10,10,0.48)" }} />
 
-        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[5vw]">
+        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[6vw]">
 
           <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
-              maxWidth: "min(370px, 92vw)",
+              maxWidth: "min(420px, 92vw)",
               background: "#ffffff",
               borderRadius: "16px",
               boxShadow: "0 20px 50px rgba(15,23,42,0.28)",
@@ -637,14 +637,14 @@ export default function Login({ onLogin }) {
             </div>
 
             {/* Cuerpo del formulario */}
-            <div className="login-card-body" style={{ padding: "24px 24px 20px" }}>
+            <div className="login-card-body" style={{ padding: "8px 36px 30px" }}>
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginBottom: "22px", textAlign: "center" }}>
-                <h1 style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                <h1 style={{ color: "#0F172A", fontSize: "22px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
+                <p style={{ color: "#64748B", fontSize: "13px", marginTop: "6px", fontWeight: 400, letterSpacing: "0" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -655,7 +655,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#475569", fontSize: FS.cuerpo, fontWeight: 500, marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -710,7 +710,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#475569", fontSize: FS.cuerpo, fontWeight: 500, marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -812,7 +812,7 @@ export default function Login({ onLogin }) {
                     borderRadius: "8px",
                     boxShadow: canSubmit ? `0 2px 8px rgba(244,121,32,0.35)` : "none",
                     fontSize: FS.enfasis,
-                    padding: "11px 16px",
+                    padding: "13px 16px",
                     letterSpacing: "0.01em",
                     cursor: canSubmit ? "pointer" : "not-allowed",
                     opacity: canSubmit ? 1 : 0.60,
