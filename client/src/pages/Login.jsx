@@ -615,34 +615,25 @@ export default function Login({ onLogin }) {
           <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
               maxWidth: "min(370px, 92vw)",
-              background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+              background: "#ffffff",
               borderRadius: "16px",
-              boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08)",
+              boxShadow: "0 20px 50px rgba(15,23,42,0.28)",
+              border: "1px solid #E2E8F0",
               overflow: "hidden",
-              borderLeft: `3px solid ${COLORS.orange}`,
             }}>
 
-            {/* Cabecera institucional */}
-            <div className="login-card-header flex items-center gap-3"
-              style={{
-                padding: "16px 24px",
-                borderBottom: "1px solid #E2E8F0",
-                background: "#F8FAFC",
-              }}>
-              <img src="/assets/img/log.png" alt="Precision HelpDesk"
-                className="login-logo object-contain flex-shrink-0"
-                style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
-              <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
-                <p style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
-                <p style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#94A3B8", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
-              </div>
+            {/* Logotipo */}
+            <div className="login-card-header flex flex-col items-center" style={{ padding: "32px 24px 0" }}>
+              <img src="/assets/img/log.png" alt="Precision Truck Parts"
+                className="login-logo object-contain"
+                style={{ height: "clamp(56px, 9vw, 72px)", maxWidth: "200px" }} />
             </div>
 
             {/* Cuerpo del formulario */}
             <div className="login-card-body" style={{ padding: "24px 24px 20px" }}>
 
               {/* Título */}
-              <div className="login-title-gap" style={{ marginBottom: "20px" }}>
+              <div className="login-title-gap" style={{ marginBottom: "22px", textAlign: "center" }}>
                 <h1 style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
@@ -657,7 +648,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: FS.cuerpo, fontWeight: 500, marginBottom: "6px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -712,7 +703,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: FS.cuerpo, fontWeight: 500, marginBottom: "6px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -811,10 +802,10 @@ export default function Login({ onLogin }) {
                   className="login-btn w-full font-semibold tracking-wide text-white transition-all"
                   style={{
                     background: canSubmit ? COLORS.orange : "#CBD5E1",
-                    borderRadius: "4px",
+                    borderRadius: "8px",
                     boxShadow: canSubmit ? `0 2px 8px rgba(244,121,32,0.35)` : "none",
                     fontSize: FS.enfasis,
-                    padding: "9px 16px",
+                    padding: "11px 16px",
                     letterSpacing: "0.01em",
                     cursor: canSubmit ? "pointer" : "not-allowed",
                     opacity: canSubmit ? 1 : 0.60,
@@ -835,7 +826,7 @@ export default function Login({ onLogin }) {
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
-                <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0" }}>
                   o continúa con
                 </span>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
