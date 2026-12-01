@@ -95,6 +95,23 @@ export default function PrintInventarioView({ datos, filtros = [] }: { datos: In
 
       <div className="pr-content">
 
+        {/* Resumen: los insumos también son reporte del inventario y solicitudes; estas cifras
+            salen de la misma lista que el catálogo de abajo. */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: 14, marginBottom: 14 }}>
+          {[
+            { label: "Insumos", valor: datos.length },
+            { label: "Unidades en stock", valor: datos.reduce((s, i) => s + (Number(i.stock) || 0), 0) },
+            { label: "Disponibles", valor: datos.filter(i => i.disponibilidad === "Disponible").length },
+            { label: "Stock bajo", valor: datos.filter(i => i.disponibilidad === "Stock bajo").length },
+            { label: "Sin stock", valor: datos.filter(i => i.disponibilidad === "Sin stock").length },
+          ].map(k => (
+            <div key={k.label} style={{ borderTop: "2px solid var(--pr-ink)", paddingTop: 6 }}>
+              <div style={{ fontSize: "7.5pt", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--pr-muted)" }}>{k.label}</div>
+              <div style={{ fontSize: "18pt", fontWeight: 800, color: "var(--pr-ink)", lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{k.valor}</div>
+            </div>
+          ))}
+        </div>
+
         <section className="pr-inv-section">
           <div className="pr-inv-section-hdr">
             <span className="pr-inv-section-title">Catálogo de Insumos</span>
