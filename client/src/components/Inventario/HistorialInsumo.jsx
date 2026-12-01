@@ -82,6 +82,11 @@ export default function HistorialInsumo({ idInsumo }) {
                   {m.nombre_solicitante && <span>Pidió: <strong>{m.nombre_solicitante}</strong></span>}
                   {m.nombre_empleado && <span>Registró: <strong>{m.nombre_empleado}</strong></span>}
                   {m.uso === "soporte_interno" && <span style={{ fontWeight: 700 }}>Consumo interno de soporte</span>}
+                  {(m.folio_salida || m.folio_solicitud) && (
+                    <span style={{ fontFamily: "monospace", fontWeight: 700, padding: "1px 6px", borderRadius: 4, border: "1px solid rgba(127,127,127,0.35)" }}>
+                      Folio {m.folio_salida || m.folio_solicitud}
+                    </span>
+                  )}
                   {m.motivo && <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{m.motivo}</span>}
                 </div>
               </li>
