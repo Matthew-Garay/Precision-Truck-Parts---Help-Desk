@@ -166,19 +166,20 @@ export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: 
   );
 }
 
-/* ── PrintToolbar: barra de vista previa, la misma en TODOS los reportes ──
-   Título y contador de páginas a la izquierda; zoom, controles propios de la
-   vista (children, p. ej. el mes) e imprimir / guardar PDF a la derecha. */
+/* ── PrintToolbar: cabecera de documento para la vista previa (todos los reportes) ──
+   Bloque de documento a la izquierda (etiqueta, título y página);
+   zoom, controles propios (children), cerrar e imprimir a la derecha. */
 export function PrintToolbar({ titulo, listo = true, children }: { titulo: string; listo?: boolean; children?: React.ReactNode }) {
   const { zoom, setZoom, ajustar, pagina } = usePreviewZoom();
   return (
-    <div className="pr-toolbar">
-      <div className="pr-toolbar-izq">
+    <header className="pr-toolbar">
+      <div className="pr-toolbar-doc">
+        <span className="pr-toolbar-eyebrow">Vista previa</span>
         <span className="pr-toolbar-title">{titulo}</span>
-        <span className="pr-toolbar-pagina" aria-live="polite">{pagina}</span>
       </div>
-      <div className="pr-toolbar-der">
+      <div className="pr-toolbar-acciones">
         {children}
+        <span className="pr-toolbar-pagina" aria-live="polite">{pagina}</span>
         <div className="pr-zoom-grupo" role="group" aria-label="Zoom de la vista previa">
           {PRESETS_ZOOM.map(p => {
             const activo = Math.abs(zoom - p) < 0.001;
@@ -190,12 +191,13 @@ export function PrintToolbar({ titulo, listo = true, children }: { titulo: strin
           })}
           <button type="button" className="pr-zoom-btn" onClick={ajustar}>Ajustar</button>
         </div>
+        <span className="pr-toolbar-sep" aria-hidden="true" />
         <button className="pr-btn pr-btn--outline" onClick={() => window.close()}>Cerrar</button>
         <button className="pr-btn pr-btn--primary" disabled={!listo} onClick={() => window.print()}>
           {listo ? "Imprimir / Guardar PDF" : "Cargando…"}
         </button>
       </div>
-    </div>
+    </header>
   );
 }
 
