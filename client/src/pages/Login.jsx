@@ -610,42 +610,7 @@ export default function Login({ onLogin }) {
         <div className="fixed inset-0 -z-10" style={BG_IMAGE} />
         <div className="fixed inset-0 -z-10" style={{ background: "rgba(10,10,10,0.48)" }} />
 
-        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-between lg:gap-10 lg:pl-[6vw] lg:pr-[5vw]">
-
-          {/* Panel informativo: solo en pantallas grandes */}
-          <aside className="hidden lg:flex flex-col w-[380px] flex-shrink-0"
-            style={{ background: "rgba(255,255,255,0.94)", border: "1px solid #E2E8F0", borderRadius: "14px", padding: "28px", boxShadow: "0 12px 36px rgba(15,23,42,0.18)", backdropFilter: "blur(6px)" }}>
-            <h2 style={{ color: "#0F172A", fontSize: "18px", fontWeight: 700, letterSpacing: "-0.01em", lineHeight: 1.25 }}>
-              Mesa de ayuda y soporte técnico
-            </h2>
-            <p style={{ color: "#64748B", fontSize: "13px", lineHeight: 1.55, marginTop: "8px" }}>
-              Un solo lugar para reportar incidencias, pedir material y consultar los manuales de tu área.
-            </p>
-
-            <ul style={{ listStyle: "none", margin: "22px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: "16px" }}>
-              {[
-                { t: "Incidencias técnicas", d: "Levanta un reporte y da seguimiento hasta su cierre.", icon: <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7z M9 7v10" /> },
-                { t: "Solicitud de insumos", d: "Pide material y revisa su estatus y su entrega.", icon: <path d="M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10" /> },
-                { t: "Inventario y consumo", d: "Existencias, entradas y salidas por insumo, con su historial.", icon: <><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></> },
-                { t: "Manuales técnicos", d: "Guías y procedimientos para resolver cada tipo de incidencia.", icon: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 5v16" /> },
-              ].map(m => (
-                <li key={m.t} style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
-                  <span aria-hidden="true" style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#FFF7ED", color: "#F97316", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{m.icon}</svg>
-                  </span>
-                  <span style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                    <span style={{ color: "#0F172A", fontSize: "13.5px", fontWeight: 600 }}>{m.t}</span>
-                    <span style={{ color: "#64748B", fontSize: "12.5px", lineHeight: 1.5 }}>{m.d}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <p style={{ marginTop: "24px", paddingTop: "16px", borderTop: "1px solid #E2E8F0", color: "#94A3B8", fontSize: "12px", lineHeight: 1.5 }}>
-              Departamento de Soporte Técnico · Precision Truck Parts
-            </p>
-          </aside>
-
+        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[5vw]">
 
           <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
