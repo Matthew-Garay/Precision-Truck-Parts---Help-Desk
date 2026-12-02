@@ -201,7 +201,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
                     {[r.marca, r.modelo].filter(Boolean).join(" · ") || "—"}
                   </td>
                   <td className="pr-inv-td" style={{ fontWeight: 900, fontSize: "9pt", color: "var(--pr-accent)", textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-                    −{r.cantidad ?? 0}
+                    {r.cantidad ?? 0}
                   </td>
                 </tr>
               ))}
