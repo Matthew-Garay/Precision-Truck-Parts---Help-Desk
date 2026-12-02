@@ -311,7 +311,7 @@
 ══════════════════════════════════════════════════════════════════ */
 .pr-page-footer {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: 6px 0 10px;
@@ -348,7 +348,9 @@
   text-align: left;
   font-size: 6.5pt;
   color: var(--pr-faint);
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.35;
+  min-width: 0;
 }
 
 .pr-footer-right-text {
