@@ -170,7 +170,7 @@ export default function Personal({ T }) {
             Agregar empleado
           </button>
         </FiltrosToolbar>
-        <div style={{ marginTop: 10, flex: 1, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div style={{ marginTop: 10, flex: 1, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", paddingBottom: 12, boxSizing: "border-box" }}>
           {loading ? (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 0" }}>
               <svg className="animate-spin" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
