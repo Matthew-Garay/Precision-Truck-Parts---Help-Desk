@@ -196,11 +196,6 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
                         Serie: {Array.isArray(r.series) ? r.series.join(", ") : r.series}
                       </div>
                     ) : null}
-                    {r.descripcion ? (
-                      <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)", lineHeight: 1.3, marginTop: 1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word" }}>
-                        {r.descripcion}
-                      </div>
-                    ) : null}
                   </td>
                   <td className="pr-inv-td" style={{ fontSize: "7pt", color: "var(--pr-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {[r.marca, r.modelo].filter(Boolean).join(" · ") || "—"}
