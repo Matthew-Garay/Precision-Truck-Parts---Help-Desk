@@ -79,6 +79,7 @@ export function agruparSalidas(rows = []) {
       entrega:   m.nombre_solicitante || "",
       puesto:    m.puesto_solicitante || "",
       direccion: m.direccion_solicitante || "",
+      area: m.area_solicitante || "",
       sucSol:    m.sucursal_solicitante || "",
       numEmp:    m.num_empleado_solicitante || "",
       texto:     m.justificacion || "",
@@ -102,6 +103,7 @@ export function agruparSalidas(rows = []) {
         entrega:         p.entrega,
         puesto:          p.puesto,
         direccion:       p.direccion || "",
+        area:            p.area || "",
         // Material que tomó el propio personal de Soporte para trabajar.
         es_soporte:      String(p.puesto || "").trim() === "Soporte Técnico",
         sucSol:         p.sucSol,

@@ -134,7 +134,7 @@ export default function HistorialInsumos({ T }) {
         // Las salidas internas aportan el área de su solicitante.
         const conteo = {};
         for (const s of combo) {
-          const a = s.nombre_departamento || (s.es_salida ? s.puesto : "");
+          const a = s.nombre_area || (s.es_salida ? s.area : "");
           if (!a || a === "Salida manual" || a.startsWith("Registró:")) continue;
           conteo[a] = (conteo[a] || 0) + 1;
         }
