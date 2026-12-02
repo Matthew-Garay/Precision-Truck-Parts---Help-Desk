@@ -612,21 +612,43 @@ export default function Login({ onLogin }) {
 
         <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[6vw]">
 
-          <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
+          <div className={`w-full relative login-navy ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
               maxWidth: "min(420px, 92vw)",
-              background: "#ffffff",
+              background: "#0F172A",
               borderRadius: "16px",
               boxShadow: "0 20px 50px rgba(15,23,42,0.28)",
               border: "1px solid #E2E8F0",
               overflow: "hidden",
             }}>
 
+            {/* Tema azul marino de la tarjeta */}
+            <style>{`
+              .login-navy { background: #0F172A !important; border: 1px solid #1E293B !important; box-shadow: 0 24px 60px rgba(2,6,23,0.45) !important; }
+              .login-navy h1 { color: #FFFFFF !important; }
+              .login-navy .login-card-header p { color: #FB923C !important; }
+              .login-navy h1 + p { color: #94A3B8 !important; }
+              .login-navy label { color: #CBD5E1 !important; }
+              .login-navy input { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
+              .login-navy input::placeholder { color: #64748B; }
+              .login-navy #pwd-hint { color: #64748B !important; }
+              .login-navy button[class*="hover:underline"] { color: #FB923C !important; }
+              .login-navy button[type="submit"]:disabled { background: #1E293B !important; color: #64748B !important; }
+              .login-navy button[aria-label="Iniciar sesión con Zoho"] { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
+              .login-navy button[aria-label="Iniciar sesión con Zoho"]:hover { background: #273449 !important; border-color: #475569 !important; }
+              .login-navy [style*="height: 1px"] { background: #334155 !important; }
+              .login-navy [style*="border-top"] { border-top-color: #334155 !important; }
+              .login-navy span[style*="0.01em"], .login-navy .select-none { color: #94A3B8 !important; }
+              .login-navy .login-logo-chip { background: #FFFFFF; border-radius: 12px; padding: 10px 16px; display: inline-flex; }
+            `}</style>
+
             {/* Identificación del sistema */}
             <div className="login-card-header flex flex-col items-start gap-4" style={{ padding: "32px 36px 0" }}>
-              <img src="/assets/img/log.png" alt="Precision Truck Parts"
-                className="login-logo object-contain"
-                style={{ height: "56px", width: "auto", maxWidth: "180px" }} />
+              <span className="login-logo-chip">
+                <img src="/assets/img/log.png" alt="Precision Truck Parts"
+                  className="login-logo object-contain"
+                  style={{ height: "56px", width: "auto", maxWidth: "180px" }} />
+              </span>
               <p style={{ margin: 0, color: "#C2410C", fontSize: "12px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 HelpDesk · Soporte Técnico
               </p>
@@ -637,10 +659,10 @@ export default function Login({ onLogin }) {
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginTop: "10px", marginBottom: "24px", textAlign: "left" }}>
-                <h1 style={{ color: "#0F172A", fontSize: "28px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.025em" }}>
+                <h1 style={{ color: "#0F172A", fontSize: "30px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.025em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#475569", fontSize: "14px", marginTop: "8px", fontWeight: 400, letterSpacing: "0" }}>
+                <p style={{ color: "#94A3B8", fontSize: "15px", marginTop: "8px", fontWeight: 400, letterSpacing: "0" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -651,7 +673,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#475569", fontSize: "13.5px", fontWeight: 600, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: "14px", fontWeight: 600, marginBottom: "8px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -706,7 +728,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#475569", fontSize: "13.5px", fontWeight: 600, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: "14px", fontWeight: 600, marginBottom: "8px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
