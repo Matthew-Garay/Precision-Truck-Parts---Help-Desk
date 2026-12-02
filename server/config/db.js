@@ -58,6 +58,11 @@ const pool = mysql.createPool({
     : {}),
 });
 
+// `timezone` de arriba solo afecta a cómo mysql2 convierte fechas de JS; NOW() y
+// CURDATE() usan la zona de la SESIÓN, que por defecto es la del servidor MySQL
+// (UTC en la nube y en la CI). Se fija en cada conexión nueva para que coincidan.
+pool.on("connection", (conn) => conn.query("SET time_zone = '-06:00'"));
+
 const REINTENTOS_MAX = 10;
 // Verificar conexión al iniciar. Antes, un fallo terminaba el proceso: una caída
 // breve de MySQL tumbaba todo el sistema y las pruebas morían si el pool se cerraba
