@@ -155,13 +155,13 @@ export function PageHeader({ titulo, subtitulo, dept, metaRows, logoSrc = "/asse
 export function PageFooter({ right, logoSrc = "/assets/img/log.png" }: { right: string; logoSrc?: string }) {
   return (
     <footer className="pr-page-footer">
+      <span className="pr-footer-side pr-footer-left-text">{right}</span>
+      <span className="pr-footer-center-text">{NOMBRE_LEGAL}</span>
       {logoSrc && (
         <span className="pr-footer-logo-wrap">
           <img src={logoSrc} alt="Precision Truck Parts" className="pr-footer-logo" />
         </span>
       )}
-      <span className="pr-footer-center-text">{NOMBRE_LEGAL}</span>
-      <span className="pr-footer-side pr-footer-right-text">{right}</span>
     </footer>
   );
 }

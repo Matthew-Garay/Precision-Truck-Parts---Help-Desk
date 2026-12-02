@@ -310,9 +310,9 @@
    FOOTER
 ══════════════════════════════════════════════════════════════════ */
 .pr-page-footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 6px 0 10px;
   border-top: 1px solid var(--pr-ink);
@@ -320,7 +320,7 @@
   position: relative;
 }
 
-.pr-footer-logo-wrap { flex-shrink: 0; }
+.pr-footer-logo-wrap { justify-self: end; line-height: 0; }
 
 .pr-footer-logo {
   height: 26px;
@@ -331,7 +331,7 @@
 }
 
 .pr-footer-center-text {
-  flex: 1;
+  justify-self: center;
   text-align: center;
   font-size: 6.5pt;
   color: var(--pr-faint);
@@ -341,6 +341,14 @@
 .pr-footer-side {
   flex-shrink: 0;
   min-width: 60px;
+}
+
+.pr-footer-left-text {
+  justify-self: start;
+  text-align: left;
+  font-size: 6.5pt;
+  color: var(--pr-faint);
+  white-space: nowrap;
 }
 
 .pr-footer-right-text {
