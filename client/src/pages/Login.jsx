@@ -610,59 +610,43 @@ export default function Login({ onLogin }) {
         <div className="fixed inset-0 -z-10" style={BG_IMAGE} />
         <div className="fixed inset-0 -z-10" style={{ background: "rgba(10,10,10,0.48)" }} />
 
-        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[6vw]">
+        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[5vw]">
 
-          <div className={`w-full relative login-navy ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
+          <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
-              maxWidth: "min(420px, 92vw)",
-              background: "#0F172A",
+              maxWidth: "min(370px, 92vw)",
+              background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
               borderRadius: "16px",
-              boxShadow: "0 20px 50px rgba(15,23,42,0.28)",
-              border: "1px solid #E2E8F0",
+              boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08)",
               overflow: "hidden",
+              borderLeft: `3px solid ${COLORS.orange}`,
             }}>
 
-            {/* Tema azul marino de la tarjeta */}
-            <style>{`
-              .login-navy { background: #0F172A !important; border: 1px solid #1E293B !important; box-shadow: 0 24px 60px rgba(2,6,23,0.45) !important; }
-              .login-navy h1 { color: #FFFFFF !important; }
-              .login-navy .login-card-header p { color: #FB923C !important; }
-              .login-navy h1 + p { color: #94A3B8 !important; }
-              .login-navy label { color: #CBD5E1 !important; }
-              .login-navy input { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
-              .login-navy input::placeholder { color: #64748B; }
-              .login-navy #pwd-hint { color: #64748B !important; }
-              .login-navy button[class*="hover:underline"] { color: #FB923C !important; }
-              .login-navy button[type="submit"]:disabled { background: #1E293B !important; color: #64748B !important; }
-              .login-navy button[aria-label="Iniciar sesión con Zoho"] { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
-              .login-navy button[aria-label="Iniciar sesión con Zoho"]:hover { background: #273449 !important; border-color: #475569 !important; }
-              .login-navy [style*="height: 1px"] { background: #334155 !important; }
-              .login-navy [style*="border-top"] { border-top-color: #334155 !important; }
-              .login-navy span[style*="0.01em"], .login-navy .select-none { color: #94A3B8 !important; }
-              .login-navy .login-logo-chip { background: #FFFFFF; border-radius: 12px; padding: 10px 16px; display: inline-flex; }
-            `}</style>
-
-            {/* Identificación del sistema */}
-            <div className="login-card-header flex flex-col items-start gap-4" style={{ padding: "32px 36px 0" }}>
-              <span className="login-logo-chip">
-                <img src="/assets/img/log.png" alt="Precision Truck Parts"
-                  className="login-logo object-contain"
-                  style={{ height: "56px", width: "auto", maxWidth: "180px" }} />
-              </span>
-              <p style={{ margin: 0, color: "#C2410C", fontSize: "12px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                HelpDesk · Soporte Técnico
-              </p>
+            {/* Cabecera institucional */}
+            <div className="login-card-header flex items-center gap-3"
+              style={{
+                padding: "16px 24px",
+                borderBottom: "1px solid #E2E8F0",
+                background: "#F8FAFC",
+              }}>
+              <img src="/assets/img/log.png" alt="Precision HelpDesk"
+                className="login-logo object-contain flex-shrink-0"
+                style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
+              <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
+                <p style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
+                <p style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#94A3B8", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
+              </div>
             </div>
 
             {/* Cuerpo del formulario */}
-            <div className="login-card-body" style={{ padding: "8px 36px 30px" }}>
+            <div className="login-card-body" style={{ padding: "24px 24px 20px" }}>
 
               {/* Título */}
-              <div className="login-title-gap" style={{ marginTop: "10px", marginBottom: "24px", textAlign: "left" }}>
-                <h1 style={{ color: "#0F172A", fontSize: "30px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.025em" }}>
+              <div className="login-title-gap" style={{ marginBottom: "20px" }}>
+                <h1 style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#94A3B8", fontSize: "15px", marginTop: "8px", fontWeight: 400, letterSpacing: "0" }}>
+                <p style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -673,7 +657,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#475569", fontSize: "14px", fontWeight: 600, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -728,7 +712,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#475569", fontSize: "14px", fontWeight: 600, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -770,7 +754,7 @@ export default function Login({ onLogin }) {
                       {showPwd ? <EyeIcon /> : <EyeOffIcon />}
                     </button>
                   </div>
-                  <p id="pwd-hint" style={{ color: "#64748B", fontSize: "12px", marginTop: "6px", textAlign: "right" }}>
+                  <p id="pwd-hint" style={{ color: "#9ca3af", fontSize: FS.secundario, marginTop: "4px", textAlign: "right" }}>
                     Mínimo 8 caracteres
                   </p>
                 </div>
@@ -784,7 +768,7 @@ export default function Login({ onLogin }) {
                   </span>
                   <button type="button" onClick={() => setModalRec(true)}
                     className="hover:underline"
-                    style={{ color: COLORS.orange, fontSize: "13px", fontWeight: 600 }}>
+                    style={{ color: COLORS.orange, fontSize: FS.cuerpo, fontWeight: 500 }}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
@@ -827,10 +811,10 @@ export default function Login({ onLogin }) {
                   className="login-btn w-full font-semibold tracking-wide text-white transition-all"
                   style={{
                     background: canSubmit ? COLORS.orange : "#CBD5E1",
-                    borderRadius: "8px",
+                    borderRadius: "4px",
                     boxShadow: canSubmit ? `0 2px 8px rgba(244,121,32,0.35)` : "none",
                     fontSize: FS.enfasis,
-                    padding: "13px 16px",
+                    padding: "9px 16px",
                     letterSpacing: "0.01em",
                     cursor: canSubmit ? "pointer" : "not-allowed",
                     opacity: canSubmit ? 1 : 0.60,
@@ -851,7 +835,7 @@ export default function Login({ onLogin }) {
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
-                <span style={{ color: "#64748B", fontSize: "12px", fontWeight: 500, letterSpacing: "0.01em" }}>
+                <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                   o continúa con
                 </span>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
@@ -887,8 +871,8 @@ export default function Login({ onLogin }) {
               </button>
 
               {/* Divider + Footer */}
-              <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
-                <p className="select-none" style={{ color: "#64748B", fontSize: "12px", fontWeight: 400 }}>
+              <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
                   © 2026 Precision HelpDesk
                 </p>
               </div>
