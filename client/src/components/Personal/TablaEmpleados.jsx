@@ -2,7 +2,8 @@
  * TablaEmpleados.jsx — Tabla de empleados con orden por columna y menú de acciones
  * (editar, historial, activar/desactivar, eliminar). Separado de pages/Admin/Personal.jsx.
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Paginacion from '../Paginacion.jsx';
 import { FS } from '../../utils/tipografia.js';
 import { useTokens } from './ModalEmpleado.jsx';
@@ -54,19 +55,59 @@ function SortIcon({ dir }) {
 }
 
 // ── AccionesDropdown ──────────────────────────────────────────────
+// El menú se dibuja en document.body con posición fija: así no lo recortan
+// la tabla ni la tarjeta (overflow), y se cierra al hacer clic fuera o al desplazar.
 function AccionesDropdown({ emp, T, isDark, onEditar, onHistorial, onToggleEstatus, onEliminar }) {
   const tk = useTokens(T, isDark);
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
   const activo = emp.estatus === "Activo";
+  const ANCHO = 170;
+  const ALTO_APROX = 176;
+
+  useEffect(() => {
+    if (!open) return;
+    const cerrar = () => setOpen(false);
+    const alPresionar = (e) => {
+      if (btnRef.current?.contains(e.target)) return;
+      if (e.target.closest?.("[data-acciones-menu]")) return;
+      setOpen(false);
+    };
+    window.addEventListener("resize", cerrar);
+    window.addEventListener("scroll", cerrar, true);
+    document.addEventListener("mousedown", alPresionar);
+    return () => {
+      window.removeEventListener("resize", cerrar);
+      window.removeEventListener("scroll", cerrar, true);
+      document.removeEventListener("mousedown", alPresionar);
+    };
+  }, [open]);
+
+  const alternar = () => {
+    if (!open && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      let top = r.bottom + 4;
+      if (top + ALTO_APROX > window.innerHeight) top = Math.max(8, r.top - ALTO_APROX - 4);
+      const left = Math.min(Math.max(8, r.right - ANCHO), window.innerWidth - ANCHO - 8);
+      setPos({ top, left });
+    }
+    setOpen(!open);
+  };
+
   const btnStyle = {
     width: "100%", display: "flex", alignItems: "center", gap: 9, padding: "8px 14px",
     fontSize: FS.cuerpo, fontWeight: 500, color: tk.textMain, background: "transparent", border: "none",
     cursor: "pointer", textAlign: "left",
   };
   return (
-    <div style={{ position: "relative", display: "inline-block" }}>
+    <div style={{ display: "inline-block" }}>
       <button
-        onClick={() => setOpen(!open)}
+        ref={btnRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={alternar}
         style={{
           background: "transparent", border: `1px solid ${tk.border}`, color: tk.textMuted,
           borderRadius: 6, padding: "4px 10px", fontSize: FS.secundario, cursor: "pointer",
@@ -74,33 +115,35 @@ function AccionesDropdown({ emp, T, isDark, onEditar, onHistorial, onToggleEstat
       >
         ⋮
       </button>
-      {open && (
+      {open && pos && createPortal(
         <div
+          data-acciones-menu
+          role="menu"
           style={{
-            position: "absolute", right: 0, top: "110%",
+            position: "fixed", top: pos.top, left: pos.left, width: ANCHO,
             background: tk.surface, border: `1px solid ${tk.border}`,
             borderRadius: 8, boxShadow: isDark ? "0 16px 40px rgba(0,0,0,0.50)" : "0 16px 40px rgba(15,23,42,0.12)",
-            minWidth: "160px", zIndex: 50,
+            zIndex: 1000, overflow: "hidden",
           }}
-          onMouseLeave={() => setOpen(false)}
         >
-          <button onClick={() => { onEditar(emp); setOpen(false); }} style={{ ...btnStyle }}>
+          <button role="menuitem" onClick={() => { setOpen(false); onEditar(emp); }} style={{ ...btnStyle }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
             Editar
           </button>
-          <button onClick={() => { onHistorial(emp); setOpen(false); }} style={{ ...btnStyle }}>
+          <button role="menuitem" onClick={() => { setOpen(false); onHistorial(emp); }} style={{ ...btnStyle }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
             Historial
           </button>
-          <button onClick={() => { onToggleEstatus(emp); setOpen(false); }} style={{ ...btnStyle, color: activo ? "#dc2626" : "#16a34a" }}>
+          <button role="menuitem" onClick={() => { setOpen(false); onToggleEstatus(emp); }} style={{ ...btnStyle, color: activo ? "#dc2626" : "#16a34a" }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 12H4" /><line x1="20" y1="12" x2="20" y2="12" /><line x1="4" y1="12" x2="4" y2="12" /></svg>
             {activo ? "Desactivar" : "Activar"}
           </button>
-          <button onClick={() => { onEliminar(emp); setOpen(false); }} style={{ ...btnStyle, color: "#dc2626", borderTop: `1px solid ${tk.border}` }}>
+          <button role="menuitem" onClick={() => { setOpen(false); onEliminar(emp); }} style={{ ...btnStyle, color: "#dc2626", borderTop: `1px solid ${tk.border}` }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
             Eliminar
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
