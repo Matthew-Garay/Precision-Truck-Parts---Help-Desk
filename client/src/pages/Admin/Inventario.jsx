@@ -299,6 +299,7 @@ export default function Inventario() {
         solicitante: form?.solicitante || "",
         solicitante_puesto:   form?.solicitante_puesto || "",
         solicitante_sucursal: form?.solicitante_sucursal || "",
+        solicitante_direccion: form?.solicitante_direccion || "",
         solicitante_num:      form?.solicitante_num || "",
         registrado_por: registrado,
       }));

@@ -56,6 +56,7 @@ export default function PrintSalidaPage() {
         solicitante:    parsed.solicitante ?? null,
         solicitante_puesto:   parsed.solicitante_puesto ?? null,
         solicitante_sucursal: parsed.solicitante_sucursal ?? null,
+        solicitante_direccion: parsed.solicitante_direccion ?? null,
         solicitante_num:      parsed.solicitante_num ?? null,
       });
     } catch {

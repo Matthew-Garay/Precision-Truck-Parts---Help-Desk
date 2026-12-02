@@ -199,6 +199,7 @@ export function abrirHojaSalida(g) {
       solicitante:    g.entrega     || "",
       solicitante_puesto:   g.puesto || "",
       solicitante_sucursal: g.sucSol || "",
+      solicitante_direccion: g.direccion || "",
       solicitante_num:      g.numEmp || "",
       registrado_por: g.registrado_por || "",
     };

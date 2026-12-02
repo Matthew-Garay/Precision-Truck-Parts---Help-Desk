@@ -38,6 +38,7 @@ export interface SalidaPayload {
   solicitante?: string | null;
   solicitante_puesto?: string | null;
   solicitante_sucursal?: string | null;
+  solicitante_direccion?: string | null;
   solicitante_num?: string | null;
 }
 
@@ -134,6 +135,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 16px", padding: "8px 10px 10px" }}>
             <Campo label="Solicitante" value={payload?.solicitante} />
             <Campo label="Puesto / área" value={payload?.solicitante_puesto} />
+            <Campo label="Dirección" value={payload?.solicitante_direccion} />
             <Campo label="Sucursal" value={payload?.solicitante_sucursal} />
             <Campo label="Fecha" value={fmtFecha(payload?.fecha)} />
             <div style={{ gridColumn: "1 / -1" }}>
