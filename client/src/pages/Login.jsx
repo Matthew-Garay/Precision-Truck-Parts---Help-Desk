@@ -623,7 +623,10 @@ export default function Login({ onLogin }) {
             }}>
 
             {/* Identificación del sistema */}
-            <div className="login-card-header" style={{ padding: "36px 36px 0" }}>
+            <div className="login-card-header flex flex-col items-start gap-4" style={{ padding: "32px 36px 0" }}>
+              <img src="/assets/img/log.png" alt="Precision Truck Parts"
+                className="login-logo object-contain"
+                style={{ height: "56px", width: "auto", maxWidth: "180px" }} />
               <p style={{ margin: 0, color: "#EA580C", fontSize: "11px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                 HelpDesk · Soporte Técnico
               </p>
