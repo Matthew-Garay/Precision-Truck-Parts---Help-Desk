@@ -54,6 +54,7 @@ interface Solicitud {
   prioridad: string;
   nombre_empleado: string;
   nombre_departamento: string;
+  direccion?: string | null;
   nombre_sucursal?: string | null;
   nombre_sucursal_origen?: string | null;
   nombre_sucursal_destino?: string | null;
@@ -318,6 +319,10 @@ export default function PrintSolicitudView({ solicitud }: { solicitud: Solicitud
               <div className="pr-info-row">
                 <span className="pr-info-label">Puesto</span>
                 <span className="pr-info-value">{solicitud.nombre_departamento}</span>
+              </div>
+              <div className="pr-info-row">
+                <span className="pr-info-label">Dirección</span>
+                <span className="pr-info-value">{solicitud.direccion || "—"}</span>
               </div>
               <div className="pr-info-row">
                 <span className="pr-info-label">Sucursal</span>

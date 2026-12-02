@@ -164,12 +164,14 @@ const Solicitud = {
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
               e.id_sucursal AS id_sucursal_empleado,
               d.nombre_departamento, ar.nombre_area,
-              su.nombre_sucursal
+              su.nombre_sucursal,
+              di.nombre_direccion AS direccion
        FROM solicitud s
        LEFT JOIN empleado e     ON s.id_empleado          = e.id_empleado
        LEFT JOIN departamento d ON e.id_departamento      = d.id_departamento
        LEFT JOIN area ar ON ar.id_area = d.id_area
        LEFT JOIN sucursal su    ON e.id_sucursal          = su.id_sucursal
+       LEFT JOIN direccion di   ON e.id_direccion         = di.id_direccion
        LEFT JOIN sucursal so    ON s.id_sucursal_origen   = so.id_sucursal
        LEFT JOIN sucursal sd    ON s.id_sucursal_destino  = sd.id_sucursal
        LEFT JOIN empleado obs   ON s.observacion_por     = obs.id_empleado
@@ -266,6 +268,7 @@ const Solicitud = {
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
               d.nombre_departamento, ar.nombre_area,
               su.nombre_sucursal,
+              di.nombre_direccion AS direccion,
               COUNT(si.id_solicitud_insumo) AS total_insumos,
               SUM(si.cantidad) AS total_piezas,
               COALESCE(SUM(CASE WHEN si.aprobado = 1 THEN COALESCE(si.cantidad_aprobada, si.cantidad, 0) ELSE 0 END), 0) AS total_autorizadas,
@@ -276,6 +279,7 @@ const Solicitud = {
        LEFT JOIN departamento d ON e.id_departamento  = d.id_departamento
        LEFT JOIN area ar ON ar.id_area = d.id_area
        LEFT JOIN sucursal su    ON e.id_sucursal      = su.id_sucursal
+       LEFT JOIN direccion di   ON e.id_direccion     = di.id_direccion
        LEFT JOIN solicitud_insumo si ON s.id_solicitud     = si.id_solicitud
        LEFT JOIN insumo i            ON si.id_insumo       = i.id_insumo
        ${whereSQL}

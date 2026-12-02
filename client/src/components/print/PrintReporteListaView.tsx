@@ -39,6 +39,7 @@ interface InsumoRow {
   folio_solicitud: string;
   nombre_empleado: string;
   nombre_departamento: string;
+  direccion?: string | null;
   nombre_sucursal?: string | null;
   nombre_sucursal_origen?: string | null;
   nombre_sucursal_destino?: string | null;
@@ -146,6 +147,7 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
       <span style={{ fontFamily: "monospace", fontSize: "7pt", color: "var(--pr-ink)" }}>{s.folio_solicitud}</span>,
       <div>
         <div style={{ fontSize: "7.5pt", color: "var(--pr-ink)" }}>{s.nombre_empleado || "—"}</div>
+        {s.direccion && <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)" }}>{s.direccion}</div>}
         {s.nombre_departamento && <div style={{ fontSize: "6.5pt", color: "var(--pr-muted)" }}>{s.nombre_departamento}</div>}
       </div>,
       <span style={{ fontSize: "7pt", color: "var(--pr-muted)" }}>{s.nombre_sucursal || "—"}</span>,

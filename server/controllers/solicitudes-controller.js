@@ -719,6 +719,7 @@ export const getReporteSolicitudes = async (req, res) => {
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
               TRIM(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,''))) AS nombre_empleado,
               d.nombre_departamento,
+              di.nombre_direccion AS direccion,
               su.nombre_sucursal,
               so.nombre_sucursal AS nombre_sucursal_origen,
               sd.nombre_sucursal AS nombre_sucursal_destino,
@@ -729,6 +730,7 @@ export const getReporteSolicitudes = async (req, res) => {
        FROM solicitud s
        JOIN empleado e          ON s.id_empleado     = e.id_empleado
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        LEFT JOIN sucursal su    ON e.id_sucursal     = su.id_sucursal
        LEFT JOIN sucursal so    ON s.id_sucursal_origen  = so.id_sucursal
        LEFT JOIN sucursal sd    ON s.id_sucursal_destino = sd.id_sucursal

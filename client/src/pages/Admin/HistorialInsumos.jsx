@@ -535,7 +535,7 @@ export default function HistorialInsumos({ T }) {
                             <span className="w-2 h-2 rounded-full" style={{ background: PCOLOR[s.prioridad] || "#94a3b8" }} />
                             <span style={{ color: PCOLOR[s.prioridad] || T.textMuted }}>{s.prioridad}</span>
                           </span>
-                          <span className="text-[10px]" style={{ color: T.textFaint }}>{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="text-[10px]" style={{ color: T.textFaint }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </div>
                         <div className="flex items-center justify-between pt-1" style={{ borderTop: `1px solid ${T.border}` }}>
                           <span className="text-[9px]" style={{ color: T.textFaint }}>{fmt(s.fecha)}</span>
@@ -597,7 +597,7 @@ export default function HistorialInsumos({ T }) {
                         </td>
                         <td className="px-2 py-1.5" style={{ maxWidth: "160px" }}>
                           <span className="block truncate text-[10px] font-semibold" style={{ color: T.text }}>{s.nombre_empleado || "-"}</span>
-                          <span className="block text-[9px] truncate" style={{ color: T.textMuted }}>{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="block text-[9px] truncate" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </td>
                         <td className="px-2 py-1.5">
                           <span className="flex items-center gap-1 mt-0.5">
@@ -676,7 +676,7 @@ export default function HistorialInsumos({ T }) {
                         </td>
                         <td className="px-2 py-1.5">
                           <span className="block text-[10px] font-semibold" style={{ color: T.text }}>{s.nombre_empleado || "-"}</span>
-                          <span className="block text-[9px]" style={{ color: T.textMuted }}>{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="block text-[9px]" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </td>
                         <td className="px-2 py-1.5 text-[10px]" style={{ color: T.textMuted }}>{s.nombre_sucursal || "-"}</td>
                         <td className="px-2 py-1.5">
