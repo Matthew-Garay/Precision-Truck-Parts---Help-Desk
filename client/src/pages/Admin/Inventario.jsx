@@ -361,7 +361,7 @@ export default function Inventario() {
 
   return (
     <div style={{ background: T.bg, height: "100%", display: "flex", flexDirection: "column", fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", overflow: "hidden" }}>
-      <div style={{ maxWidth: "1400px", width: "100%", margin: "0 auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: "10px", flex: 1, minHeight: 0 }}>
+      <div style={{ maxWidth: "1400px", width: "100%", margin: "0 auto", padding: "12px 16px 16px", display: "flex", flexDirection: "column", gap: "10px", flex: 1, minHeight: 0 }}>
 
         {/* ── Page Header ───────────────────────────────────────── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>

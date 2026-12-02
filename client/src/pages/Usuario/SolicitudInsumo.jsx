@@ -348,7 +348,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
 
   return (
     <div style={{ background: T.bg, height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", padding: "12px 16px", gap: "10px", maxWidth: "1400px", width: "100%", margin: "0 auto", boxSizing: "border-box" }}>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", padding: "12px 16px 16px", gap: "10px", maxWidth: "1400px", width: "100%", margin: "0 auto", boxSizing: "border-box" }}>
 
         {/* Pesta\u00f1as */}
         <div className="flex gap-1 rounded-xl p-1 w-fit flex-shrink-0"
