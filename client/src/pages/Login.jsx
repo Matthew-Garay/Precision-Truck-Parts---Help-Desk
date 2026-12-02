@@ -627,7 +627,7 @@ export default function Login({ onLogin }) {
               <img src="/assets/img/log.png" alt="Precision Truck Parts"
                 className="login-logo object-contain"
                 style={{ height: "56px", width: "auto", maxWidth: "180px" }} />
-              <p style={{ margin: 0, color: "#EA580C", fontSize: "11px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+              <p style={{ margin: 0, color: "#C2410C", fontSize: "12px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 HelpDesk · Soporte Técnico
               </p>
             </div>
@@ -637,10 +637,10 @@ export default function Login({ onLogin }) {
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginTop: "10px", marginBottom: "24px", textAlign: "left" }}>
-                <h1 style={{ color: "#0F172A", fontSize: "28px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" }}>
+                <h1 style={{ color: "#0F172A", fontSize: "28px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.025em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#64748B", fontSize: "13px", marginTop: "6px", fontWeight: 400, letterSpacing: "0" }}>
+                <p style={{ color: "#475569", fontSize: "14px", marginTop: "8px", fontWeight: 400, letterSpacing: "0" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -651,7 +651,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#475569", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: "13.5px", fontWeight: 600, marginBottom: "8px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -706,7 +706,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#475569", fontSize: "13px", fontWeight: 500, marginBottom: "8px" }}>
+                    style={{ color: "#475569", fontSize: "13.5px", fontWeight: 600, marginBottom: "8px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -748,7 +748,7 @@ export default function Login({ onLogin }) {
                       {showPwd ? <EyeIcon /> : <EyeOffIcon />}
                     </button>
                   </div>
-                  <p id="pwd-hint" style={{ color: "#9ca3af", fontSize: FS.secundario, marginTop: "4px", textAlign: "right" }}>
+                  <p id="pwd-hint" style={{ color: "#64748B", fontSize: "12px", marginTop: "6px", textAlign: "right" }}>
                     Mínimo 8 caracteres
                   </p>
                 </div>
@@ -762,7 +762,7 @@ export default function Login({ onLogin }) {
                   </span>
                   <button type="button" onClick={() => setModalRec(true)}
                     className="hover:underline"
-                    style={{ color: COLORS.orange, fontSize: FS.cuerpo, fontWeight: 500 }}>
+                    style={{ color: COLORS.orange, fontSize: "13px", fontWeight: 600 }}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
@@ -829,7 +829,7 @@ export default function Login({ onLogin }) {
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
-                <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0" }}>
+                <span style={{ color: "#64748B", fontSize: "12px", fontWeight: 500, letterSpacing: "0.01em" }}>
                   o continúa con
                 </span>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
@@ -866,7 +866,7 @@ export default function Login({ onLogin }) {
 
               {/* Divider + Footer */}
               <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
-                <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
+                <p className="select-none" style={{ color: "#64748B", fontSize: "12px", fontWeight: 400 }}>
                   © 2026 Precision HelpDesk
                 </p>
               </div>
