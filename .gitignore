@@ -144,3 +144,6 @@ backups/
 
 # Ruta local del segundo lugar para respaldos (cada PC la suya)
 respaldo-externo.txt
+
+# ── Scratch local con credenciales (NUNCA versionar) ─
+test-env.js
