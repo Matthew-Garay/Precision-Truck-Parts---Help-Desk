@@ -147,3 +147,7 @@ respaldo-externo.txt
 
 # ── Scratch local con credenciales (NUNCA versionar) ─
 test-env.js
+
+# ── Capturas y registros de pruebas del navegador (no son código) ──
+.playwright-mcp/
+barra-unificada.png
