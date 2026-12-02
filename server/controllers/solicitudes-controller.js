@@ -271,13 +271,15 @@ export const getSolicitudesPendientes = async (req, res) => {
     );
     const [rows] = await pool.query(
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
-              CONCAT(e.nombre,' ',e.ap_paterno) AS nombre_empleado,
+              IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
               d.nombre_departamento,
+              di.nombre_direccion AS direccion,
               COUNT(si.id_solicitud_insumo) AS total_insumos,
               GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres
        FROM solicitud s
-       JOIN empleado e          ON s.id_empleado     = e.id_empleado
+       LEFT JOIN empleado e     ON s.id_empleado     = e.id_empleado
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        LEFT JOIN solicitud_insumo si ON s.id_solicitud = si.id_solicitud
        LEFT JOIN insumo i            ON si.id_insumo   = i.id_insumo
        WHERE s.estatus = 'En proceso'
