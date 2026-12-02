@@ -203,7 +203,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, roles,
                     <option key={d.id_departamento} value={String(d.id_departamento)}>{d.nombre_departamento}</option>
                   ))}
                 </select>
-                {/* El área no se elige aquí: sale del puesto (se ajusta en "Puestos por área") */}
+                {/* El área no se elige aquí: sale del puesto (se ajusta en la configuración de puestos) */}
                 {form.id_departamento && (() => {
                   const area = departamentos.find(d => String(d.id_departamento) === String(form.id_departamento))?.nombre_area;
                   return <span style={{ fontSize: 10, marginTop: 3, display: "block", color: area ? tk.textFaint : "#d97706" }}>

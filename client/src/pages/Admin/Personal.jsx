@@ -33,7 +33,6 @@ import { ModalConfirm, useToast } from '../../components/Feedback.jsx';
 import { ModalEmpleado, ORANGE } from '../../components/Personal/ModalEmpleado.jsx';
 import { ModalHistorial } from '../../components/Personal/ModalHistorialAccesos.jsx';
 import { TablaEmpleados, normalizar } from '../../components/Personal/TablaEmpleados.jsx';
-import ModalAreas from '../../components/Personal/ModalAreas.jsx';
 
 const FILTROS_INIT = { busqueda: "", area: "Todos", departamento: "Todos", sucursal: "Todos", estatus: "Todos" };
 const SIN_AREA = "__sin_area__";
@@ -49,7 +48,6 @@ export default function Personal({ T }) {
   const [filtros, setFiltros] = useState(FILTROS_INIT);
   const [modal, setModal] = useState(null);
   const [modalHistorial, setModalHistorial] = useState(null);
-  const [verAreas, setVerAreas] = useState(false);
   const cargar = useCallback((mostrarLoading = true) => {
     if (mostrarLoading) setLoading(true);
     Promise.all([
@@ -156,12 +154,6 @@ export default function Personal({ T }) {
           onLimpiar={() => setFiltros(FILTROS_INIT)}
           T={T}>
           <button
-            onClick={() => setVerAreas(true)}
-            title="Asignar cada puesto a su área (reportes por área)"
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 6, fontSize: FS.cuerpo, fontWeight: 700, background: "transparent", color: ORANGE, border: `1px solid ${ORANGE}`, cursor: "pointer", whiteSpace: "nowrap" }}>
-            Puestos por área
-          </button>
-          <button
             onClick={() => setModal({ modo: "crear" })}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 6, fontSize: FS.cuerpo, fontWeight: 700, background: ORANGE, color: "#fff", border: "none", cursor: "pointer", whiteSpace: "nowrap" }}
             onMouseEnter={e => e.currentTarget.style.filter = "brightness(1.08)"}
@@ -220,7 +212,6 @@ export default function Personal({ T }) {
         />
       )}
       {/* Al cerrar se recarga la lista para que la columna Área refleje los cambios */}
-      {verAreas && <ModalAreas T={T} onClose={() => { setVerAreas(false); cargar(false); }} />}
     </div>
   );
 }
