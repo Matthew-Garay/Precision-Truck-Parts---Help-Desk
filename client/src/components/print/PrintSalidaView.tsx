@@ -211,7 +211,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
           {/* Pie de totales */}
           <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 10px", borderTop: "1px solid var(--pr-border)", background: "var(--pr-light)", fontSize: "6.5pt", fontWeight: 700, color: "var(--pr-muted)" }}>
             <span>
-              Total: {rows.length} renglón{rows.length !== 1 ? "es" : ""} · {totalPiezas} pieza{totalPiezas !== 1 ? "s" : ""}
+              Total: {totalPiezas} pieza{totalPiezas !== 1 ? "s" : ""}
             </span>
           </div>
         </section>
