@@ -285,6 +285,7 @@ export const schemaCrearEmpleado = z.object({
   id_rol:          z.number({ coerce: true }).int().positive(),
   id_departamento: z.number({ coerce: true }).int().positive(),
   id_sucursal:     z.number({ coerce: true }).int().positive().nullable().optional(),
+  id_direccion:    z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
 });
 
 export const schemaUpdateEmpleadoAdmin = z.object({
@@ -296,6 +297,7 @@ export const schemaUpdateEmpleadoAdmin = z.object({
   id_rol:          z.number({ coerce: true }).int().positive().optional(),
   id_departamento: z.number({ coerce: true }).int().positive().optional(),
   id_sucursal:     z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
+  id_direccion:    z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
   estatus:         z.enum(["Activo", "Inactivo"]).optional(),
   password_nueva:  passwordPolicy.optional(),
 });

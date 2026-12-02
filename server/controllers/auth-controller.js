@@ -240,6 +240,15 @@ export const getDepartamentos = async (req, res) => {
   }
 };
 
+export const getDirecciones = async (req, res) => {
+  try {
+    const direcciones = await Empleado.getDirecciones();
+    res.json(direcciones);
+  } catch (err) {
+    res.status(500).json({ error: "Error del servidor", ...errDetalle(err) });
+  }
+};
+
 export const getSucursales = async (req, res) => {
   try {
     const sucursales = await Empleado.getSucursales();
@@ -281,6 +290,7 @@ export const updateEmpleadoAdmin = async (req, res) => {
       id_rol:          id_rol          ? parseInt(id_rol, 10)          : undefined,
       id_departamento: id_departamento ? parseInt(id_departamento, 10) : undefined,
       id_sucursal:     Object.prototype.hasOwnProperty.call(req.body, "id_sucursal") ? (id_sucursal || null) : undefined,
+      id_direccion:    Object.prototype.hasOwnProperty.call(req.body, "id_direccion") ? (req.body.id_direccion || null) : undefined,
       estatus:         estatus         || undefined,
       password:        passwordHash,
     });
@@ -303,7 +313,7 @@ export const crearEmpleado = async (req, res) => {
   if (errEmail) return res.status(400).json({ error: errEmail });
   try {
     const hash = await bcrypt.hash(password, 12);
-    const id = await Empleado.crear({ num_empleado, nombre, ap_paterno, ap_materno: ap_materno || "", email, password: hash, id_rol: parseInt(id_rol), id_departamento: parseInt(id_departamento), id_sucursal: id_sucursal ? parseInt(id_sucursal) : null });
+    const id = await Empleado.crear({ num_empleado, nombre, ap_paterno, ap_materno: ap_materno || "", email, password: hash, id_rol: parseInt(id_rol), id_departamento: parseInt(id_departamento), id_sucursal: id_sucursal ? parseInt(id_sucursal) : null, id_direccion: req.body.id_direccion ? parseInt(req.body.id_direccion) : null });
     const nuevo = await Empleado.findById(id);
     res.status(201).json({ ok: true, empleado: nuevo });
   } catch (err) {

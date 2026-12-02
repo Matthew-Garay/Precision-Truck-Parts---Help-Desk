@@ -44,6 +44,7 @@ export default function Personal({ T }) {
   const [departamentos, setDepartamentos] = useState([]);
   const [roles, setRoles] = useState([]);
   const [sucursales, setSucursales] = useState([]);
+  const [direcciones, setDirecciones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtros, setFiltros] = useState(FILTROS_INIT);
   const [modal, setModal] = useState(null);
@@ -55,7 +56,9 @@ export default function Personal({ T }) {
       apiFetch(`/api/auth/departamentos`).then(r => r.ok ? r.json() : []),
       apiFetch(`/api/auth/roles`).then(r => r.ok ? r.json() : []),
       apiFetch(`/api/auth/sucursales`).then(r => r.ok ? r.json() : []),
-    ]).then(([emps, deps, rols, sucs]) => {
+      apiFetch(`/api/auth/direcciones`).then(r => r.ok ? r.json() : []),
+    ]).then(([emps, deps, rols, sucs, dirs]) => {
+      setDirecciones(Array.isArray(dirs) ? dirs : []);
       setEmpleados(Array.isArray(emps) ? emps : []);
       setDepartamentos(Array.isArray(deps) ? deps : []);
       setRoles(Array.isArray(rols) ? rols : []);
@@ -95,8 +98,8 @@ export default function Personal({ T }) {
     const pass = String(form.password_nueva ?? "").trim();
     const numEmp = String(form.num_empleado ?? "").trim();
     const body = esEditar
-      ? { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal !== "" ? Number(form.id_sucursal) : null, estatus: form.estatus, ...(pass ? { password_nueva: pass } : {}) }
-      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), password: pass, id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null };
+      ? { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal !== "" ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion !== "" ? Number(form.id_direccion) : null, estatus: form.estatus, ...(pass ? { password_nueva: pass } : {}) }
+      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), password: pass, id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion ? Number(form.id_direccion) : null };
     const res = await apiFetch(url, { method: esEditar ? "PUT" : "POST", body });
     const data = await res.json();
     if (!res.ok) throw new Error((data.errores?.[0]?.mensaje) || data.error || "Error al guardar");
@@ -205,6 +208,7 @@ export default function Personal({ T }) {
           modo={modal.modo}
           empleado={modal.empleado}
           departamentos={departamentos}
+          direcciones={direcciones}
           roles={roles}
           sucursales={sucursales}
           onGuardar={(form) => guardarEmpleado(form, modal.modo, modal.empleado?.id_empleado)}

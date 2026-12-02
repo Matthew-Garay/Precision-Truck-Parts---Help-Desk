@@ -14,7 +14,7 @@ export const ORANGE = "#F47920";
 const FORM_VACIO = {
   num_empleado: "", nombre: "", ap_paterno: "", ap_materno: "",
   email: "", password_nueva: "", id_rol: "", id_departamento: "",
-  id_sucursal: "", estatus: "Activo",
+  id_sucursal: "", id_direccion: "", estatus: "Activo",
 };
 
 // ── Tokens helper ─────────────────────────────────────────────────
@@ -43,10 +43,10 @@ export function Field({ label, htmlFor, required, children, textFaint }) {
 }
 
 // ── Modal Empleado (crear / editar) ───────────────────────────────
-export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, roles, sucursales, onGuardar, onCerrar }) {
+export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcciones = [], roles, sucursales, onGuardar, onCerrar }) {
   const isEdit = modo === "editar";
   const tk = useTokens(T, isDark);
-  const [form, setForm] = useState({ ...FORM_VACIO, ...(isEdit ? { ...empleado, password_nueva: "", num_empleado: empleado.num_empleado ?? "", id_sucursal: empleado.id_sucursal != null ? String(empleado.id_sucursal) : "", id_rol: String(empleado.id_rol ?? ""), id_departamento: String(empleado.id_departamento ?? "") } : {}) });
+  const [form, setForm] = useState({ ...FORM_VACIO, ...(isEdit ? { ...empleado, password_nueva: "", num_empleado: empleado.num_empleado ?? "", id_sucursal: empleado.id_sucursal != null ? String(empleado.id_sucursal) : "", id_rol: String(empleado.id_rol ?? ""), id_departamento: String(empleado.id_departamento ?? ""), id_direccion: String(empleado.id_direccion ?? "") } : {}) });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -194,6 +194,14 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, roles,
                   {passEval.mensaje}
                 </p>
               )}
+            </Field>
+            <Field htmlFor="fe-dir" label="Dirección" textFaint={tk.textFaint}>
+              <select id="fe-dir" value={form.id_direccion} onChange={e => set("id_direccion", e.target.value)} style={selectStyle}>
+                <option value="">Sin dirección</option>
+                {direcciones.map(d => (
+                  <option key={d.id_direccion} value={String(d.id_direccion)}>{d.nombre_direccion}</option>
+                ))}
+              </select>
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               <Field htmlFor="fe-depto" label="Puesto" required textFaint={tk.textFaint}>

@@ -64,7 +64,7 @@ import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/a
 import { validate, schemaLogin, schemaLogout, schemaActualizarPerfil, schemaCrearEmpleado, schemaUpdateEmpleadoAdmin } from '../middlewares/validate.js';
 import {
   login, logout, actualizarPerfil, getAccesos, getAllAccesos,
-  getAllEmpleados, getEmpleadoById, getDepartamentos, getRoles, getSucursales, updateEmpleadoAdmin, crearEmpleado, eliminarEmpleado,
+  getAllEmpleados, getEmpleadoById, getDepartamentos, getDirecciones, getRoles, getSucursales, updateEmpleadoAdmin, crearEmpleado, eliminarEmpleado,
   refreshToken, getAreas, crearArea, asignarAreaPuesto,
 } from '../controllers/auth-controller.js';
 import { solicitarRecuperacion, verificarCodigo, resetPassword } from '../controllers/reset-controller.js';
@@ -144,6 +144,7 @@ router.put("/perfil/:id",          validate(schemaActualizarPerfil), actualizarP
 router.get("/accesos/:id",         requireOwnerOrAdmin("id"), getAccesos);
 router.get("/departamentos",       getDepartamentos);
 router.get("/sucursales",          getSucursales);
+router.get("/direcciones",         getDirecciones);
 router.get("/roles",               getRoles);
 // Solo el propio empleado (su perfil) o un administrador: antes cualquier
 // usuario autenticado podía consultar los datos de cualquier empleado.

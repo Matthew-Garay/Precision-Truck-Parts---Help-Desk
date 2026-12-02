@@ -230,6 +230,14 @@ const Empleado = {
     return rows;
   },
 
+  getDirecciones: async () => {
+    const hit = cache.get("cat:direcciones");
+    if (hit) return hit;
+    const [rows] = await pool.query(`SELECT id_direccion, nombre_direccion FROM direccion ORDER BY nombre_direccion ASC`);
+    cache.set("cat:direcciones", rows, TTL_CATALOGO);
+    return rows;
+  },
+
   getSucursales: async () => {
     const hit = cache.get("cat:sucursales");
     if (hit) return hit;
@@ -306,6 +314,9 @@ const Empleado = {
 
   updateAdmin: async (id, campos) => {
     const { nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal, estatus, password, num_empleado } = campos;
+    // Dirección: se actualiza aparte (null la quita) solo si el campo viene en la petición.
+    if (Object.prototype.hasOwnProperty.call(campos, "id_direccion"))
+      await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [campos.id_direccion ?? null, id]);
     // id_sucursal y num_empleado pueden ser null (quitar valor) o un valor,
     // pero si no vienen en campos no se tocan. COALESCE no sirve para limpiar
     // porque COALESCE(NULL, actual) conserva el actual; por eso se usa
@@ -353,13 +364,14 @@ const Empleado = {
     cache.delMany(["empleados:all", `empleado:nombre:${id}`]);
   },
 
-  crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal }) => {
+  crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, id_direccion }) => {
     const ne = typeof num_empleado === "string" ? num_empleado.trim() : num_empleado;
     const [result] = await pool.query(
       `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, estatus)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Activo')`,
       [ne || null, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal ?? null]
     );
+    if (id_direccion) await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [id_direccion, result.insertId]);
     cache.del("empleados:all");
     return result.insertId;
   },
