@@ -622,17 +622,10 @@ export default function Login({ onLogin }) {
               overflow: "hidden",
             }}>
 
-            {/* Logotipo */}
-            <div className="login-card-header flex flex-col items-start" style={{ padding: "32px 36px 0" }}>
-              <img src="/assets/img/log.png" alt="Precision Truck Parts"
-                className="login-logo object-contain"
-                style={{ height: "clamp(56px, 9vw, 72px)", maxWidth: "200px" }} />
-              <span aria-hidden="true" style={{ display: "block", width: "28px", height: "2px", borderRadius: "2px", background: "#F97316", margin: "16px 0 12px" }} />
-              <p style={{ margin: 0, color: "#0F172A", fontSize: "16px", fontWeight: 700, letterSpacing: "-0.01em", textAlign: "left" }}>
-                HelpDesk
-              </p>
-              <p style={{ margin: "2px 0 0", color: "#64748B", fontSize: "12px", fontWeight: 500, textAlign: "left" }}>
-                Soporte Técnico
+            {/* Identificación del sistema */}
+            <div className="login-card-header" style={{ padding: "36px 36px 0" }}>
+              <p style={{ margin: 0, color: "#EA580C", fontSize: "11px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                HelpDesk · Soporte Técnico
               </p>
             </div>
 
@@ -640,8 +633,8 @@ export default function Login({ onLogin }) {
             <div className="login-card-body" style={{ padding: "8px 36px 30px" }}>
 
               {/* Título */}
-              <div className="login-title-gap" style={{ marginTop: "26px", marginBottom: "22px", textAlign: "left" }}>
-                <h1 style={{ color: "#0F172A", fontSize: "22px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+              <div className="login-title-gap" style={{ marginTop: "10px", marginBottom: "24px", textAlign: "left" }}>
+                <h1 style={{ color: "#0F172A", fontSize: "28px", fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
                 <p style={{ color: "#64748B", fontSize: "13px", marginTop: "6px", fontWeight: 400, letterSpacing: "0" }}>
