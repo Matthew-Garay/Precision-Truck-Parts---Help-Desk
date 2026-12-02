@@ -67,6 +67,7 @@ const FROM_JOIN = `
   LEFT JOIN empleado       e  ON m.id_empleado         = e.id_empleado
   LEFT JOIN empleado       es ON sa.id_solicitante     = es.id_empleado
   LEFT JOIN departamento   ds ON es.id_departamento    = ds.id_departamento
+  LEFT JOIN direccion      dis ON es.id_direccion      = dis.id_direccion
   LEFT JOIN sucursal       ss ON es.id_sucursal        = ss.id_sucursal
   LEFT JOIN empleado       er ON sa.id_responsable     = er.id_empleado`;
 
@@ -104,6 +105,7 @@ const SELECT_JOIN = `
          COALESCE(${NOMBRE("es")}, ${NOMBRE("esol")}, sa.solicitante_texto) AS nombre_solicitante,
          ds.nombre_departamento AS puesto_solicitante,
          ss.nombre_sucursal     AS sucursal_solicitante,
+         dis.nombre_direccion   AS direccion_solicitante,
          es.num_empleado        AS num_empleado_solicitante,
          sa.id_responsable,
          COALESCE(${NOMBRE("er")}, sa.responsable_texto) AS nombre_responsable

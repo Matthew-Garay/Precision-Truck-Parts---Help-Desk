@@ -253,6 +253,7 @@ export default function HistorialInsumos({ T }) {
           // Las salidas manuales no tienen área: se deja vacío para que
           // no contamine el ranking "Top Áreas" ni reportes.
           nombre_departamento: "",
+          direccion: s.direccion || "",
           nombre_sucursal: s.nombre_sucursal || destino || s.destino || "",
           nombre_sucursal_origen: origen || null,
           nombre_sucursal_destino: destino || null,
