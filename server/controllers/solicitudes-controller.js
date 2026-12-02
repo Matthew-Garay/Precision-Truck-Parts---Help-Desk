@@ -264,30 +264,7 @@ export const getSolicitudesPendientes = async (req, res) => {
     const limit  = Math.min(parseInt(req.query.limit) || 100, 500);
     const page   = Math.max(parseInt(req.query.page)  || 1, 1);
     const offset = (page - 1) * limit;
-    const [[{ total }]] = await pool.query(
-      `SELECT COUNT(DISTINCT s.id_solicitud) AS total
-       FROM solicitud s
-       WHERE s.estatus = 'En proceso'`
-    );
-    const [rows] = await pool.query(
-      `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
-              IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
-              d.nombre_departamento,
-              di.nombre_direccion AS direccion,
-              COUNT(si.id_solicitud_insumo) AS total_insumos,
-              GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres
-       FROM solicitud s
-       LEFT JOIN empleado e     ON s.id_empleado     = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
-       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
-       LEFT JOIN solicitud_insumo si ON s.id_solicitud = si.id_solicitud
-       LEFT JOIN insumo i            ON si.id_insumo   = i.id_insumo
-       WHERE s.estatus = 'En proceso'
-       GROUP BY s.id_solicitud
-       ORDER BY FIELD(s.prioridad,'Urgente','Alta','Media','Baja'), s.fecha ASC
-       LIMIT ? OFFSET ?`,
-      [limit, offset]
-    );
+    const { rows, total } = await Solicitud.getPendientesPaginado(limit, offset);
     res.json({ data: rows, total, page, limit, pages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: "Error al obtener solicitudes pendientes", ...errDetalle(err) });
@@ -717,32 +694,7 @@ export const getReporteSolicitudes = async (req, res) => {
       return res.status(400).json({ error: "Formato de fecha inválido. Use YYYY-MM-DD" });
     if (fecha_inicio > fecha_fin)
       return res.status(400).json({ error: "fecha_inicio no puede ser posterior a fecha_fin" });
-    const [rows] = await pool.query(
-      `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
-              TRIM(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,''))) AS nombre_empleado,
-              d.nombre_departamento,
-              di.nombre_direccion AS direccion,
-              su.nombre_sucursal,
-              so.nombre_sucursal AS nombre_sucursal_origen,
-              sd.nombre_sucursal AS nombre_sucursal_destino,
-              COUNT(si.id_solicitud_insumo) AS total_insumos,
-              SUM(si.cantidad) AS total_piezas,
-              GROUP_CONCAT(CONCAT(i.nombre,' x',si.cantidad) ORDER BY i.nombre SEPARATOR ', ') AS detalle_insumos,
-              GROUP_CONCAT(CONCAT(i.nombre,'|',si.cantidad,'|',IFNULL(si.aprobado,1),'|',IFNULL(i.imagen_url,'')) ORDER BY i.nombre SEPARATOR ';;') AS items_detalle
-       FROM solicitud s
-       JOIN empleado e          ON s.id_empleado     = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
-       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
-       LEFT JOIN sucursal su    ON e.id_sucursal     = su.id_sucursal
-       LEFT JOIN sucursal so    ON s.id_sucursal_origen  = so.id_sucursal
-       LEFT JOIN sucursal sd    ON s.id_sucursal_destino = sd.id_sucursal
-       JOIN solicitud_insumo si ON s.id_solicitud    = si.id_solicitud
-       JOIN insumo i            ON si.id_insumo      = i.id_insumo
-       WHERE DATE(s.fecha) BETWEEN ? AND ?
-       GROUP BY s.id_solicitud
-       ORDER BY s.fecha DESC`,
-      [fecha_inicio, fecha_fin]
-    );
+    const rows = await Solicitud.getReporteRango(fecha_inicio, fecha_fin);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: "Error al generar reporte", ...errDetalle(err) });
