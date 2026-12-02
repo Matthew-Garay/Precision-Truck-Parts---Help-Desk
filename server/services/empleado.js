@@ -215,12 +215,14 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
               e.email, e.estatus, e.id_rol, e.id_departamento, e.id_sucursal,
+              e.id_direccion, di.nombre_direccion,
               d.nombre_departamento, ar.nombre_area, r.nombre_rol, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
        LEFT JOIN area ar ON ar.id_area = d.id_area
        LEFT JOIN rol r          ON e.id_rol          = r.id_rol
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
+       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        WHERE e.eliminado = 0   -- borrado lógico: los eliminados no se listan
        ORDER BY e.id_empleado ASC`
     );

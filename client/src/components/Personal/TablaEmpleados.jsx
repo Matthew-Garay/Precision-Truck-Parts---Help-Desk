@@ -121,6 +121,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
       id:       e => e.num_empleado || "",
       depto:    e => normalizar(e.nombre_departamento),
       area:     e => normalizar(e.nombre_area),
+      direccion: e => normalizar(e.nombre_direccion),
       sucursal: e => normalizar(e.nombre_sucursal),
       rol:      e => normalizar(e.nombre_rol),
     };
@@ -141,6 +142,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
     { key: "id", label: "ID", sortable: true },
     { key: "depto", label: "Puesto", sortable: true },
     { key: "area", label: "Área", sortable: true },
+    { key: "direccion", label: "Dirección", sortable: true },
     { key: "sucursal", label: "Sucursal", sortable: true },
     { key: "rol", label: "Rol", sortable: true },
     { key: "email", label: "Correo", sortable: false },
@@ -229,6 +231,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
                   <td className="emp-opc" style={{ ...tdS, color: emp.nombre_area ? T.textMuted : "#d97706" }}>
                     {emp.nombre_area || "Sin área"}
                   </td>
+                  <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_direccion || "—"}</td>
                   <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_sucursal || "—"}</td>
                   <td className="emp-opc" style={tdS}>
                     {emp.nombre_rol && (
