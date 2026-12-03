@@ -21,12 +21,13 @@
  * @requires ../controllers/manuales-controller.js
  * @exports router (default)
  */
+import express from "express";
 import { Router } from "express";
 import { requireAuth, requireAdmin } from '../middlewares/auth-middleware.js';
 import { csrfProtection } from '../middlewares/security.js';
 import {
   listarManuales, subirManual, subirManualesLote,
-  actualizarManual, reemplazarArchivo, eliminarManual,
+  actualizarManual, reemplazarArchivo, eliminarManual, subirPortada,
 } from '../controllers/manuales-controller.js';
 
 const router = Router();
@@ -38,6 +39,7 @@ router.post("/",               requireAdmin, subirManual);
 router.post("/batch",          requireAdmin, subirManualesLote);
 router.put("/:id",             requireAdmin, actualizarManual);
 router.post("/:id/reemplazar", requireAdmin, reemplazarArchivo);
+router.put("/:id/portada",     requireAdmin, express.raw({ type: "image/jpeg", limit: "1mb" }), subirPortada);
 router.delete("/:id",          requireAdmin, eliminarManual);
 
 export default router;

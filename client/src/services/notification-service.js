@@ -217,7 +217,7 @@ export const NOTIFICATION_DISPLAY = {
     toastTipo: "info",
     titulo: () => "Nuevo ticket recibido",
     mensaje: (d) =>
-      `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin área"} — "${d.titulo}"`,
+      `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin puesto"} — "${d.titulo}"`,
   },
   "solicitud:nueva": {
     toastTipo: "info",

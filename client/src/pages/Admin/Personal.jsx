@@ -34,8 +34,7 @@ import { ModalEmpleado, ORANGE } from '../../components/Personal/ModalEmpleado.j
 import { ModalHistorial } from '../../components/Personal/ModalHistorialAccesos.jsx';
 import { TablaEmpleados, normalizar } from '../../components/Personal/TablaEmpleados.jsx';
 
-const FILTROS_INIT = { busqueda: "", area: "Todos", departamento: "Todos", sucursal: "Todos", estatus: "Todos" };
-const SIN_AREA = "__sin_area__";
+const FILTROS_INIT = { busqueda: "", departamento: "Todos", sucursal: "Todos", estatus: "Todos" };
 
 // ── Personal (página principal) ───────────────────────────────────
 export default function Personal({ T }) {
@@ -75,7 +74,6 @@ export default function Personal({ T }) {
       const heno = normalizar(`${e.nombre} ${e.ap_paterno} ${e.ap_materno || ""} ${e.email || ""} ${e.num_empleado || ""}`).replace(/\s+/g, " ");
       if (!heno.includes(q)) return false;
     }
-    if (filtros.area !== "Todos" && (filtros.area === SIN_AREA ? !!e.nombre_area : e.nombre_area !== filtros.area)) return false;
     if (filtros.departamento !== "Todos" && String(e.id_departamento) !== filtros.departamento) return false;
     if (filtros.sucursal !== "Todos" && String(e.id_sucursal) !== filtros.sucursal) return false;
     if (filtros.estatus !== "Todos" && e.estatus !== filtros.estatus) return false;
@@ -83,9 +81,6 @@ export default function Personal({ T }) {
   });
   const camposFiltro = [
     { key: "busqueda", label: "Búsqueda Rápida", type: "search", placeholder: "Nombre, correo o núm. de empleado..." },
-    { key: "area", label: "Área", type: "select", opts: [{ value: "Todos", label: "Todas" },
-        ...[...new Set(departamentos.map(d => d.nombre_area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")).map(a => ({ value: a, label: a })),
-        { value: SIN_AREA, label: "Sin área" }] },
     { key: "departamento", label: "Puesto", type: "select", opts: [{ value: "Todos", label: "Todos" }, ...departamentos.map(d => ({ value: String(d.id_departamento), label: d.nombre_departamento }))] },
     { key: "sucursal", label: "Sucursal", type: "select", minWidth: "130px", opts: [{ value: "Todos", label: "Todas" }, ...sucursales.map(s => ({ value: String(s.id_sucursal), label: s.nombre_sucursal }))] },
     { key: "estatus", label: "Estatus", type: "select", opts: ["Todos", "Activo", "Inactivo"] },

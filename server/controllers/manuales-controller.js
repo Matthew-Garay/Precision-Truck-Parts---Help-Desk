@@ -38,6 +38,13 @@ import { uploadManual, MANUALES_DIR, nombreManual } from '../middlewares/upload-
 import Manual from '../services/manual.js';
 import { isProd } from '../utils/helpers.js';
 
+// Portadas: una imagen JPEG por manual, guardada en el servidor (no en cada navegador).
+const PORTADAS_DIR = path.join(MANUALES_DIR, "portadas");
+fs.mkdirSync(PORTADAS_DIR, { recursive: true });
+const archivoPortada = (id) => path.join(PORTADAS_DIR, `${id}.jpg`);
+const urlPortada = (id) => `/storage/Manuales/portadas/${id}.jpg`;
+const esJpeg = (buf) => buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+
 const urlPublica = (archivo) => `/storage/Manuales/${encodeURIComponent(path.basename(archivo))}`;
 const borrarTemporal = (p) => fs.promises.unlink(p).catch(() => {});
 
@@ -82,6 +89,7 @@ export const listarManuales = async (_req, res) => {
       ...m,
       url:    `/storage/Manuales/${path.basename(m.ruta_pdf)}`,
       tamaño: await tamanoArchivo(m.ruta_pdf),
+      portada: await fs.promises.access(archivoPortada(m.id_manual)).then(() => urlPortada(m.id_manual), () => null),
     })));
     res.json(result);
   } catch (err) {
@@ -199,7 +207,27 @@ export const eliminarManual = async (req, res) => {
     const ok = await Manual.eliminar(id);
     if (!ok) return res.status(404).json({ error: "Manual no encontrado" });
     try { await fs.promises.unlink(safeResolvePath(MANUALES_DIR, path.basename(ruta))); } catch { /* ya no existe */ }
+    await fs.promises.unlink(archivoPortada(id)).catch(() => {});
     res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: isProd() ? "Error interno" : e.message });
+  }
+};
+
+/**
+ * PUT /api/manuales/:id/portada (admin) — cuerpo: imagen JPEG cruda (máx. 1 MB).
+ * La genera el navegador del admin (primera página del PDF) la primera vez que
+ * ve un manual sin portada; después la ven todos desde el servidor.
+ */
+export const subirPortada = async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ error: "ID inválido" });
+  const buf = Buffer.isBuffer(req.body) ? req.body : null;
+  if (!buf || !esJpeg(buf)) return res.status(400).json({ error: "Se requiere una imagen JPEG" });
+  try {
+    if (!(await Manual.getRuta(id))) return res.status(404).json({ error: "Manual no encontrado" });
+    await fs.promises.writeFile(archivoPortada(id), buf);
+    res.json({ ok: true, portada: urlPortada(id) });
   } catch (e) {
     res.status(500).json({ error: isProd() ? "Error interno" : e.message });
   }

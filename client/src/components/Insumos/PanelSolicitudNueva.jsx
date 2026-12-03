@@ -41,7 +41,6 @@ export default function PanelSolicitudNueva({ T, activePriority, cartEntries, ha
           {[
             { label: "Nombre",   value: requesterName },
             { label: "Puesto",   value: usuario.departamento || "—" },
-            { label: "Área",     value: usuario.area || "—" },
             { label: "Sucursal", value: usuario.sucursal || "—" },
           ].map(({ label, value }) => (
             <div key={label} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 4 }}>

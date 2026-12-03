@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import API, { apiFetch, API_ROUTES, urlProtegido } from '../../services/api-client.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
-import { usePdfCover } from '../../hooks/use-pdf-cover.js';
+import { portadaUrl, generarPortadasPendientes } from '../../hooks/use-pdf-cover.js';
 import { RADIUS, SLATE, SEMANTIC } from '../../utils/design-system.js';
 
 import { FS } from '../../utils/tipografia.js';
@@ -278,9 +278,10 @@ function InputSubida({ onFile, inputRef }) {
 }
 
 // ── Miniatura portada PDF ─────────────────────────────────────────
-function PdfThumb({ url, isDark }) {
+function PdfThumb({ portada, isDark }) {
   const ref = useRef(null);
-  const { imgSrc, loading } = usePdfCover(url, ref);
+  const imgSrc = portadaUrl(portada);
+  const loading = false;
   return (
     <div ref={ref} style={{ height: 130, background: isDark ? "#0f1117" : "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, position: "relative", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : SLATE[100]}`, overflow: "hidden" }}>
       {imgSrc ? (
@@ -300,9 +301,10 @@ function PdfThumb({ url, isDark }) {
 }
 
 // ── Miniatura fila (memo para evitar re-render al hover) ─────────
-const FilaThumb = memo(function FilaThumb({ pdfUrl, isDark, onClick }) {
+const FilaThumb = memo(function FilaThumb({ portada, isDark, onClick }) {
   const ref = useRef(null);
-  const { imgSrc, loading } = usePdfCover(pdfUrl, ref);
+  const imgSrc = portadaUrl(portada);
+  const loading = false;
   return (
     <div ref={ref} onClick={onClick} style={{ width: 40, height: 52, flexShrink: 0, borderRadius: 4, overflow: "hidden", background: isDark ? "#0d1117" : "#f1f5f9", border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : SLATE[200]}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", position: "relative" }}>
       {imgSrc ? (
@@ -333,7 +335,7 @@ function CardManualFila({ m, T, onVer, onEditar, onEliminar }) {
       style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", background: hov ? (isDark ? "rgba(255,255,255,0.025)" : "#fafafa") : "transparent", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : SLATE[100]}`, transition: "background 0.12s", cursor: "default" }}
     >
       {/* Miniatura */}
-      <FilaThumb pdfUrl={pdfUrl} isDark={isDark} onClick={() => onVer(pdfUrl, m.nombre)} />
+      <FilaThumb portada={m.portada} isDark={isDark} onClick={() => onVer(pdfUrl, m.nombre)} />
       {/* Nombre + categoría — columna flex:1 */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <p onClick={() => onVer(pdfUrl, m.nombre)} style={{ fontSize: FS.enfasis, fontWeight: 600, color: isDark ? "#e2e8f0" : SLATE[800], margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}
@@ -408,7 +410,7 @@ function CardManual({ m, T, onVer, onEditar, onEliminar }) {
       }}
       onClick={() => onVer(pdfUrl, m.nombre)}
     >
-      <PdfThumb url={pdfUrl} isDark={isDark} />
+      <PdfThumb portada={m.portada} isDark={isDark} />
 
       <div style={{ padding: "12px 14px", flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
         <p style={{ fontSize: FS.cuerpo, fontWeight: 700, lineHeight: 1.4, color: isDark ? "#eef0f2" : SLATE[700], overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", margin: 0 }}>
@@ -503,6 +505,7 @@ export default function ManualesAdmin({ T }) {
         apiFetch("/api/categorias?tipo=manual"),
       ]);
       const dm = await rM.json(); setManuales(Array.isArray(dm) ? dm : []);
+      if (Array.isArray(dm)) generarPortadasPendientes(dm, (id, portada) => setManuales(ms => ms.map(x => x.id_manual === id ? { ...x, portada } : x)));
       const dc = await rC.json(); setCategorias(Array.isArray(dc) ? dc : []);
     } catch { setManuales([]); }
     finally { setLoading(false); }

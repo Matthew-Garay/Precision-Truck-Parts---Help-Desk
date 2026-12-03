@@ -70,7 +70,6 @@ describe("tickets (mesa de ayuda)", () => {
     const r = await llamar(ctrl.getTicketById, reqAdmin({ params: { id_ticket: String(t1) } }));
     assert.equal(r.body.nombre_sucursal, "Sucursal Norte");
     assert.equal(r.body.nombre_departamento, "Almacén");
-    assert.ok("nombre_area" in r.body);
   });
 
   test("el dueño ve su ticket; otro usuario recibe 403; el admin sí lo ve", async () => {

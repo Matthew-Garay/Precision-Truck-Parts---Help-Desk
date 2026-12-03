@@ -135,12 +135,6 @@ await revisar("Inventario - piezas con serie en el detalle", ADMIN, "/admin/inve
   const t = await texto(page);
   return incluye(t, "Piezas con número de serie") || "el detalle no muestra la sección de piezas";
 });
-await revisar("Personal - Areas", ADMIN, "/admin/personal", async (page) => {
-  if (!await clic(page, "Puestos por área")) return "no se encontró el botón Puestos por área";
-  await esperar(1500);
-  const t = await texto(page);
-  return (incluye(t, "Áreas de los puestos") && incluye(t, "Sin área")) || "la ventana de áreas no cargó";
-});
 
 // Pantallas que necesitan un ticket y una solicitud (los debe crear el entorno de pruebas).
 /** Clic en el elemento más interno que contenga `frase` (las tarjetas del tablero son <div> con onClick). */

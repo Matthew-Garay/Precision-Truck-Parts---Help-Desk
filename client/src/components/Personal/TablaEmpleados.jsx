@@ -163,7 +163,6 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
       nombre:   e => normalizar(`${e.nombre} ${e.ap_paterno} ${e.ap_materno || ""}`),
       id:       e => e.num_empleado || "",
       depto:    e => normalizar(e.nombre_departamento),
-      area:     e => normalizar(e.nombre_area),
       direccion: e => normalizar(e.nombre_direccion),
       sucursal: e => normalizar(e.nombre_sucursal),
       rol:      e => normalizar(e.nombre_rol),
@@ -184,7 +183,6 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
     { key: "nombre", label: "Empleado", sortable: true },
     { key: "id", label: "ID", sortable: true },
     { key: "depto", label: "Puesto", sortable: true },
-    { key: "area", label: "Área", sortable: true },
     { key: "direccion", label: "Dirección", sortable: true },
     { key: "sucursal", label: "Sucursal", sortable: true },
     { key: "rol", label: "Rol", sortable: true },
@@ -192,7 +190,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
     { key: "acciones", label: "", sortable: false },
   ];
   // Columnas que se ocultan en teléfono
-  const OPC_MOVIL = new Set(["id", "area", "sucursal", "rol", "email"]);
+  const OPC_MOVIL = new Set(["id", "sucursal", "rol", "email"]);
   const thS = {
     padding: "10px 10px",
     fontSize: FS.etiqueta, fontWeight: 700, letterSpacing: "0.07em",
@@ -268,11 +266,6 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
                   </td>
                   <td style={{ ...tdS, color: T.textMuted }}>
                     {emp.nombre_departamento || "—"}
-                    {/* En teléfono el área va bajo el puesto */}
-                    <span className="emp-movil" style={{ fontSize: FS.etiqueta, color: T.textFaint }}>{emp.nombre_area || "Sin área"}</span>
-                  </td>
-                  <td className="emp-opc" style={{ ...tdS, color: emp.nombre_area ? T.textMuted : "#d97706" }}>
-                    {emp.nombre_area || "Sin área"}
                   </td>
                   <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_direccion || "—"}</td>
                   <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_sucursal || "—"}</td>

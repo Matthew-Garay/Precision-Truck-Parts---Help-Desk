@@ -112,6 +112,19 @@ export const urlProtegido = (ruta) => {
   return `${API_BASE}${ruta}${t ? `?t=${encodeURIComponent(t)}` : ""}`;
 };
 
+/**
+ * PUT de un cuerpo binario (p. ej. una imagen JPEG). apiFetch serializa objetos a JSON,
+ * por eso aquí se envía el Blob tal cual, con su Content-Type.
+ */
+export const apiUploadBinario = (ruta, blob, tipo = "image/jpeg") => {
+  const t = getToken();
+  return fetch(`${API_BASE}${ruta}`, {
+    method: "PUT",
+    headers: { "Content-Type": tipo, "x-requested-with": "XMLHttpRequest", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: blob,
+  });
+};
+
 /** URL de una foto de ticket: exige sesión; el token va en ?t= porque <img> no envía cabeceras. */
 export const urlEvidencia = (folio, nombre) => {
   const t = getToken();

@@ -360,7 +360,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
             </div>
           </div>
 
-          {/* Prioridad + Top Áreas */}
+          {/* Prioridad + Top Puestos */}
           <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-xl overflow-hidden flex flex-col" style={card}>
 
             <div className="px-2 py-1 flex items-center gap-1" style={hdr}>
@@ -387,7 +387,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
             <div className="mx-2" style={{ height:"1px", background:T.border }}/>
             <div className="px-2 py-1 flex items-center gap-1">
               <div className="w-1 h-2.5 rounded-full" style={{ background:T.orange }}/>
-              <p className="text-[9px] font-black uppercase tracking-widest" style={{ color:T.textMuted }}>Top Áreas</p>
+              <p className="text-[9px] font-black uppercase tracking-widest" style={{ color:T.textMuted }}>Top Puestos</p>
             </div>
             <div className="px-2 pb-1 flex flex-col gap-0.5">
               {(() => {

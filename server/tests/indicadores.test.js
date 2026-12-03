@@ -54,7 +54,7 @@ describe("indicadores mensuales", () => {
 
   test("por categoría, sucursal y consumo por sucursal", async () => {
     const d = await Indicadores.mensual("2026-10");
-    assert.deepEqual(d.por_categoria, [{ nombre: "Consumibles", tickets: 3 }]);
+    assert.deepEqual(d.por_categoria, [{ nombre: "Consumibles de Impresión", tickets: 3 }]);
     assert.deepEqual(d.por_sucursal, [{ nombre: "Sucursal Norte", tickets: 3 }]);
     assert.deepEqual(d.consumo_sucursal, [{ nombre: "Sucursal Norte", piezas: 4 }]);
     assert.equal(d.top_insumos[0].piezas, 4);

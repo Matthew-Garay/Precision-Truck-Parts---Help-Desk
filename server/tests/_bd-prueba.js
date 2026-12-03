@@ -80,7 +80,7 @@ export async function prepararBD() {
         VALUES (1, 'Admin',  'Uno', 'admin1@prueba.test', 'x', 1, 1, 1),
                (2, 'Admin',  'Dos', 'admin2@prueba.test', 'x', 1, 1, 1),
                (3, 'Usuario','Tres','usuario3@prueba.test','x', 2, 2, 2);
-      INSERT INTO categoria (id_categoria, nombre_categoria) VALUES (1, 'Consumibles');
+      INSERT INTO categoria (id_categoria, nombre_categoria) VALUES (1, 'Consumibles de Impresión');
       INSERT INTO categoria_ambito (id_categoria, ambito) VALUES (1, 'ticket'), (1, 'insumo');
       INSERT INTO insumo (id_insumo, nombre, id_categoria, stock) VALUES
         (1, 'Tóner prueba',    1, 10),

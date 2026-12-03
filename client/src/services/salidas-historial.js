@@ -79,7 +79,6 @@ export function agruparSalidas(rows = []) {
       entrega:   m.nombre_solicitante || "",
       puesto:    m.puesto_solicitante || "",
       direccion: m.direccion_solicitante || "",
-      area: m.area_solicitante || "",
       sucSol:    m.sucursal_solicitante || "",
       numEmp:    m.num_empleado_solicitante || "",
       texto:     m.justificacion || "",
@@ -103,7 +102,6 @@ export function agruparSalidas(rows = []) {
         entrega:         p.entrega,
         puesto:          p.puesto,
         direccion:       p.direccion || "",
-        area:            p.area || "",
         // Material que tomó el propio personal de Soporte para trabajar.
         es_soporte:      String(p.puesto || "").trim() === "Soporte Técnico",
         sucSol:         p.sucSol,
@@ -112,7 +110,7 @@ export function agruparSalidas(rows = []) {
         nombre_sucursal: m.nombre_sucursal_destino || p.destino || "",
         // En la columna "Empleado / Área": quién se lleva el material.
         // nombre_departamento se deja VACÍO a propósito: las salidas
-        // manuales no tienen área real y NO deben contarse en "Top Áreas".
+        // manuales no tienen área real y NO deben contarse en "Top Puestos".
         nombre_empleado:     p.entrega || p.recibe || registró,
         nombre_departamento: "",
         registrado_por:      registró,

@@ -22,6 +22,15 @@
  * @exports ModalSalidaInsumo (default)
  */
 import { useState, useEffect, useRef, useMemo } from "react";
+
+/** "2026-12-03T12:28" → "jueves 3 de diciembre de 2026, 12:28 p. m." (legible, siempre dd/mm). */
+const formatoFechaHora = (valor) => {
+  const [dia, hora] = String(valor).split("T");
+  const [y, m, d] = dia.split("-").map(Number);
+  const [hh, mi] = (hora || "00:00").split(":").map(Number);
+  const f = new Date(y, m - 1, d, hh, mi);
+  return isNaN(f) ? "" : f.toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
 import {
   X, ArrowUpFromLine, Plus, Trash2, Printer, Search, MapPin,
   User, Building2, CheckCircle2,
@@ -467,16 +476,22 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
                 </select>
               </Field>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px", fontSize: FS.secundario, color: textMuted }}>
-              <MapPin size={12} />
-              <span>{nombreSucursalDe(rutaOrigen) || "Origen"} → {nombreSucursalDe(rutaDestino) || "Destino"}</span>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: "6px", marginTop: "8px", fontSize: FS.secundario, color: textMuted, minWidth: 0 }}>
+              <MapPin size={12} style={{ marginTop: 2, flexShrink: 0 }} />
+              <span style={{ minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}>{nombreSucursalDe(rutaOrigen) || "Origen"} → {nombreSucursalDe(rutaDestino) || "Destino"}</span>
             </div>
 
             <div style={{ marginTop: "10px" }}>
               <Field htmlFor="sal-fecha" label="Fecha y hora del movimiento" required textFaint={textFaint}>
-                <input id="sal-fecha" type="datetime-local" value={fechaHora}
+                {/* lang="es-MX": que el navegador muestre dd/mm/aaaa y no mm/dd/aaaa */}
+                <input id="sal-fecha" type="datetime-local" lang="es-MX" value={fechaHora}
                   onChange={e => setFechaHora(e.target.value)}
                   style={{ ...inp, cursor: "pointer" }} onFocus={onFocus} onBlur={onBlur} />
+                {fechaHora && (
+                  <span style={{ display: "block", marginTop: "4px", fontSize: FS.secundario, color: textMuted, textTransform: "capitalize" }}>
+                    {formatoFechaHora(fechaHora)}
+                  </span>
+                )}
               </Field>
             </div>
           </section>

@@ -726,7 +726,6 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                       {[
                         { label: "Nombre",   value: requesterName },
                         { label: "Puesto",   value: usuario.departamento || "—" },
-                        { label: "Área",     value: usuario.area || "—" },
                         { label: "Sucursal", value: usuario.sucursal || "—" },
                       ].map(({ label, value }) => (
                         <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>

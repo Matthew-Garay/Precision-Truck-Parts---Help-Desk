@@ -54,6 +54,11 @@ import pool from '../config/db.js';
 const NOMBRE = (a) =>
   `NULLIF(REGEXP_REPLACE(TRIM(CONCAT(IFNULL(${a}.nombre,''),' ',IFNULL(${a}.ap_paterno,''),' ',IFNULL(${a}.ap_materno,''))), ' +', ' '), '')`;
 
+// Consumo de interés: solo consumibles de impresión (tóner, tinta, ribbon, papel térmico) y etiquetas.
+// Excluye hardware, accesorios, mantenimiento y equipo que sale como entrega.
+const FILTRO_CONSUMIBLES = `AND i.id_categoria IN (SELECT c.id_categoria FROM categoria c
+          WHERE c.nombre_categoria IN ('Etiquetas', 'Consumibles de Impresión'))`;
+
 // FROM compartido por el listado y su COUNT(*): asi los filtros que tocan
 // tablas unidas (solicitante de la salida, folio, etc.) funcionan en ambos.
 const FROM_JOIN = `
@@ -67,7 +72,6 @@ const FROM_JOIN = `
   LEFT JOIN empleado       e  ON m.id_empleado         = e.id_empleado
   LEFT JOIN empleado       es ON sa.id_solicitante     = es.id_empleado
   LEFT JOIN departamento   ds ON es.id_departamento    = ds.id_departamento
-  LEFT JOIN area           ars ON ars.id_area          = ds.id_area
   LEFT JOIN direccion      dis ON es.id_direccion      = dis.id_direccion
   LEFT JOIN sucursal       ss ON es.id_sucursal        = ss.id_sucursal
   LEFT JOIN empleado       er ON sa.id_responsable     = er.id_empleado`;
@@ -107,7 +111,6 @@ const SELECT_JOIN = `
          ds.nombre_departamento AS puesto_solicitante,
          ss.nombre_sucursal     AS sucursal_solicitante,
          dis.nombre_direccion   AS direccion_solicitante,
-         ars.nombre_area        AS area_solicitante,
          es.num_empleado        AS num_empleado_solicitante,
          sa.id_responsable,
          COALESCE(${NOMBRE("er")}, sa.responsable_texto) AS nombre_responsable
@@ -240,10 +243,9 @@ const MovimientoInventario = {
    *   La SUCURSAL es la de destino de la salida; si no tiene, la del empleado
    *   que la pidió.
    *
-   *   detalle    [{ mes, sucursal, area, id_insumo, nombre, piezas }]  (para Excel)
+   *   detalle    [{ mes, sucursal, puesto, id_insumo, nombre, piezas }]  (para Excel)
    *   por_insumo [{ id_insumo, nombre, marca, modelo, stock, piezas,
    *                 operaciones, promedio_mensual, meses_cobertura }]
-   *   por_area   [{ area, piezas, operaciones }]
    *   por_sucursal [{ sucursal, piezas, operaciones, insumos: [{ id_insumo, nombre, piezas }] }]
    *   por_mes    [{ mes, piezas }]   (todos los meses del rango, aunque sean 0)
    *   totales    { piezas, operaciones, insumos, meses }
@@ -254,7 +256,7 @@ const MovimientoInventario = {
     const [rows] = await pool.query(
       `SELECT DATE_FORMAT(m.fecha, '%Y-%m') AS mes,
               m.id_insumo, i.nombre, i.marca, i.modelo, i.stock,
-              COALESCE(asa.nombre_area, dsa.nombre_departamento, aso.nombre_area, dso.nombre_departamento, 'Sin área') AS area,
+              COALESCE(dsa.nombre_departamento, dso.nombre_departamento, 'Sin puesto') AS puesto,
               COALESCE(ss.nombre_sucursal, 'Sin sucursal') AS sucursal,
               SUM(m.cantidad) AS piezas,
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
@@ -263,18 +265,17 @@ const MovimientoInventario = {
          LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
          LEFT JOIN departamento dsa  ON dsa.id_departamento = esa.id_departamento
-         LEFT JOIN area asa          ON asa.id_area = dsa.id_area
          LEFT JOIN solicitud s       ON s.id_solicitud = m.id_solicitud
          LEFT JOIN empleado eso      ON eso.id_empleado = s.id_empleado
          LEFT JOIN departamento dso  ON dso.id_departamento = eso.id_departamento
-         LEFT JOIN area aso          ON aso.id_area = dso.id_area
          LEFT JOIN sucursal sd       ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal ss       ON ss.id_sucursal = COALESCE(esa.id_sucursal, eso.id_sucursal)
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
           ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
-        GROUP BY mes, m.id_insumo, area, sucursal
+          ${FILTRO_CONSUMIBLES}
+        GROUP BY mes, m.id_insumo, puesto, sucursal
         ORDER BY mes, piezas DESC`,
       [desde, hasta]
     );
@@ -289,7 +290,6 @@ const MovimientoInventario = {
     }
 
     const porInsumo = new Map();
-    const porArea   = new Map();
     const porSucursal = new Map();
     const porMes    = new Map(meses.map(m => [m, 0]));
     const opsTotal  = new Set();
@@ -301,10 +301,6 @@ const MovimientoInventario = {
       const ins = porInsumo.get(r.id_insumo) || { id_insumo: r.id_insumo, nombre: r.nombre, marca: r.marca, modelo: r.modelo, stock: Number(r.stock) || 0, piezas: 0, _ops: new Set() };
       ins.piezas += piezas; ops.forEach(o => ins._ops.add(o));
       porInsumo.set(r.id_insumo, ins);
-
-      const ar = porArea.get(r.area) || { area: r.area, piezas: 0, _ops: new Set() };
-      ar.piezas += piezas; ops.forEach(o => ar._ops.add(o));
-      porArea.set(r.area, ar);
 
       const su = porSucursal.get(r.sucursal) || { sucursal: r.sucursal, piezas: 0, _ops: new Set(), _ins: new Map() };
       su.piezas += piezas; ops.forEach(o => su._ops.add(o));
@@ -331,9 +327,8 @@ const MovimientoInventario = {
     }).sort((a, b) => b.piezas - a.piezas || String(a.nombre).localeCompare(String(b.nombre)));
 
     return {
-      detalle: rows.map(r => ({ mes: r.mes, sucursal: r.sucursal, area: r.area, id_insumo: r.id_insumo, nombre: r.nombre, piezas: Number(r.piezas) || 0 })),
+      detalle: rows.map(r => ({ mes: r.mes, sucursal: r.sucursal, puesto: r.puesto, id_insumo: r.id_insumo, nombre: r.nombre, piezas: Number(r.piezas) || 0 })),
       por_insumo,
-      por_area: [...porArea.values()].map(fin).sort((a, b) => b.piezas - a.piezas),
       por_sucursal: [...porSucursal.values()].map(({ _ops, _ins, ...s }) => ({
         ...s, operaciones: _ops.size,
         insumos: [..._ins.values()].sort((a, b) => b.piezas - a.piezas || String(a.nombre).localeCompare(String(b.nombre))),
@@ -351,8 +346,7 @@ const MovimientoInventario = {
    * frecuencia({ desde, hasta, agrupar, hoy })
    * Cada cuánto se entrega cada insumo a cada área / puesto / sucursal.
    *
-   *   agrupar: "area" (puestos agrupados en área; un puesto sin área cuenta como
-   *            su propio nombre) | "puesto" | "sucursal" (sucursal de destino).
+   *   agrupar: "puesto" | "sucursal" (sucursal de destino).
    *
    * Por cada grupo + insumo:
    *   entregas        días distintos con entrega (salida interna activa o solicitud aceptada)
@@ -367,7 +361,6 @@ const MovimientoInventario = {
   frecuencia: async ({ desde, hasta, agrupar = "sucursal", hoy = new Date(), ambito = "todos" }) => {
     const esSoporte = ambito === "soporte";
     const GRUPO = {
-      area:     "COALESCE(aa.nombre_area, d.nombre_departamento, 'Sin área')",
       puesto:   "COALESCE(d.nombre_departamento, 'Sin puesto')",
       sucursal: "COALESCE(se.nombre_sucursal, 'Sin sucursal')",
     }[agrupar];
@@ -381,13 +374,13 @@ const MovimientoInventario = {
          LEFT JOIN solicitud s        ON s.id_solicitud = m.id_solicitud
          LEFT JOIN empleado e         ON e.id_empleado = COALESCE(sa.id_solicitante, s.id_empleado)
          LEFT JOIN departamento d     ON d.id_departamento = e.id_departamento
-         LEFT JOIN area aa            ON aa.id_area = d.id_area
          LEFT JOIN sucursal sd        ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal se        ON se.id_sucursal = e.id_sucursal
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
           ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
+          ${FILTRO_CONSUMIBLES}
         GROUP BY grupo, m.id_insumo, dia
         ORDER BY grupo, m.id_insumo, dia`,
       [desde, hasta]

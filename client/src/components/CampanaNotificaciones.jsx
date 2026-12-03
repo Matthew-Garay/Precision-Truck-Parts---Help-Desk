@@ -38,7 +38,7 @@ const TIPO_CONFIG = {
     color:  () => "#F47920",
     bg:     () => "rgba(244,121,32,0.12)",
     titulo: () => "Nuevo ticket recibido",
-    sub:    (d) => `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin área"}\n#${d.folio_ticket} · ${d.prioridad} — ${d.titulo}`,
+    sub:    (d) => `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin puesto"}\n#${d.folio_ticket} · ${d.prioridad} — ${d.titulo}`,
     accion: "Ver ticket",
   },
   "solicitud:nueva": {
@@ -46,7 +46,7 @@ const TIPO_CONFIG = {
     color:  () => "#3b82f6",
     bg:     () => "rgba(59,130,246,0.12)",
     titulo: () => "Nueva solicitud de insumo",
-    sub:    (d) => `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin área"}\n#${d.folio_solicitud} · ${d.prioridad} · ${d.total_insumos} insumo${d.total_insumos !== 1 ? "s" : ""}`,
+    sub:    (d) => `${d.nombre_empleado || "Usuario"} · ${d.departamento || "Sin puesto"}\n#${d.folio_solicitud} · ${d.prioridad} · ${d.total_insumos} insumo${d.total_insumos !== 1 ? "s" : ""}`,
     accion: "Ver solicitud",
   },
   "ticket:calificado": {

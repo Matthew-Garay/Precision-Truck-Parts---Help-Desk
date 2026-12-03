@@ -21,17 +21,12 @@ export const SQL_DISPONIBILIDAD = (alias = "i") => `CASE
          END`;
 
 /**
- * Categorías cuyos insumos NO generan alertas de stock crítico (notificaciones).
- * Comparación sin distinguir mayúsculas. "Adquisición" y "Préstamo de equipo" son
- * la misma categoría en la base ("Adquisición/Préstamo de Equipo").
- * Úsese con: NOT EXISTS (SELECT 1 FROM categoria c WHERE c.id_categoria = i.id_categoria AND LOWER(c.nombre_categoria) IN (?))
+ * ÚNICAS categorías cuyos insumos generan alertas de stock crítico (notificaciones).
+ * Son los consumibles que se reponen: etiquetas y tóner/tinta/ribbon/papel térmico.
+ * Comparación sin distinguir mayúsculas ni acentos (collation utf8mb4_unicode_ci).
+ * Úsese con: EXISTS (SELECT 1 FROM categoria c WHERE c.id_categoria = i.id_categoria AND c.nombre_categoria COLLATE utf8mb4_unicode_ci IN (?))
  */
-export const CATEGORIAS_SIN_ALERTA = [
-  "impresoras",
-  "adquisición/préstamo de equipo",
-  "adquisicion/prestamo de equipo",
-  "préstamo de equipo",
-  "adquisición",
-  "infraestructura de conectividad y redes",
-  "mantenimiento",
+export const CATEGORIAS_CON_ALERTA = [
+  "etiquetas",
+  "consumibles de impresión",
 ];

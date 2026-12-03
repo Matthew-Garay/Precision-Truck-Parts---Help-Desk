@@ -130,11 +130,11 @@ export default function HistorialInsumos({ T }) {
         if (f.origen === "interno") combo = combo.filter(x => x.es_salida);
         else if (f.origen === "sistema") combo = combo.filter(x => !x.es_salida);
         else if (f.origen === "soporte") combo = combo.filter(x => x.es_soporte);
-        // Top Áreas sobre TODOS los registros filtrados (no solo la página).
-        // Las salidas internas aportan el área de su solicitante.
+        // Top Puestos sobre TODOS los registros filtrados (no solo la página).
+        // Las salidas internas aportan el puesto de su solicitante.
         const conteo = {};
         for (const s of combo) {
-          const a = s.nombre_area || (s.es_salida ? s.area : "");
+          const a = s.es_salida ? s.puesto : s.nombre_departamento;
           if (!a || a === "Salida manual" || a.startsWith("Registró:")) continue;
           conteo[a] = (conteo[a] || 0) + 1;
         }
@@ -251,7 +251,7 @@ export default function HistorialInsumos({ T }) {
           prioridad: s.prioridad && s.prioridad !== "—" ? s.prioridad : "Media",
           nombre_empleado: s.entrega || s.nombre_empleado || "",
           // Las salidas manuales no tienen área: se deja vacío para que
-          // no contamine el ranking "Top Áreas" ni reportes.
+          // no contamine el ranking "Top Puestos" ni reportes.
           nombre_departamento: "",
           direccion: s.direccion || "",
           nombre_sucursal: s.nombre_sucursal || destino || s.destino || "",
@@ -409,7 +409,7 @@ export default function HistorialInsumos({ T }) {
             </div>
           </div>
 
-          {/* Prioridad + Top Áreas */}
+          {/* Prioridad + Top Puestos */}
           <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-xl overflow-hidden flex flex-col" style={card}>
             <div className="px-2 py-1 flex items-center gap-1" style={hdr}>
               <div className="w-1 h-2.5 rounded-full" style={{ background: T.orange }} />
@@ -435,7 +435,7 @@ export default function HistorialInsumos({ T }) {
             <div className="mx-2" style={{ height: "1px", background: T.border }} />
             <div className="px-2 py-1 flex items-center gap-1">
               <div className="w-1 h-2.5 rounded-full" style={{ background: T.orange }} />
-              <p className="text-[9px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Top Áreas</p>
+              <p className="text-[9px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Top Puestos</p>
             </div>
             <div className="px-2 pb-1 flex flex-col gap-0.5">
               {(() => {

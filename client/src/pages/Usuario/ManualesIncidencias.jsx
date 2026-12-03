@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import API, { apiFetch, urlProtegido } from '../../services/api-client.js';
 import { RADIUS, SLATE } from '../../utils/design-system.js';
-import { usePdfCover } from '../../hooks/use-pdf-cover.js';
+import { portadaUrl } from '../../hooks/use-pdf-cover.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 
 import { FS } from '../../utils/tipografia.js';
@@ -84,9 +84,10 @@ function DrawerVisor({ manual, T, onClose }) {
 }
 
 // ── Miniatura portada PDF ─────────────────────────────────────────
-function PdfThumb({ url, isDark }) {
+function PdfThumb({ portada, isDark }) {
   const ref = useRef(null);
-  const { imgSrc, loading } = usePdfCover(url, ref);
+  const imgSrc = portadaUrl(portada);
+  const loading = false;
   return (
     <div ref={ref} style={{
       height: 130, background: isDark ? "#0f1117" : "#f1f5f9",
@@ -160,7 +161,7 @@ function CardManual({ m, T, onVer }) {
       }}
       onClick={() => onVer(m)}
     >
-      <PdfThumb url={pdfUrl} isDark={isDark} />
+      <PdfThumb portada={m.portada} isDark={isDark} />
 
       {/* Info */}
       <div style={{ padding: "12px 14px", flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>

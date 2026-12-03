@@ -137,10 +137,6 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
         return { nombre: nombre ?? "", qty: qty ?? "1", aprobado: aprobado !== "0", imagen_url: imagen_url || null };
       });
 
-  /* Cuantas solicitudes del reporte ya tienen ruta autorizada: si el periodo
-     abarca folios anteriores a la captura de la ruta, la columna sale vacia. */
-  const conRuta = datos.filter(s => s.nombre_sucursal_origen || s.nombre_sucursal_destino).length;
-
   const rows = datos.map(s => {
     const items = parseItems(s.items_detalle);
     return [
@@ -165,13 +161,19 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
       </span>,
       <span style={{ fontSize: "7pt", color: "var(--pr-ink)" }}>{s.prioridad}</span>,
       <span style={{ fontSize: "7pt", color: "var(--pr-ink)" }}>{s.estatus}</span>,
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
         {items.length > 0 ? items.map((it, j) => (
-          <div key={j} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <div key={j} style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
             {it.imagen_url
-              ? <img {...fotoMini(it.imagen_url)} alt={it.nombre} style={{ width: 22, height: 22, objectFit: "cover", borderRadius: 2, border: "1px solid #000000", flexShrink: 0 }} />
-              : <div style={{ width: 22, height: 22, flexShrink: 0 }} />}
-            <span style={{ fontSize: "6.5pt", color: "var(--pr-ink)" }}>{it.nombre} · x{it.qty} · {it.aprobado ? "Aprobado" : "Rechazado"}</span>
+              ? <img {...fotoMini(it.imagen_url)} alt="" onError={e => { e.currentTarget.style.display = "none"; }}
+                  style={{ width: 22, height: 22, objectFit: "cover", borderRadius: 2, border: "1px solid #000000", flexShrink: 0 }} />
+              : null}
+            <span style={{ flex: 1, minWidth: 0, fontSize: "6.5pt", color: "var(--pr-ink)", lineHeight: 1.3 }}>{it.nombre}</span>
+            <span style={{ fontSize: "6.5pt", fontWeight: 700, fontFamily: "monospace", color: "var(--pr-ink)", whiteSpace: "nowrap" }}>x{it.qty}</span>
+            <span style={{ fontSize: "5.5pt", fontWeight: 800, textTransform: "uppercase" as const, letterSpacing: "0.06em", whiteSpace: "nowrap",
+              color: it.aprobado ? "var(--pr-ink)" : "var(--pr-faint)" }}>
+              {it.aprobado ? "Aprobado" : "Rechazado"}
+            </span>
           </div>
         )) : (
           <span style={{ fontSize: "6.5pt", color: "var(--pr-faint)" }}>{s.detalle_insumos || "—"}</span>
@@ -190,7 +192,6 @@ function VistaInsumos({ datos, periodo, fechaGen }: { datos: InsumoRow[]; period
         metaRows={[
           { label: "Período",   value: periodo },
           { label: "Registros", value: datos.length, mono: true },
-          { label: "Con ruta",  value: `${conRuta} de ${datos.length}`, mono: true },
           { label: "Generado",  value: fechaGen },
         ]}
       />

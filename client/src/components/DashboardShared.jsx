@@ -292,7 +292,7 @@ export function SeccionMetricas({ T, metricas }) {
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-semibold truncate max-w-[65%]"
                     style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>
-                    {d.departamento || "Sin área"}
+                    {d.departamento || "Sin puesto"}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-black" style={{ color: T.orange }}>{d.total}</span>

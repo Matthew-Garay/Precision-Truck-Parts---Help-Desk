@@ -15,14 +15,6 @@ USE `precision_helpdesk`;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 
-DROP TABLE IF EXISTS `area`;
-CREATE TABLE `area` (
-  `id_area` int NOT NULL AUTO_INCREMENT COMMENT 'PK',
-  `nombre_area` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Área de la empresa (Contraloría, Almacén…)',
-  PRIMARY KEY (`id_area`),
-  UNIQUE KEY `uq_nombre_area` (`nombre_area`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Áreas de la empresa; agrupan los puestos (tabla departamento)';
-
 DROP TABLE IF EXISTS `categoria`;
 CREATE TABLE `categoria` (
   `id_categoria` int NOT NULL AUTO_INCREMENT,
@@ -44,11 +36,16 @@ DROP TABLE IF EXISTS `departamento`;
 CREATE TABLE `departamento` (
   `id_departamento` int NOT NULL AUTO_INCREMENT,
   `nombre_departamento` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `id_area` int DEFAULT NULL COMMENT 'FK area: área a la que pertenece el puesto',
   PRIMARY KEY (`id_departamento`),
-  UNIQUE KEY `uq_nombre_departamento` (`nombre_departamento`),
-  KEY `idx_departamento_area` (`id_area`),
-  CONSTRAINT `fk_departamento_area` FOREIGN KEY (`id_area`) REFERENCES `area` (`id_area`) ON DELETE SET NULL ON UPDATE CASCADE
+  UNIQUE KEY `uq_nombre_departamento` (`nombre_departamento`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `direccion`;
+CREATE TABLE `direccion` (
+  `id_direccion` int NOT NULL AUTO_INCREMENT,
+  `nombre_direccion` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id_direccion`),
+  UNIQUE KEY `uq_direccion_nombre` (`nombre_direccion`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `empleado`;
@@ -64,6 +61,7 @@ CREATE TABLE `empleado` (
   `id_rol` int NOT NULL,
   `id_departamento` int NOT NULL,
   `id_sucursal` int DEFAULT NULL,
+  `id_direccion` int DEFAULT NULL,
   `token_version` int NOT NULL DEFAULT '0',
   `eliminado` tinyint(1) NOT NULL DEFAULT '0',
   `fecha_eliminacion` datetime DEFAULT NULL,
@@ -74,9 +72,11 @@ CREATE TABLE `empleado` (
   KEY `fk_empleado_rol` (`id_rol`),
   KEY `fk_empleado_depto` (`id_departamento`),
   KEY `fk_empleado_sucursal` (`id_sucursal`),
+  KEY `fk_empleado_direccion` (`id_direccion`),
   KEY `idx_empleado_eliminado` (`eliminado`),
   KEY `fk_emp_elimino` (`id_elimino`),
   CONSTRAINT `fk_emp_elimino` FOREIGN KEY (`id_elimino`) REFERENCES `empleado` (`id_empleado`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_empleado_direccion` FOREIGN KEY (`id_direccion`) REFERENCES `direccion` (`id_direccion`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_empleado_depto` FOREIGN KEY (`id_departamento`) REFERENCES `departamento` (`id_departamento`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_empleado_rol` FOREIGN KEY (`id_rol`) REFERENCES `rol` (`id_rol`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_empleado_sucursal` FOREIGN KEY (`id_sucursal`) REFERENCES `sucursal` (`id_sucursal`) ON DELETE RESTRICT ON UPDATE CASCADE,

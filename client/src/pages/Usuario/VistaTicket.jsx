@@ -585,7 +585,6 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 {[
                   { icon: User,         label: "Solicitante",       val: ticket.nombre_empleado     || "-" },
                   { icon: Tag,          label: "Puesto",             val: ticket.nombre_departamento || "-" },
-                  { icon: Tag,          label: "Área",               val: ticket.nombre_area         || "-" },
                   { icon: Tag,          label: "Sucursal",           val: ticket.nombre_sucursal     || "-" },
                   { icon: Calendar,     label: "Fecha de alta",      val: `${fechaAlta} · ${horaAlta}` },
                   { icon: CheckCircle2, label: "Fecha resolución",   val: fechaResuelto ? `${fechaResuelto} · ${horaResuelto}` : "Pendiente" },

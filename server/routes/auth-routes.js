@@ -65,7 +65,7 @@ import { validate, schemaLogin, schemaLogout, schemaActualizarPerfil, schemaCrea
 import {
   login, logout, actualizarPerfil, getAccesos, getAllAccesos,
   getAllEmpleados, getEmpleadoById, getDepartamentos, getDirecciones, getRoles, getSucursales, updateEmpleadoAdmin, crearEmpleado, eliminarEmpleado,
-  refreshToken, getAreas, crearArea, asignarAreaPuesto,
+  refreshToken,
 } from '../controllers/auth-controller.js';
 import { solicitarRecuperacion, verificarCodigo, resetPassword } from '../controllers/reset-controller.js';
 import { zohoLogin, zohoCallback } from '../controllers/zoho-controller.js';
@@ -168,9 +168,5 @@ router.put("/empleados/:id",       validate(schemaUpdateEmpleadoAdmin), updateEm
 router.post("/empleados",          validate(schemaCrearEmpleado),       crearEmpleado);
 // Borrado lógico: no borra la fila, solo la oculta de Personal
 router.delete("/empleados/:id",    eliminarEmpleado);
-// Áreas: agrupan los puestos para los reportes por área
-router.get("/areas",               getAreas);
-router.post("/areas",              crearArea);
-router.patch("/departamentos/:id/area", asignarAreaPuesto);
 
 export default router;

@@ -779,8 +779,8 @@ export const getCambiosSalida = async (req, res) => {
  */
 /**
  * getFrecuenciaConsumo
- * GET /api/solicitudes/consumo/frecuencia?agrupar=area|puesto|sucursal&fecha_inicio&fecha_fin  (admin)
- * Cada cuánto se entrega cada insumo a cada área. Por defecto: último año.
+ * GET /api/solicitudes/consumo/frecuencia?agrupar=puesto|sucursal&fecha_inicio&fecha_fin  (admin)
+ * Cada cuánto se entrega cada insumo a cada puesto o sucursal. Por defecto: último año.
  */
 export const getFrecuenciaConsumo = async (req, res) => {
   const reFecha = /^\d{4}-\d{2}-\d{2}$/;
@@ -789,7 +789,7 @@ export const getFrecuenciaConsumo = async (req, res) => {
   const desde = reFecha.test(String(req.query.fecha_inicio ?? "")) ? req.query.fecha_inicio : iso(new Date(hoy.getFullYear() - 1, hoy.getMonth(), hoy.getDate()));
   const hasta = reFecha.test(String(req.query.fecha_fin ?? "")) ? req.query.fecha_fin : iso(hoy);
   if (desde > hasta) return res.status(400).json({ error: "La fecha inicial no puede ser mayor que la final" });
-  const agrupar = ["area", "puesto", "sucursal"].includes(req.query.agrupar) ? req.query.agrupar : "sucursal";
+  const agrupar = ["puesto", "sucursal"].includes(req.query.agrupar) ? req.query.agrupar : "sucursal";
   try {
     const ambito = req.query.ambito === "soporte" ? "soporte" : "todos";
     res.json({ desde, hasta, ambito, ...(await MovimientoInventario.frecuencia({ desde, hasta, agrupar, ambito })) });

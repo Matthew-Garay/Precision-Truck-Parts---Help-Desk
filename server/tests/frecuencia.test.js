@@ -21,9 +21,8 @@ describe("frecuencia de consumo", () => {
     inv  = await import("../controllers/inventario-controller.js");
     M    = (await import("../services/movimiento-inventario.js")).default;
     await pool.query("UPDATE insumo SET stock = 100 WHERE id_insumo IN (1, 2)");
-    // El empleado 3 es "Asistente de Contraloría"; el puesto pertenece al área Contraloría.
-    await pool.query("INSERT INTO area (id_area, nombre_area) VALUES (1, 'Contraloría')");
-    await pool.query("INSERT INTO departamento (id_departamento, nombre_departamento, id_area) VALUES (3, 'Asistente de Contraloría', 1)");
+    // El empleado 3 es "Asistente de Contraloría" (puesto).
+    await pool.query("INSERT INTO departamento (id_departamento, nombre_departamento) VALUES (3, 'Asistente de Contraloría')");
     await pool.query("UPDATE empleado SET id_departamento = 3 WHERE id_empleado = 3");
     // Tóner (insumo 1) cada 28 días: 1 pieza, y una vez se entregó en dos partes (05/10 y 06/10).
     for (const f of ["2026-08-10", "2026-09-07", "2026-10-05"]) await salida(`${f}T10:00`, 1, 1);
@@ -34,8 +33,8 @@ describe("frecuencia de consumo", () => {
   after(cerrarBD);
 
   test("Contraloría · tóner: cada 28 días (4 semanas), próxima = última + 28", async () => {
-    const r = await M.frecuencia({ desde: "2026-01-01", hasta: "2026-11-30", agrupar: "area", hoy: new Date(2026, 10, 19) });
-    const t = r.filas.find(x => x.grupo === "Contraloría" && x.id_insumo === 1);
+    const r = await M.frecuencia({ desde: "2026-01-01", hasta: "2026-11-30", agrupar: "puesto", hoy: new Date(2026, 10, 19) });
+    const t = r.filas.find(x => x.grupo === "Asistente de Contraloría" && x.id_insumo === 1);
     assert.ok(t, JSON.stringify(r.filas));
     assert.equal(t.cada_dias, 28);
     assert.equal(t.cada_semanas, 4);
@@ -88,9 +87,9 @@ describe("frecuencia de consumo", () => {
   });
 
   test("la ruta valida la agrupación y las fechas", async () => {
-    const ok = await llamar(inv.getFrecuenciaConsumo, { query: { agrupar: "area", fecha_inicio: "2026-01-01", fecha_fin: "2026-11-30" } });
+    const ok = await llamar(inv.getFrecuenciaConsumo, { query: { agrupar: "puesto", fecha_inicio: "2026-01-01", fecha_fin: "2026-11-30" } });
     assert.equal(ok.statusCode, 200);
-    assert.equal(ok.body.agrupar, "area");
+    assert.equal(ok.body.agrupar, "puesto");
     const mal = await llamar(inv.getFrecuenciaConsumo, { query: { fecha_inicio: "2026-12-01", fecha_fin: "2026-01-01" } });
     assert.equal(mal.statusCode, 400);
   });

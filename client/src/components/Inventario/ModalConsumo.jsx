@@ -141,7 +141,7 @@ export default function ModalConsumo({ T, onClose }) {
       { header: "Stock", key: "stock", width: 10 }, { header: "Alcanza (meses)", key: "meses_cobertura", width: 16 }], datos.por_insumo);
     hoja("Por mes", [{ header: "Mes", key: "mes", width: 12 }, { header: "Piezas", key: "piezas", width: 10 }],
       datos.por_mes.map(x => ({ ...x, mes: mesAnio(x.mes) })));
-    hoja("Detalle", [{ header: "Mes", key: "mes", width: 12 }, { header: "Sucursal", key: "sucursal", width: 30 }, { header: "Área", key: "area", width: 28 },
+    hoja("Detalle", [{ header: "Mes", key: "mes", width: 12 }, { header: "Sucursal", key: "sucursal", width: 30 }, { header: "Puesto", key: "puesto", width: 28 },
       { header: "Insumo", key: "nombre", width: 45 }, { header: "Piezas", key: "piezas", width: 10 }],
       datos.detalle.map(x => ({ ...x, mes: mesAnio(x.mes) })));
     if (frec?.filas?.length) {
@@ -177,7 +177,7 @@ export default function ModalConsumo({ T, onClose }) {
 
         {/* Periodo */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          <button onClick={() => setAmbito("todos")} style={chip(ambito === "todos")}>Todo el consumo</button>
+          <button onClick={() => setAmbito("todos")} style={chip(ambito === "todos")}>Consumibles</button>
           <button onClick={() => setAmbito("soporte")} style={chip(ambito === "soporte")}>Consumo interno de soporte</button>
           {PERIODOS.map(([n, l]) => <button key={n} onClick={() => elegirPeriodo(n)} style={chip(periodo === n)}>{l}</button>)}
           <button onClick={() => setPeriodo(0)} style={chip(periodo === 0)}>Fechas…</button>
