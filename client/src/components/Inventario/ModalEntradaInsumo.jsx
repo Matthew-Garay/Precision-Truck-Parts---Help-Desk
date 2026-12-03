@@ -59,7 +59,7 @@ export default function ModalEntradaInsumo({ insumo, onClose, onSaved, onStockUp
   const border = isDark ? "rgba(255,255,255,0.10)" : "#dfe4ea";
   const textMain = T?.text ?? (isDark ? "#e2e8f0" : "#1a202c");
   const textMuted = T?.textMuted ?? (isDark ? "#9aa4b2" : "#64748b");
-  const textFaint = T?.textFaint ?? (isDark ? "rgba(255,255,255,0.40)" : "#8a96a6");
+  const textFaint = T?.textFaint ?? (isDark ? "#8B949E" : "#8a96a6");
   const inputBg = isDark ? "rgba(255,255,255,0.04)" : "#ffffff";
 
   const stockActual = Number(insumo?.stock) || 0;

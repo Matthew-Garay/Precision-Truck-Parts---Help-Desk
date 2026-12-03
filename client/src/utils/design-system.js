@@ -138,6 +138,7 @@ export const SLATE = {
   900:  "#0F172A",   // h1 headings (Semibold 700)
   700:  "#334155",   // h2/h3 subtítulos (Semibold 600)
   600:  "#475569",   // texto secundario (Regular 400)
+  500:  "#64748B",   // texto tenue con contraste AA (4.5:1) sobre blanco
   400:  "#94A3B8",   // placeholders, metadatos
   // Bordes — mínimos e invisibles a primera vista
   200:  "#E2E8F0",   // borde contenedor (sutil)
@@ -250,7 +251,7 @@ export const COLORS = {
   // Escala de texto
   text:          SLATE[700],
   textMuted:     SLATE[600],
-  textFaint:     SLATE[400],
+  textFaint:     SLATE[500],
   // Bordes
   gray200:       SLATE[200],
   gray300:       SLATE[300],

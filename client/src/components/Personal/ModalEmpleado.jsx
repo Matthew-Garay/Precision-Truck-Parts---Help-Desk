@@ -25,7 +25,7 @@ export function useTokens(T, isDark) {
     border:     isDark ? "rgba(255,255,255,0.07)" : "#e8ecf0",
     textMain:   T?.text ?? (isDark ? "#e2e8f0" : "#1a202c"),
     textMuted:  T?.textMuted ?? (isDark ? "#8b949e" : "#64748b"),
-    textFaint:  T?.textFaint ?? (isDark ? "rgba(255,255,255,0.30)" : "#a0aec0"),
+    textFaint:  T?.textFaint ?? (isDark ? "#8B949E" : "#64748B"),
     inputBg:    isDark ? "rgba(255,255,255,0.04)" : "#f8fafc",
   };
 }

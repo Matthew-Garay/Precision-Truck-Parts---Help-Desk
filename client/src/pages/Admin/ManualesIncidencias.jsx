@@ -49,7 +49,7 @@ function ModalForm({ T, categorias, manual, archivo, onClose, onGuardado }) {
   const isDark    = T.isDark;
   const border    = isDark ? "rgba(255,255,255,0.07)" : "#e8ecf0";
   const textMain  = T.text     ?? (isDark ? "#e2e8f0" : "#1a202c");
-  const textFaint = T.textFaint ?? (isDark ? "rgba(255,255,255,0.30)" : "#a0aec0");
+  const textFaint = T.textFaint ?? (isDark ? "#8B949E" : "#64748B");
   const inputBg   = isDark ? "rgba(255,255,255,0.04)" : "#f8fafc";
 
   const [form, setForm] = useState({

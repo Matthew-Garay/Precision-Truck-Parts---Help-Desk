@@ -358,7 +358,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
             { id: "historial", label: "Mis Solicitudes",  icon: History },
           ].map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setTab(id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.625rem] font-bold transition-all"
               style={{ background: tab === id ? "#2563eb" : "transparent", color: tab === id ? "#fff" : T.textMuted }}>
               <Icon size={13} />{label}
             </button>
@@ -387,13 +387,13 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
               <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={hdr}>
                 <div className="flex items-center gap-1.5">
                   <div className="w-0.5 h-3.5 rounded-full" style={{ background: T.orange }} />
-                  <p className="text-[9px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Mis Solicitudes</p>
+                  <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Mis Solicitudes</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {cargandoSol && (
                     <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={T.orange} strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                   )}
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: T.bg, color: T.textMuted, border: `1px solid ${T.border}` }}>
+                  <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full" style={{ background: T.bg, color: T.textMuted, border: `1px solid ${T.border}` }}>
                     {solTotal} resultado{solTotal !== 1 ? "s" : ""}
                   </span>
                 </div>
@@ -404,8 +404,8 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                 {solicitudes.length === 0
                   ? <div className="flex flex-col items-center justify-center py-8 gap-2">
                       <Inbox size={20} style={{ color: T.textFaint }} />
-                      <p className="text-[11px] font-bold" style={{ color: T.textMuted }}>{hayFiltrosSol ? "Sin resultados" : "Aún no tienes solicitudes"}</p>
-                      <p className="text-[10px] text-center px-4" style={{ color: T.textFaint }}>{hayFiltrosSol ? "Prueba quitando o cambiando los filtros." : "Para pedir material usa «Nueva Solicitud»; aquí verás si fue aceptada."}</p>
+                      <p className="text-[0.6875rem] font-bold" style={{ color: T.textMuted }}>{hayFiltrosSol ? "Sin resultados" : "Aún no tienes solicitudes"}</p>
+                      <p className="text-[0.625rem] text-center px-4" style={{ color: T.textFaint }}>{hayFiltrosSol ? "Prueba quitando o cambiando los filtros." : "Para pedir material usa «Nueva Solicitud»; aquí verás si fue aceptada."}</p>
                     </div>
                   : solicitudes.map(s => (
                     <div key={s.id_solicitud ?? s.id_salida}
@@ -413,21 +413,21 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                       style={{ background: T.isDark ? "rgba(255,255,255,0.04)" : T.surfaceAlt, border: `1px solid ${T.border}` }}
                       onClick={() => (s.es_salida ? abrirHojaSalida(s) : setSolicitudVer(s))}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] font-black" style={{ color: s.es_salida ? "#0d9488" : T.orange }}>{s.folio_solicitud}</span>
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold"
+                        <span className="font-mono text-[0.625rem] font-black" style={{ color: s.es_salida ? "#0d9488" : T.orange }}>{s.folio_solicitud}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold"
                           style={{ background: ESTATUS_BG_SOL[s.estatus], color: ESTATUS_COLOR_SOL[s.estatus] }}>
                           {s.estatus}
                         </span>
                       </div>
-                      <p className="text-[10px]" style={{ color: T.textMuted }}>
+                      <p className="text-[0.625rem]" style={{ color: T.textMuted }}>
                         {s.insumos_nombres ? s.insumos_nombres.split(",").slice(0,2).join(", ") + (s.insumos_nombres.split(",").length > 2 ? "…" : "") : "—"}
                       </p>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1 text-[10px] font-bold">
+                        <span className="flex items-center gap-1 text-[0.625rem] font-bold">
                           <span className="w-2 h-2 rounded-full" style={{ background: PCOLOR_SOL[s.prioridad] || "#94a3b8" }} />
                           <span style={{ color: PCOLOR_SOL[s.prioridad] || T.textMuted }}>{s.prioridad}</span>
                         </span>
-                        <span className="text-[10px]" style={{ color: T.textFaint }}>{fmtSol(s.fecha)}</span>
+                        <span className="text-[0.625rem]" style={{ color: T.textFaint }}>{fmtSol(s.fecha)}</span>
                       </div>
                     </div>
                   ))
@@ -440,7 +440,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                   <thead className="sticky top-0 z-10">
                     <tr style={{ background: T.isDark ? "rgba(255,255,255,0.03)" : T.surfaceAlt }}>
                       {["Folio", "Insumos", "Piezas", "Prioridad", "Estatus", "Fecha", ""].map((col, i) => (
-                        <th key={i} className="text-left px-3 py-2 text-[9px] font-black uppercase tracking-widest whitespace-nowrap"
+                        <th key={i} className="text-left px-3 py-2 text-[0.5625rem] font-black uppercase tracking-widest whitespace-nowrap"
                           style={{ color: T.textMuted, borderBottom: `1px solid ${T.border}` }}>
                           {col}
                         </th>
@@ -452,8 +452,8 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                       ? <tr><td colSpan={7}>
                           <div className="flex flex-col items-center justify-center py-12 gap-2">
                             <Inbox size={22} style={{ color: T.textFaint }} />
-                            <p className="text-[11px] font-bold" style={{ color: T.textMuted }}>{hayFiltrosSol ? "Sin resultados" : "Aún no tienes solicitudes"}</p>
-                            <p className="text-[10px] text-center px-4" style={{ color: T.textFaint }}>{hayFiltrosSol ? "Prueba quitando o cambiando los filtros." : "Para pedir material usa «Nueva Solicitud»; aquí verás si fue aceptada."}</p>
+                            <p className="text-[0.6875rem] font-bold" style={{ color: T.textMuted }}>{hayFiltrosSol ? "Sin resultados" : "Aún no tienes solicitudes"}</p>
+                            <p className="text-[0.625rem] text-center px-4" style={{ color: T.textFaint }}>{hayFiltrosSol ? "Prueba quitando o cambiando los filtros." : "Para pedir material usa «Nueva Solicitud»; aquí verás si fue aceptada."}</p>
                           </div>
                         </td></tr>
                       : solicitudes.map((s, i) => {
@@ -464,29 +464,29 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                               onMouseEnter={e => e.currentTarget.style.background = T.isDark ? "rgba(244,121,32,0.05)" : "rgba(244,121,32,0.03)"}
                               onMouseLeave={e => e.currentTarget.style.background = bgRow}
                               onClick={() => (s.es_salida ? abrirHojaSalida(s) : setSolicitudVer(s))}>
-                              <td className="px-3 py-2 font-mono text-[9px] font-bold" style={{ color: s.es_salida ? "#0d9488" : T.orange }}>{s.folio_solicitud}</td>
-                              <td className="px-3 py-2 text-[10px]" style={{ maxWidth: 220 }}>
+                              <td className="px-3 py-2 font-mono text-[0.5625rem] font-bold" style={{ color: s.es_salida ? "#0d9488" : T.orange }}>{s.folio_solicitud}</td>
+                              <td className="px-3 py-2 text-[0.625rem]" style={{ maxWidth: 220 }}>
                                 <span className="block truncate" style={{ color: T.text }}>
                                   {s.insumos_nombres || "—"}
                                 </span>
                               </td>
-                              <td className="px-3 py-2 text-[10px] font-bold" style={{ color: T.textMuted }}>{s.total_piezas ?? "—"}</td>
+                              <td className="px-3 py-2 text-[0.625rem] font-bold" style={{ color: T.textMuted }}>{s.total_piezas ?? "—"}</td>
                               <td className="px-3 py-2">
-                                <span className="flex items-center gap-1 text-[10px] font-bold">
+                                <span className="flex items-center gap-1 text-[0.625rem] font-bold">
                                   <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: PCOLOR_SOL[s.prioridad] || "#94a3b8" }} />
                                   <span style={{ color: PCOLOR_SOL[s.prioridad] || T.textMuted }}>{s.prioridad}</span>
                                 </span>
                               </td>
                               <td className="px-3 py-2">
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold"
+                                <span className="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold"
                                   style={{ background: ESTATUS_BG_SOL[s.estatus], color: ESTATUS_COLOR_SOL[s.estatus] }}>
                                   {s.estatus}
                                 </span>
                               </td>
-                              <td className="px-3 py-2 text-[10px] whitespace-nowrap" style={{ color: T.textMuted }}>{fmtSol(s.fecha)}</td>
+                              <td className="px-3 py-2 text-[0.625rem] whitespace-nowrap" style={{ color: T.textMuted }}>{fmtSol(s.fecha)}</td>
                               <td className="px-3 py-2">
                                 <button onClick={e => { e.stopPropagation(); if (s.es_salida) abrirHojaSalida(s); else setSolicitudVer(s); }}
-                                  className="flex items-center gap-1 text-[9px] font-bold px-2 py-1 rounded-lg transition-all hover:brightness-110 active:scale-95"
+                                  className="flex items-center gap-1 text-[0.5625rem] font-bold px-2 py-1 rounded-lg transition-all hover:brightness-110 active:scale-95"
                                   style={{ color: T.orange, background: "rgba(244,121,32,0.08)", border: "1px solid rgba(244,121,32,0.2)" }}>
                                   <Eye size={10} /> {s.es_salida ? "Hoja" : "Ver"}
                                 </button>

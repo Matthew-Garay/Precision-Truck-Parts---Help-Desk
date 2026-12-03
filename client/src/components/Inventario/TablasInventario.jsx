@@ -173,6 +173,7 @@ export function DataTable({ rows, onDetail, onEditar, onEntrada, onSalida, onHis
         .tabla-inv col.inv-acc { width: 104px !important; }
         .tabla-inv .inv-acciones { flex-wrap: wrap !important; }
       }`}</style>
+    <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}>
     <table className="tabla-inv" style={{ width: "100%", borderCollapse: "collapse", fontSize: FS.cuerpo, tableLayout: "fixed", minWidth: "720px" }}>
       <colgroup>
         <col className="inv-opc" style={{ width: "40px" }} />
@@ -290,6 +291,7 @@ export function DataTable({ rows, onDetail, onEditar, onEntrada, onSalida, onHis
         })}
       </tbody>
     </table>
+    </div>
     </>
   );
 }
@@ -343,6 +345,7 @@ export function EntradasTable({ rows, tipo = "Entrada", onEditar }) {
   };
 
   return (
+    <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}>
     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: FS.cuerpo, tableLayout: "fixed", minWidth: "1040px" }}>
       <colgroup>
         <col style={{ width: "130px" }} />
@@ -430,5 +433,6 @@ export function EntradasTable({ rows, tipo = "Entrada", onEditar }) {
         })}
       </tbody>
     </table>
+    </div>
   );
 }

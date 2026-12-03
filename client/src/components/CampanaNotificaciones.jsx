@@ -229,7 +229,7 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
         }} />
         {noLeidas > 0 && (
           <span
-            className="absolute -top-1 -right-1 flex items-center justify-center rounded-full text-[9px] font-black text-white"
+            className="absolute -top-1 -right-1 flex items-center justify-center rounded-full text-[0.5625rem] font-black text-white"
             style={{
               minWidth: "16px", height: "16px", padding: "0 3px",
               background: "linear-gradient(135deg, #F47920, #d97400)",
@@ -297,9 +297,9 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
             }}>
             <div className="flex items-center gap-2">
               <Bell size={13} style={{ color: T.orange }} />
-              <span className="text-[11px] font-black" style={{ color: T.text }}>Notificaciones</span>
+              <span className="text-[0.6875rem] font-black" style={{ color: T.text }}>Notificaciones</span>
               {noLeidas > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black"
+                <span className="px-1.5 py-0.5 rounded-full text-[0.5625rem] font-black"
                   style={{ background: T.orange, color: "#fff" }}>
                   {noLeidas}
                 </span>
@@ -316,7 +316,7 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
               {noLeidas > 0 && (
                 <button
                   onClick={onDismissAll}
-                  className="text-[9px] font-bold transition-colors hover:underline"
+                  className="text-[0.5625rem] font-bold transition-colors hover:underline"
                   style={{ color: T.textMuted }}>
                   Limpiar
                 </button>
@@ -329,8 +329,8 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
             {notificaciones.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 gap-2">
                 <Bell size={28} style={{ color: T.textFaint }} />
-                <p className="text-[11px] font-semibold" style={{ color: T.textMuted }}>Sin notificaciones</p>
-                <p className="text-[10px]" style={{ color: T.textFaint }}>Todo al día por ahora</p>
+                <p className="text-[0.6875rem] font-semibold" style={{ color: T.textMuted }}>Sin notificaciones</p>
+                <p className="text-[0.625rem]" style={{ color: T.textFaint }}>Todo al día por ahora</p>
               </div>
             ) : notificaciones.map((n, i) => {
               const cfg    = TIPO_CONFIG[n.tipo];
@@ -394,13 +394,13 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
 
                     {/* Texto */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-black leading-tight" style={{ color }}>
+                      <p className="text-[0.625rem] font-black leading-tight" style={{ color }}>
                         {titulo}
                       </p>
                       {sub.split("\n").map((linea, li) => (
                         <p
                           key={li}
-                          className="notif-sub text-[9px] leading-snug mt-0.5"
+                          className="notif-sub text-[0.5625rem] leading-snug mt-0.5"
                           style={{
                             color: li === 0 ? T.textMuted : T.textFaint,
                             fontWeight: li === 0 ? 500 : 400,
@@ -409,14 +409,14 @@ export default function CampanaNotificaciones({ T, notificaciones, onDismiss, on
                         </p>
                       ))}
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <span className="text-[9px]" style={{ color: T.textFaint }}>
+                        <span className="text-[0.5625rem]" style={{ color: T.textFaint }}>
                           {new Date(n.ts).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
                         </span>
                         {/* Acción: enlace compacto junto a la hora (toda la fila también la abre) */}
                         {tieneAccion && (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleClickNotif(n); }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold transition-all hover:brightness-110 active:scale-95"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.5625rem] font-bold transition-all hover:brightness-110 active:scale-95"
                             style={{
                               fontFamily: "var(--font-sans, 'Inter','Segoe UI',sans-serif)",
                               ...(esCalificable

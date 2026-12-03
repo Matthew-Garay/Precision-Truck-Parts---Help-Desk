@@ -259,16 +259,16 @@ export function SeccionMetricas({ T, metricas }) {
         <div className="px-3 py-1.5 flex items-center gap-2" style={hdr}>
           <div className="w-1 h-3 rounded-full" style={{ background: "#3b82f6" }} />
           <Timer size={10} style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textMuted }} />
-          <p className="text-[9px] font-black uppercase tracking-widest"
+          <p className="text-[0.5625rem] font-black uppercase tracking-widest"
             style={{ color: isDark ? "rgba(255,255,255,0.45)" : T.textMuted }}>Tiempo prom. de resolución</p>
         </div>
         <div className="px-2.5 py-1.5 flex flex-col items-center justify-center gap-0.5">
-          <span className="text-[18px] sm:text-[18px] font-black" style={{ color: "#3b82f6" }}>{tiempoLabel}</span>
-          <span className="text-[9px] font-semibold" style={{ color: T.textMuted }}>promedio por ticket resuelto</span>
+          <span className="text-[1.125rem] sm:text-[1.125rem] font-black" style={{ color: "#3b82f6" }}>{tiempoLabel}</span>
+          <span className="text-[0.5625rem] font-semibold" style={{ color: T.textMuted }}>promedio por ticket resuelto</span>
           <div className="mt-1 flex items-center gap-1.5 px-2 py-0.5 rounded-full"
             style={{ background: isDark ? "rgba(59,130,246,0.12)" : "#eff6ff", border: "1px solid rgba(59,130,246,0.2)" }}>
             <Clock size={9} style={{ color: "#3b82f6" }} />
-            <span className="text-[9px] font-bold" style={{ color: "#3b82f6" }} title="Tiempo máximo esperado para atender un ticket">Meta: 2 días</span>
+            <span className="text-[0.5625rem] font-bold" style={{ color: "#3b82f6" }} title="Tiempo máximo esperado para atender un ticket">Meta: 2 días</span>
           </div>
         </div>
       </div>
@@ -278,25 +278,25 @@ export function SeccionMetricas({ T, metricas }) {
         <div className="px-3 py-1.5 flex items-center gap-2" style={hdr}>
           <div className="w-1 h-3 rounded-full" style={{ background: "#F47920" }} />
           <Building2 size={10} style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textMuted }} />
-          <p className="text-[9px] font-black uppercase tracking-widest"
+          <p className="text-[0.5625rem] font-black uppercase tracking-widest"
             style={{ color: isDark ? "rgba(255,255,255,0.45)" : T.textMuted }}>Tickets por área</p>
         </div>
         <div className="px-2.5 py-1.5 flex flex-col gap-1">
           {deptos.length === 0 ? (
-            <p className="text-[11px] text-center py-3" style={{ color: T.textFaint }}>Sin datos</p>
+            <p className="text-[0.6875rem] text-center py-3" style={{ color: T.textFaint }}>Sin datos</p>
           ) : deptos.map((d, i) => {
             const pct = Math.round((d.total / maxDepto) * 100);
             const resPct = d.total > 0 ? Math.round((d.resueltos / d.total) * 100) : 0;
             return (
               <div key={i} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold truncate max-w-[65%]"
+                  <span className="text-[0.625rem] font-semibold truncate max-w-[65%]"
                     style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>
                     {d.departamento || "Sin puesto"}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-black" style={{ color: T.orange }}>{d.total}</span>
-                    <span className="text-[9px]" style={{ color: "#16a34a" }}>({resPct}% res.)</span>
+                    <span className="text-[0.625rem] font-black" style={{ color: T.orange }}>{d.total}</span>
+                    <span className="text-[0.5625rem]" style={{ color: "#16a34a" }}>({resPct}% res.)</span>
                   </div>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden"
@@ -316,14 +316,14 @@ export function SeccionMetricas({ T, metricas }) {
           <div className="flex items-center gap-2">
             <div className="w-1 h-3 rounded-full" style={{ background: "#16a34a" }} />
             <BarChart2 size={10} style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textMuted }} />
-            <p className="text-[9px] font-black uppercase tracking-widest"
+            <p className="text-[0.5625rem] font-black uppercase tracking-widest"
               style={{ color: isDark ? "rgba(255,255,255,0.45)" : T.textMuted }}>Tendencia Mensual</p>
           </div>
           {tendencia.length >= 2 && (() => {
             const diff = tendencia[tendencia.length-1].total - tendencia[tendencia.length-2].total;
             const sube = diff > 0;
             return (
-              <span className="flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full"
+              <span className="flex items-center gap-1 text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
                 style={{
                   background: sube ? (isDark ? "rgba(220,38,38,0.12)" : "#fef2f2") : (isDark ? "rgba(22,163,74,0.12)" : "#f0fdf4"),
                   color: sube ? "#dc2626" : "#16a34a",
@@ -337,7 +337,7 @@ export function SeccionMetricas({ T, metricas }) {
           {tendencia.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-6 gap-2">
               <BarChart2 size={20} style={{ color: T.textFaint }} />
-              <p className="text-[10px]" style={{ color: T.textFaint }}>Sin datos</p>
+              <p className="text-[0.625rem]" style={{ color: T.textFaint }}>Sin datos</p>
             </div>
           ) : (
             <TendenciaChart tendencia={tendencia} T={T} isDark={isDark} MESES_CORTOS={MESES_CORTOS} />
@@ -379,14 +379,14 @@ export function SeccionMetricasUsuario({ T, tickets = [] }) {
       {stats.map((s, i) => (
         <div key={i} className="rounded-xl px-2.5 py-2 flex flex-col gap-0.5"
           style={{ background: isDark ? s.bgD : s.bgL, border: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : T.border}` }}>
-          <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textMuted }}>{s.label}</p>
-          <p className="text-[16px] sm:text-[18px] font-black leading-none" style={{ color: s.color }}>{s.val}</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-wider" style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textMuted }}>{s.label}</p>
+          <p className="text-[1rem] sm:text-[1.125rem] font-black leading-none" style={{ color: s.color }}>{s.val}</p>
         </div>
       ))}
 
       <div className="rounded-xl px-2.5 py-2 flex flex-col gap-0.5 col-span-1" style={cardStyle}>
-        <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Tasa resolucion</p>
-        <p className="text-[16px] sm:text-[18px] font-black leading-none" style={{ color: "#16a34a" }}>{tasaRes}%</p>
+        <p className="text-[0.5625rem] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Tasa resolucion</p>
+        <p className="text-[1rem] sm:text-[1.125rem] font-black leading-none" style={{ color: "#16a34a" }}>{tasaRes}%</p>
         <div className="h-1 rounded-full overflow-hidden mt-1" style={{ background: isDark ? "rgba(255,255,255,0.08)" : T.border }}>
           <div className="h-full rounded-full transition-all duration-700"
             style={{ width: `${tasaRes}%`, background: "linear-gradient(90deg,#16a34a,#4ade80)" }} />
@@ -394,9 +394,9 @@ export function SeccionMetricasUsuario({ T, tickets = [] }) {
       </div>
 
       <div className="rounded-xl px-2.5 py-2 flex flex-col gap-0.5 col-span-1" style={cardStyle}>
-        <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Tiempo prom.</p>
-        <p className="text-[13px] sm:text-[16px] font-black leading-none" style={{ color: "#3b82f6" }}>{fmtTiempo}</p>
-        <p className="text-[9px]" style={{ color: T.textFaint }}>por ticket resuelto</p>
+        <p className="text-[0.5625rem] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Tiempo prom.</p>
+        <p className="text-[0.8125rem] sm:text-[1rem] font-black leading-none" style={{ color: "#3b82f6" }}>{fmtTiempo}</p>
+        <p className="text-[0.5625rem]" style={{ color: T.textFaint }}>por ticket resuelto</p>
       </div>
     </div>
   );
@@ -441,7 +441,7 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
       <div className="rounded-xl overflow-hidden" style={cardStyle}>
         <div className="px-3 py-1.5 flex items-center gap-2" style={hdr}>
           <div className="w-1 h-3 rounded-full" style={{ background: "#F47920" }} />
-          <p className="text-[9px] font-black uppercase tracking-widest"
+          <p className="text-[0.5625rem] font-black uppercase tracking-widest"
             style={{ color: isDark ? "rgba(255,255,255,0.45)" : T.textMuted }}>Reportes por Prioridad</p>
         </div>
         <div className="px-2.5 py-1.5 flex flex-col gap-1">
@@ -453,13 +453,13 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full" style={{ background: p.color }} />
-                    <span className="text-[10px] font-semibold"
+                    <span className="text-[0.625rem] font-semibold"
                       style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{p.label}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-black" style={{ color: p.color }}>{totalFila}</span>
+                    <span className="text-[0.625rem] font-black" style={{ color: p.color }}>{totalFila}</span>
                     {p.insumos > 0 && (
-                      <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black"
+                      <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[0.5625rem] font-black"
                         style={{ background: isDark ? 'rgba(59,130,246,0.2)' : '#dbeafe', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.3)' }}>
                         <Package size={8} />{p.insumos}
                       </span>
@@ -470,10 +470,10 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
                   style={{ background: isDark ? "rgba(255,255,255,0.06)" : p.bg }}>
                   <div className="h-full rounded-full flex items-center justify-end pr-2 transition-all duration-700"
                     style={{ width: `${pct > 0 ? Math.max(pct, 10) : 0}%`, background: p.color }}>
-                    {totalFila > 0 && <span className="text-[9px] font-black text-white">{pct}%</span>}
+                    {totalFila > 0 && <span className="text-[0.5625rem] font-black text-white">{pct}%</span>}
                   </div>
                   {totalFila === 0 && (
-                    <span className="absolute inset-0 flex items-center pl-2.5 text-[9px]"
+                    <span className="absolute inset-0 flex items-center pl-2.5 text-[0.5625rem]"
                       style={{ color: isDark ? "rgba(255,255,255,0.2)" : T.textFaint }}>Sin registros</span>
                   )}
                 </div>
@@ -486,7 +486,7 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
       <div className="rounded-xl overflow-hidden flex flex-col" style={cardStyle}>
         <div className="px-3 py-1.5 flex items-center gap-2" style={hdr}>
           <div className="w-1 h-3 rounded-full" style={{ background: "#F47920" }} />
-          <p className="text-[9px] font-black uppercase tracking-widest"
+          <p className="text-[0.5625rem] font-black uppercase tracking-widest"
             style={{ color: isDark ? "rgba(255,255,255,0.45)" : T.textMuted }}>Reportes por Estatus</p>
         </div>
         <div className="px-2.5 py-1.5 flex gap-2.5 flex-1">
@@ -499,12 +499,12 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: e.color }} />
-                      <span className="text-[10px] font-semibold"
+                      <span className="text-[0.625rem] font-semibold"
                         style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{e.label}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black" style={{ color: e.color }}>{e.valor}</span>
-                      <span className="text-[9px] font-semibold" style={{ color: T.textFaint }}>({pct}%)</span>
+                      <span className="text-[0.625rem] font-black" style={{ color: e.color }}>{e.valor}</span>
+                      <span className="text-[0.5625rem] font-semibold" style={{ color: T.textFaint }}>({pct}%)</span>
                     </div>
                   </div>
                   <div className="h-1.5 rounded-full overflow-hidden"
@@ -517,10 +517,10 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [] }) {
             })}
             <div className="mt-1 pt-1 border-t" style={{ borderColor: isDark ? "rgba(255,255,255,0.07)" : T.border }}>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>
+                <span className="text-[0.5625rem] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>
                   Tasa de resolucion
                 </span>
-                <span className="text-[9px] font-black" style={{ color: "#16a34a" }}>
+                <span className="text-[0.5625rem] font-black" style={{ color: "#16a34a" }}>
                   {totalEstatus > 0 ? Math.round((estatusData[0].valor / totalEstatus) * 100) : 0}%
                 </span>
               </div>
@@ -565,7 +565,7 @@ export function SeccionInsumos({ T }) {
     return (
       <div className="mb-2 w-full">
         <div className="rounded-xl px-4 py-4 flex items-center justify-center" style={cardStyle}>
-          <span className="text-[11px] font-semibold" style={{ color: T.textMuted }}>Cargando inventario...</span>
+          <span className="text-[0.6875rem] font-semibold" style={{ color: T.textMuted }}>Cargando inventario...</span>
         </div>
       </div>
     );
@@ -609,8 +609,8 @@ export function SeccionInsumos({ T }) {
               <Icon size={20} style={{ color }} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider truncate" style={{ color: T.textFaint }}>{label}</p>
-              <p className="text-[18px] font-black leading-none mt-1" style={{ color }}>{valor}</p>
+              <p className="text-[0.625rem] font-black uppercase tracking-wider truncate" style={{ color: T.textFaint }}>{label}</p>
+              <p className="text-[1.125rem] font-black leading-none mt-1" style={{ color }}>{valor}</p>
             </div>
           </div>
         ))}
@@ -622,18 +622,18 @@ export function SeccionInsumos({ T }) {
         <div className="rounded-xl overflow-hidden flex items-center gap-4 px-4 py-3.5" style={cardStyle}>
           <div className="flex-shrink-0"><GraficaPastel data={disponibilidadData} size={78} T={T} /></div>
           <div className="flex flex-col gap-2 flex-1 min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>Disponibilidad</p>
+            <p className="text-[0.625rem] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>Disponibilidad</p>
             {disponibilidadData.map((d, i) => {
               const pct = totalDisp > 0 ? Math.round((d.valor / totalDisp) * 100) : 0;
               return (
                 <div key={i} className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
-                    <span className="text-[12px] font-semibold truncate" style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{d.label}</span>
+                    <span className="text-[0.75rem] font-semibold truncate" style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{d.label}</span>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <span className="text-[12px] font-black" style={{ color: d.color }}>{d.valor}</span>
-                    <span className="text-[10px] font-semibold" style={{ color: T.textFaint }}>({pct}%)</span>
+                    <span className="text-[0.75rem] font-black" style={{ color: d.color }}>{d.valor}</span>
+                    <span className="text-[0.625rem] font-semibold" style={{ color: T.textFaint }}>({pct}%)</span>
                   </div>
                 </div>
               );
@@ -643,14 +643,14 @@ export function SeccionInsumos({ T }) {
 
         {/* Movimientos */}
         <div className="rounded-xl overflow-hidden flex flex-col justify-center gap-2 px-4 py-3.5" style={cardStyle}>
-          <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>Movimientos</p>
+          <p className="text-[0.625rem] font-black uppercase tracking-widest" style={{ color: T.textFaint }}>Movimientos</p>
           {movData.map((d, i) => {
             const pct = Math.round((d.valor / maxMov) * 100);
             return (
               <div key={i} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-semibold" style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{d.label}</span>
-                  <span className="text-[12px] font-black" style={{ color: d.color }}>{d.valor}</span>
+                  <span className="text-[0.75rem] font-semibold" style={{ color: isDark ? "rgba(255,255,255,0.65)" : T.text }}>{d.label}</span>
+                  <span className="text-[0.75rem] font-black" style={{ color: d.color }}>{d.valor}</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ background: isDark ? "rgba(255,255,255,0.06)" : T.border }}>
                   <div className="h-full rounded-full transition-all duration-700"
@@ -705,9 +705,9 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
             borderBottom: `1px solid ${borderCol}` }}>
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full" style={{ background: prioridad.color }} />
-            <span className="text-[11px] font-bold" style={{ color: prioridad.color }}>{prioridad.label}</span>
+            <span className="text-[0.6875rem] font-bold" style={{ color: prioridad.color }}>{prioridad.label}</span>
           </div>
-          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold"
+          <span className="px-1.5 py-0.5 rounded-full text-[0.5625rem] font-bold"
             style={{ background: isDark ? prioridad.bgDark : prioridad.bg, color: prioridad.color }}>
             {total}
           </span>
@@ -716,7 +716,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
           style={{ minHeight: '60px' }}>
           {total === 0 ? (
             <div className="flex items-center justify-center py-6">
-              <p className="text-[11px]" style={{ color: T.textFaint }}>Sin elementos</p>
+              <p className="text-[0.6875rem]" style={{ color: T.textFaint }}>Sin elementos</p>
             </div>
           ) : items.map(item => {
             const esInsumo = item._tipo === 'insumo';
@@ -737,25 +737,25 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                 <div className="flex items-center justify-between gap-1">
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: prioridad.color }} />
-                    <span className="text-[9px] font-mono font-black" style={{ color: '#3b82f6' }}>
+                    <span className="text-[0.5625rem] font-mono font-black" style={{ color: '#3b82f6' }}>
                       #{item.folio_solicitud}
                     </span>
                   </div>
-                  <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full text-[9px] font-black flex-shrink-0"
+                  <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full text-[0.5625rem] font-black flex-shrink-0"
                     style={{ background: isDark ? 'rgba(59,130,246,0.2)' : '#dbeafe',
                       color: '#3b82f6', border: '1px solid rgba(59,130,246,0.35)' }}>
                     <Package size={7} />INSUMO
                   </span>
                 </div>
-                <p className="text-[9px] font-semibold leading-snug line-clamp-2" style={{ color: T.text }}>
+                <p className="text-[0.5625rem] font-semibold leading-snug line-clamp-2" style={{ color: T.text }}>
                   {item.insumos_nombres || '—'}
                 </p>
                 <div className="pt-1 flex items-center justify-between"
                   style={{ borderTop: `1px solid ${cardBorder}` }}>
-                  <span className="text-[9px] truncate max-w-[60%]" style={{ color: T.textMuted }}>
+                  <span className="text-[0.5625rem] truncate max-w-[60%]" style={{ color: T.textMuted }}>
                     {item.nombre_empleado || '—'}
                   </span>
-                  <span className="text-[9px] font-semibold flex-shrink-0" style={{ color: T.textFaint }}>
+                  <span className="text-[0.5625rem] font-semibold flex-shrink-0" style={{ color: T.textFaint }}>
                     {item.fecha
                       ? diaMes(item.fecha)
                       : '—'}
@@ -772,22 +772,22 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                 <div className="flex items-center justify-between gap-1">
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: prioridad.color }} />
-                    <span className="text-[9px] font-mono font-black" style={{ color: T.orange }}>
+                    <span className="text-[0.5625rem] font-mono font-black" style={{ color: T.orange }}>
                       #{item.folio_ticket}
                     </span>
                   </div>
                   <img src={isDark ? '/assets/img/logo%20blanco.png' : '/assets/img/logo%20negro.png'}
                     alt="logo" className="h-3 object-contain opacity-50" />
                 </div>
-                <p className="text-[9px] font-semibold leading-snug line-clamp-2" style={{ color: T.text }}>
+                <p className="text-[0.5625rem] font-semibold leading-snug line-clamp-2" style={{ color: T.text }}>
                   {item.titulo}
                 </p>
                 <div className="pt-1 flex items-center justify-between"
                   style={{ borderTop: `1px solid ${cardBorder}` }}>
-                  <span className="text-[9px] truncate max-w-[60%]" style={{ color: T.textMuted }}>
+                  <span className="text-[0.5625rem] truncate max-w-[60%]" style={{ color: T.textMuted }}>
                     {item.nombre_empleado || '—'}
                   </span>
-                  <span className="text-[9px] font-semibold flex-shrink-0" style={{ color: T.textFaint }}>
+                  <span className="text-[0.5625rem] font-semibold flex-shrink-0" style={{ color: T.textFaint }}>
                     {item.fecha_subido
                       ? diaMes(item.fecha_subido)
                       : '—'}
@@ -852,17 +852,17 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
               </div>
             </div>
             <div className="w-full min-w-0">
-              <p className="text-[10px] font-bold leading-tight truncate" style={{ color: T.text }} title={nombre || ""}>
+              <p className="text-[0.625rem] font-bold leading-tight truncate" style={{ color: T.text }} title={nombre || ""}>
                 {nombre || "—"}
               </p>
-              <p className="text-[9px] leading-tight mt-0.5 truncate" style={{ color: T.textMuted }} title={departamento || ""}>
+              <p className="text-[0.5625rem] leading-tight mt-0.5 truncate" style={{ color: T.textMuted }} title={departamento || ""}>
                 {departamento || "—"}
               </p>
-              <p className="text-[9px] leading-tight mt-px truncate" style={{ color: T.textFaint }} title={sucursal || ""}>
+              <p className="text-[0.5625rem] leading-tight mt-px truncate" style={{ color: T.textFaint }} title={sucursal || ""}>
                 {sucursal || "—"}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold self-center"
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.5625rem] font-semibold self-center"
               style={{ background: isDark ? "rgba(22,163,74,0.18)" : "#f0fdf4", color: "#16a34a", border: `1px solid rgba(22,163,74,0.3)` }}>
               <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#16a34a", flexShrink: 0 }} />
               Activo
@@ -872,13 +872,13 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
 
         {/* -- RELOJ -- */}
         <div className="flex-shrink-0 px-3.5 py-3" style={{ borderBottom: `1px solid ${T.border}` }}>
-          <p className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: T.textFaint }}>Fecha y hora</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-widest mb-1.5" style={{ color: T.textFaint }}>Fecha y hora</p>
           <RelojFecha T={T} />
         </div>
 
         {/* -- MÉTRICAS -- */}
         <div className="flex-shrink-0 px-3.5 py-3 flex flex-col gap-2.5" style={{ borderBottom: `1px solid ${T.border}` }}>
-          <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: T.textFaint }}>Mis estadísticas</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-widest" style={{ color: T.textFaint }}>Mis estadísticas</p>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
             {stats.map((s, i) => (
               <div key={i} className="flex flex-col items-center justify-center py-2 gap-1 rounded-lg"
@@ -892,8 +892,8 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
           <div className="px-2.5 py-2 rounded-lg"
             style={{ background: isDark ? "rgba(22,163,74,0.08)" : "#f0fdf4", border: `1px solid ${isDark ? "rgba(22,163,74,0.2)" : "#bbf7d0"}` }}>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[9px] font-semibold" style={{ color: T.textMuted }}>Tasa de resolución</span>
-              <span className="text-[12px] font-black" style={{ color: "#16a34a" }}>{total > 0 ? `${tasaRes}%` : "—"}</span>
+              <span className="text-[0.5625rem] font-semibold" style={{ color: T.textMuted }}>Tasa de resolución</span>
+              <span className="text-[0.75rem] font-black" style={{ color: "#16a34a" }}>{total > 0 ? `${tasaRes}%` : "—"}</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#dcfce7" }}>
               <div className="h-full rounded-full transition-all duration-700"
@@ -904,7 +904,7 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
 
         {/* -- CALENDARIO -- */}
         <div className="flex-shrink-0 px-3.5 py-3 flex flex-col gap-1.5">
-          <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: T.textFaint }}>Calendario</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-widest" style={{ color: T.textFaint }}>Calendario</p>
           <div className="rounded-lg overflow-hidden" style={{ border: `1px solid ${T.border}`, background: T.surface }}>
             <div className="px-2 py-2">
               <Calendario T={T} />

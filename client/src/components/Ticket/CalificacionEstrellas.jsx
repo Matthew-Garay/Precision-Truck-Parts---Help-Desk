@@ -58,7 +58,7 @@ export function CalificacionEstrellas({ T, ticket, estatusActual }) {
   };
 
   if (estatusActual === "No Resuelto") return (
-    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[10px] font-semibold"
+    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.625rem] font-semibold"
       style={{ background: isDark ? "rgba(220,38,38,0.08)" : "#fef2f2", color: "#dc2626", border: "1px solid rgba(220,38,38,0.25)" }}>
       <XCircle size={12} />
       No disponible — ticket marcado como No Resuelto
@@ -66,7 +66,7 @@ export function CalificacionEstrellas({ T, ticket, estatusActual }) {
   );
 
   if (estatusActual === "En proceso") return (
-    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[10px] font-semibold"
+    <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.625rem] font-semibold"
       style={{ background: isDark ? "rgba(244,121,32,0.08)" : "#fff7ed", color: "#ea580c", border: "1px solid rgba(234,88,12,0.25)" }}>
       <Clock size={12} />
       Disponible una vez resuelta la incidencia
@@ -97,18 +97,18 @@ export function CalificacionEstrellas({ T, ticket, estatusActual }) {
           );
         })}
       </div>
-      <p className="text-center text-[10px] font-bold"
+      <p className="text-center text-[0.625rem] font-bold"
         style={{ color: calificacion ? "#f59e0b" : T.textFaint }}>
         {guardando ? "Guardando..." : calificacion ? MENSAJES[calificacion] : "Selecciona una calificación"}
       </p>
       {yaGuardado && (
-        <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-semibold"
+        <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[0.625rem] font-semibold"
           style={{ background: isDark ? "rgba(22,163,74,0.08)" : "#f0fdf4", color: "#16a34a", border: "1px solid rgba(22,163,74,0.25)" }}>
           <CheckCircle2 size={12} /> Gracias por tu opinión
         </div>
       )}
       {error && (
-        <p className="text-center text-[9px] font-semibold" style={{ color: "#dc2626" }}>{error}</p>
+        <p className="text-center text-[0.5625rem] font-semibold" style={{ color: "#dc2626" }}>{error}</p>
       )}
     </div>
   );

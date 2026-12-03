@@ -97,7 +97,7 @@ function tk(T) {
     text:       T?.text     ?? (d ? "#E6EDF3" : "#334155"),
     textMain:   T?.text     ?? (d ? "#e2e8f0" : "#1a202c"),
     textMuted:  T?.textMuted ?? (d ? "#8b949e" : "#64748b"),
-    textFaint:  T?.textFaint ?? (d ? "rgba(255,255,255,0.30)" : "#a0aec0"),
+    textFaint:  T?.textFaint ?? (d ? "#8B949E" : "#64748B"),
     textSub:    d ? "#8B949E"               : "#475569",
     ghostHover: d ? "rgba(255,255,255,0.06)" : "#F1F5F9",
     overlay:    d ? "rgba(0,0,0,0.55)"       : "rgba(15,23,42,0.40)",

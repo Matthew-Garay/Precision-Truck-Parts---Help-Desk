@@ -124,7 +124,7 @@ export default function Modal({
   const border     = isDark ? "rgba(255,255,255,0.07)" : "#e8ecf0";
   const textMain   = T?.text     ?? (isDark ? "#e2e8f0" : "#1a202c");
   const textMuted  = T?.textMuted ?? (isDark ? "#8b949e" : "#64748b");
-  const textFaint  = T?.textFaint ?? (isDark ? "rgba(255,255,255,0.30)" : "#a0aec0");
+  const textFaint  = T?.textFaint ?? (isDark ? "#8B949E" : "#64748B");
   const bodyColor  = T?.text     ?? (isDark ? "#e6edf3" : "#334155");
   const overlayBg  = isDark ? "rgba(0,0,0,0.55)" : "rgba(15,23,42,0.40)";
 

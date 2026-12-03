@@ -31,18 +31,18 @@ export function SupplyRow({ supply, isAdded, onAdd, animatingId, T, onDetail }) 
       </td>
       <td className="px-3 py-1.5">
         <div className="flex flex-col gap-0">
-          <span className="text-[9px] font-mono select-all" style={{ color: T.textFaint }}>
+          <span className="text-[0.5625rem] font-mono select-all" style={{ color: T.textFaint }}>
             #{String(supply.id_insumo).padStart(4, "0")}
           </span>
           <button
             onClick={() => onDetail(supply)}
-            className="text-[10px] font-semibold leading-tight text-left hover:underline"
+            className="text-[0.625rem] font-semibold leading-tight text-left hover:underline"
             style={{ color: T.text, background: "none", border: "none", padding: 0, cursor: "pointer" }}
           >
             {supply.nombre}
           </button>
           {(supply.marca || supply.modelo) && (
-            <span className="text-[9px]" style={{ color: T.textFaint }}>
+            <span className="text-[0.5625rem]" style={{ color: T.textFaint }}>
               {[supply.marca, supply.modelo].filter(Boolean).join(" · ")}
             </span>
           )}
@@ -51,26 +51,26 @@ export function SupplyRow({ supply, isAdded, onAdd, animatingId, T, onDetail }) 
 
       <td className="px-3 py-1.5 pr-col-categoria">
         {supply.nombre_categoria ? (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold"
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.5625rem] font-semibold"
             style={{ background: T.surfaceAlt, color: T.textMuted, border: `1px solid ${T.border}` }}>
             <Tag size={8} />
             {supply.nombre_categoria}
           </span>
         ) : (
-          <span className="text-[9px]" style={{ color: T.textFaint }}>—</span>
+          <span className="text-[0.5625rem]" style={{ color: T.textFaint }}>—</span>
         )}
       </td>
 
       <td className="px-3 py-1.5">
         {isAdded ? (
           <button onClick={() => onAdd(supply.id_insumo)}
-            className="px-2.5 py-1 rounded text-[9px] font-bold transition-colors"
+            className="px-2.5 py-1 rounded text-[0.5625rem] font-bold transition-colors"
             style={{ background: T.isDark ? "rgba(37,99,235,0.15)" : "#eff6ff", color: "#3b82f6", border: "1px solid rgba(59,130,246,0.3)" }}>
             + Agregar otro
           </button>
         ) : (
           <button onClick={() => onAdd(supply.id_insumo)}
-            className={`px-2.5 py-1 rounded text-[9px] font-bold transition-all active:scale-95 ${isAnimating ? "animate-slide-out" : ""}`}
+            className={`px-2.5 py-1 rounded text-[0.5625rem] font-bold transition-all active:scale-95 ${isAnimating ? "animate-slide-out" : ""}`}
             style={{ background: "#2563eb", color: "#fff", border: "none" }}>
             <span className="flex items-center gap-1"><Plus size={11} /> Agregar</span>
           </button>
@@ -107,8 +107,8 @@ export function RequestItem({ supply, quantity, onRemove, onChangeQty, esUltimo 
           : <Package size={12} style={{ color: "#3b82f6" }} />}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-semibold truncate leading-tight" style={{ color: T.text }}>{supply.nombre}</p>
-        <p className="text-[9px] font-mono" style={{ color: T.textFaint }}>
+        <p className="text-[0.625rem] font-semibold truncate leading-tight" style={{ color: T.text }}>{supply.nombre}</p>
+        <p className="text-[0.5625rem] font-mono" style={{ color: T.textFaint }}>
           #{String(supply.id_insumo).padStart(4, "0")}
         </p>
       </div>
@@ -128,7 +128,7 @@ export function RequestItem({ supply, quantity, onRemove, onChangeQty, esUltimo 
           onChange={e => { editing.current = true; setLocalVal(e.target.value.replace(/[^0-9]/g, "")); }}
           onBlur={commit}
           onKeyDown={e => { if (e.key === "Enter") e.target.blur(); }}
-          className="text-[10px] font-black text-center rounded outline-none"
+          className="text-[0.625rem] font-black text-center rounded outline-none"
           style={{ width: "28px", background: T.surfaceAlt, border: `1px solid ${T.border}`, color: T.text, padding: "1px 2px" }}
         />
         <button onClick={() => onChangeQty(supply.id_insumo, quantity + 1)}

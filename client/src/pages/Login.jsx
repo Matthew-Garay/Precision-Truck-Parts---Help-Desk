@@ -342,7 +342,7 @@ export default function Login({ onLogin }) {
                 {/* Error */}
                 {error && (
                   <div key={error} id="login-error" role="alert"
-                    className="rounded-lg px-2.5 py-1.5 text-[10px] font-semibold flex items-center gap-1.5"
+                    className="rounded-lg px-2.5 py-1.5 text-[0.625rem] font-semibold flex items-center gap-1.5"
                     style={{ background: "#fee2e2", color: "#dc2626", border: "1px solid #fca5a5" }}>
                     <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                       <circle cx="7" cy="7" r="6" stroke="#dc2626" strokeWidth="1.5"/>
@@ -362,8 +362,8 @@ export default function Login({ onLogin }) {
                 {inactivo && (
                   <div role="alert" className="rounded-lg px-2.5 py-2 flex flex-col gap-0.5"
                     style={{ background: "#fefce8", border: "1px solid #fde047" }}>
-                    <p className="text-[10px] font-black" style={{ color: "#854d0e" }}>Cuenta desactivada</p>
-                    <p className="text-[9px]" style={{ color: "#a16207" }}>
+                    <p className="text-[0.625rem] font-black" style={{ color: "#854d0e" }}>Cuenta desactivada</p>
+                    <p className="text-[0.5625rem]" style={{ color: "#a16207" }}>
                       Contacta al administrador para reactivarla.
                     </p>
                   </div>

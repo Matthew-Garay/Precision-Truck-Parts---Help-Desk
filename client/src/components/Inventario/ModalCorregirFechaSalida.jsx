@@ -62,22 +62,22 @@ export default function ModalCorregirFechaSalida({ salida, T, onClose, onGuardad
     }
   };
 
-  const campo = { padding: 8, borderRadius: 6, fontSize: 13, border: `1px solid ${T.border}`, background: T.bg, color: T.text };
-  const etiqueta = { display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontWeight: 700, color: T.textMuted };
+  const campo = { padding: 8, borderRadius: 6, fontSize: "0.8125rem", border: `1px solid ${T.border}`, background: T.bg, color: T.text };
+  const etiqueta = { display: "flex", flexDirection: "column", gap: 4, fontSize: "0.6875rem", fontWeight: 700, color: T.textMuted };
 
   return (
     <Modal T={T} title={`Corregir fecha de ${salida.folio}`} subtitle="Salida interna"
       icon={<CalendarClock size={15} />} loading={guardando} confirmLabel="Guardar fecha"
       onClose={() => !guardando && onClose()} onConfirm={guardar}>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <p style={{ margin: 0, fontSize: 13, color: T.text }}>
+        <p style={{ margin: 0, fontSize: "0.8125rem", color: T.text }}>
           Fecha registrada: <b>{fechaHora(salida.fecha)}</b>
         </p>
         <label style={etiqueta}>
           FECHA CORRECTA
           <input type="date" value={fecha} min={min} max={max} onChange={e => setFecha(e.target.value)} style={campo} />
         </label>
-        <p style={{ margin: 0, fontSize: 11, color: T.textMuted }}>
+        <p style={{ margin: 0, fontSize: "0.6875rem", color: T.textMuted }}>
           Se conserva la hora. La fecha debe quedar en el mismo mes del folio
           {fol ? ` (${fol[2]}/${fol[1]})` : ""}; si la salida fue en otro mes, anúlala y captúrala de nuevo.
         </p>
@@ -89,13 +89,13 @@ export default function ModalCorregirFechaSalida({ salida, T, onClose, onGuardad
         </label>
 
         <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 8 }}>
-          <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 700, color: T.textMuted }}>CORRECCIONES ANTERIORES</p>
+          <p style={{ margin: "0 0 6px", fontSize: "0.6875rem", fontWeight: 700, color: T.textMuted }}>CORRECCIONES ANTERIORES</p>
           {cambios === null ? (
-            <p style={{ margin: 0, fontSize: 12, color: T.textFaint }}>Cargando…</p>
+            <p style={{ margin: 0, fontSize: "0.75rem", color: T.textFaint }}>Cargando…</p>
           ) : cambios.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 12, color: T.textFaint }}>Esta salida no se ha corregido antes.</p>
+            <p style={{ margin: 0, fontSize: "0.75rem", color: T.textFaint }}>Esta salida no se ha corregido antes.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: T.text, maxHeight: 120, overflowY: "auto" }}>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.75rem", color: T.text, maxHeight: 120, overflowY: "auto" }}>
               {cambios.map(c => (
                 <li key={c.id_cambio} style={{ marginBottom: 4 }}>
                   <b>{c.valor_anterior} → {c.valor_nuevo}</b>

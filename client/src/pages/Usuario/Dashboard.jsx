@@ -111,7 +111,7 @@ function SidebarContent({ T, activo, onNavigate, onClose, onLogout }) {
               {item.label}
             </span>
             {item.pronto && (
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full flex-shrink-0"
+              <span className="text-[0.5625rem] font-black px-1.5 py-0.5 rounded-full flex-shrink-0"
                 style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.45)", letterSpacing: "0.05em" }}>
                 PRONTO
               </span>
@@ -328,7 +328,7 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
         <header className="flex-shrink-0 z-30 flex items-center justify-between px-3 md:px-5"
           style={{ background: T.surface, borderBottom: `1px solid ${T.border}`, height: "var(--header-h)", boxShadow: `0 1px 4px rgba(0,0,0,0.05)` }}>
           {errorRed && (
-            <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-center gap-2 py-1.5 text-[11px] font-bold"
+            <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-center gap-2 py-1.5 text-[0.6875rem] font-bold"
               style={{ background:"#dc2626", color:"#fff" }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 8v4m0 4h.01" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/><circle cx="12" cy="12" r="9" stroke="#fff" strokeWidth="2"/></svg>
               <span className="hidden sm:inline">Sin conexión con el servidor -</span> datos desactualizados
@@ -351,16 +351,16 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
             <div className="flex flex-col justify-center min-w-0">
               <div className="flex items-center gap-2">
                 <div className="w-0.5 h-5 rounded-full flex-shrink-0" style={{ background: `linear-gradient(180deg, ${T.orange}, #ffb347)` }} />
-                <h1 className="text-[12px] sm:text-[13px] font-black tracking-tight truncate" style={{ color: T.text }}>{tituloHeader}</h1>
+                <h1 className="text-[0.75rem] sm:text-[0.8125rem] font-black tracking-tight truncate" style={{ color: T.text }}>{tituloHeader}</h1>
               </div>
-              <p className="hidden sm:block text-[9px] font-medium ml-3 truncate" style={{ color: T.textMuted }}>
+              <p className="hidden sm:block text-[0.5625rem] font-medium ml-3 truncate" style={{ color: T.textMuted }}>
                 {NAV[activoIdx]?.label || 'Dashboard'}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {ultimaActualizacion && !errorRed && (
-              <span className="hidden md:flex items-center gap-1 text-[9px] px-2 py-1 rounded-lg"
+              <span className="hidden md:flex items-center gap-1 text-[0.5625rem] px-2 py-1 rounded-lg"
                 style={{ color: T.textFaint, background: T.surfaceAlt, border: `1px solid ${T.border}` }}>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#16a34a" }}/>
                 {ultimaActualizacion.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
@@ -379,7 +379,7 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
               onClickNotif={onClickNotif}
             />
             <button onClick={() => onNavigate('/usuario/nuevo')}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold text-white hover:brightness-110 active:scale-95 transition-all"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[0.6875rem] font-bold text-white hover:brightness-110 active:scale-95 transition-all"
               style={{ background: `linear-gradient(135deg, ${T.orange}, #d97400)`, boxShadow: "0 4px 14px rgba(244,121,32,0.4)" }}>
               <Plus size={14} strokeWidth={2.5} />
               <span className="hidden sm:inline">Nuevo Reporte</span>
@@ -389,7 +389,7 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
         </header>
 
         <div className="flex-1 min-h-0" style={{ background: T.bg, overflow: activoIdx === 2 && !ticketVer && !solicitudVer ? "hidden" : "auto", scrollBehavior: "smooth", overscrollBehavior: "contain" }}>
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-[12px] font-semibold" style={{ color: T.textMuted }}>Cargando…</div>}>
+          <Suspense fallback={<div className="flex items-center justify-center py-20 text-[0.75rem] font-semibold" style={{ color: T.textMuted }}>Cargando…</div>}>
           {ticketVer ? (
             <VistaTicket T={T} ticket={ticketVer} onVolver={volverDeTicket} usuario={usuario} />
           ) : solicitudVer ? (

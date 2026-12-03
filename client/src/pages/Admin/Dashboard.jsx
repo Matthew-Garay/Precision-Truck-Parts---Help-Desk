@@ -132,7 +132,7 @@ function DashboardContent({ T, usuario, tickets = [], solicitudes = [], metricas
           {/* Reporte imprimible para dirección (ventana pequeña, como los demás reportes) */}
           <button
             onClick={() => window.open(`/print/indicadores?mes=${hoyISO().slice(0, 7)}`, "_blank", "width=1200,height=800")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all hover:brightness-110 active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all hover:brightness-110 active:scale-95"
             style={{ background: "rgba(244,121,32,0.10)", color: T.orange, border: "1px solid rgba(244,121,32,0.25)" }}
             title="Tickets, tiempos, meta de 2 días y consumo de insumos del mes, listo para imprimir">
             <BarChart3 size={13} /> Reporte mensual para dirección
@@ -328,7 +328,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
           style={{ background: T.surface, borderBottom: `1px solid ${T.border}`, height: "var(--header-h)", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}
         >
           {errorRed && (
-            <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-center gap-2 py-1 text-[11px] font-bold"
+            <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-center gap-2 py-1 text-[0.6875rem] font-bold"
               style={{ background: "#dc2626", color: "#fff" }}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 8v4m0 4h.01" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/><circle cx="12" cy="12" r="9" stroke="#fff" strokeWidth="2"/></svg>
               <span className="hidden sm:inline">Sin conexión con el servidor -</span> datos desactualizados
@@ -347,11 +347,11 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
             <div className="flex flex-col justify-center min-w-0">
               <div className="flex items-center gap-2">
                 <div className="w-0.5 h-5 rounded-full flex-shrink-0" style={{ background: `linear-gradient(180deg,${T.orange},#ffb347)` }} />
-                <h1 className="text-[12px] sm:text-[13px] font-black tracking-tight truncate" style={{ color: T.text }}>
+                <h1 className="text-[0.75rem] sm:text-[0.8125rem] font-black tracking-tight truncate" style={{ color: T.text }}>
                   {tituloHeader}
                 </h1>
               </div>
-              <p className="hidden sm:block text-[9px] font-medium ml-3 truncate" style={{ color: T.textMuted }}>
+              <p className="hidden sm:block text-[0.5625rem] font-medium ml-3 truncate" style={{ color: T.textMuted }}>
                 Panel de Administración
               </p>
             </div>
@@ -360,7 +360,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
           {/* Derecha: hora + modo + campana */}
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {ultimaActualizacion && !errorRed && (
-              <span className="hidden xl:flex items-center gap-1 text-[9px] px-2 py-1 rounded-lg"
+              <span className="hidden xl:flex items-center gap-1 text-[0.5625rem] px-2 py-1 rounded-lg"
                 style={{ color: T.textFaint, background: T.surfaceAlt, border: `1px solid ${T.border}` }}>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#16a34a" }}/>
                 {ultimaActualizacion.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
@@ -384,7 +384,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
         </header>
 
         <div className="flex-1 min-h-0 overflow-hidden">
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-[12px] font-semibold" style={{ color: T.textMuted }}>Cargando…</div>}>
+          <Suspense fallback={<div className="flex items-center justify-center py-20 text-[0.75rem] font-semibold" style={{ color: T.textMuted }}>Cargando…</div>}>
           {ticketVer ? (
             <div className="h-full overflow-y-auto"><VistaTicket T={T} ticket={ticketVer} onVolver={() => { setTicketVer(null); cargarTickets(); }} esAdmin usuario={usuario} /></div>
           ) : solicitudVer ? (
@@ -411,8 +411,8 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
                 style={{ background: T.surfaceAlt, border: `1px solid ${T.border}` }}>
                 {(() => { const Icon = NAV[activo]?.icon; return Icon ? <Icon size={24} style={{ color: T.textFaint }} /> : null; })()}
               </div>
-              <p className="text-[12px] font-bold" style={{ color: T.textMuted }}>{NAV[activo]?.label}</p>
-              <p className="text-[11px]" style={{ color: T.textFaint }}>Módulo en desarrollo</p>
+              <p className="text-[0.75rem] font-bold" style={{ color: T.textMuted }}>{NAV[activo]?.label}</p>
+              <p className="text-[0.6875rem]" style={{ color: T.textFaint }}>Módulo en desarrollo</p>
             </div>
           )}
           </Suspense>

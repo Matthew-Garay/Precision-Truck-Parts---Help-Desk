@@ -55,7 +55,7 @@ export default function ModalReporte({ T, admins = [], onClose, onGenerar, gener
   const border     = isDark ? "rgba(255,255,255,0.07)" : "#e8ecf0";
   const textMain   = T?.text      ?? (isDark ? "#e2e8f0" : "#1a202c");
   const textMuted  = T?.textMuted ?? (isDark ? "#8b949e" : "#64748b");
-  const textFaint  = T?.textFaint ?? (isDark ? "rgba(255,255,255,0.25)" : "#a0aec0");
+  const textFaint  = T?.textFaint ?? (isDark ? "#8B949E" : "#64748B");
 
   useEffect(() => {
     const fn = (e) => { if (e.key === "Escape") onClose(); };

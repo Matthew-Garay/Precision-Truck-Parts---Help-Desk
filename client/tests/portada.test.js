@@ -1,13 +1,15 @@
 import { describe, test, expect } from "vitest";
-import { claveDePortada } from "../src/hooks/use-pdf-cover.js";
+import { portadaUrl } from "../src/hooks/use-pdf-cover.js";
 
-describe("clave de la portada de un manual", () => {
-  test("no depende del token de sesión", () => {
-    const sinToken = claveDePortada("/storage/Manuales/guia.pdf");
-    const conToken = claveDePortada("/storage/Manuales/guia.pdf?t=eyJhbGciOi.abc.def");
-    expect(conToken).toBe(sinToken);
+// Las portadas viven en el servidor (storage/Manuales/portadas). La sesión va en
+// la cookie httpOnly, así que la URL no lleva token.
+describe("URL de la portada de un manual", () => {
+  test("no lleva token en la URL", () => {
+    expect(portadaUrl("/storage/Manuales/portadas/1.jpg")).toBe("/storage/Manuales/portadas/1.jpg");
+    expect(portadaUrl("/storage/Manuales/portadas/1.jpg")).not.toContain("?t=");
   });
-  test("cambia cuando cambia el archivo", () => {
-    expect(claveDePortada("/storage/Manuales/a.pdf")).not.toBe(claveDePortada("/storage/Manuales/b.pdf"));
+  test("sin portada devuelve null (la tarjeta muestra el ícono)", () => {
+    expect(portadaUrl(null)).toBeNull();
+    expect(portadaUrl(undefined)).toBeNull();
   });
 });

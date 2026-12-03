@@ -48,12 +48,12 @@ export function HistorialCambios({ T, id_ticket }) {
         style={{ ...hdr, borderRadius: abierto ? "16px 16px 0 0" : "16px", cursor: "pointer", background: "transparent" }}>
         <div className="flex items-center gap-2.5">
           <div className="w-1 h-4 rounded-full flex-shrink-0" style={{ background: "#8b5cf6" }} />
-          <p className="text-[9px] font-semibold uppercase tracking-[0.12em]"
+          <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.12em]"
             style={{ color: T.textFaint }}>Historial de cambios</p>
         </div>
         <div className="flex items-center gap-2">
           {items.length > 0 && (
-            <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full"
+            <span className="text-[0.5625rem] font-semibold px-2 py-0.5 rounded-full"
               style={{ background: isDark ? "rgba(139,92,246,0.15)" : "#f5f3ff", color: "#8b5cf6", border: "1px solid rgba(139,92,246,0.25)" }}>
               {items.length}
             </span>
@@ -73,7 +73,7 @@ export function HistorialCambios({ T, id_ticket }) {
                 stroke="#8b5cf6" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
             </div>
           ) : items.length === 0 ? (
-            <p className="text-[11px] text-center py-4" style={{ color: T.textFaint }}>Sin cambios registrados</p>
+            <p className="text-[0.6875rem] text-center py-4" style={{ color: T.textFaint }}>Sin cambios registrados</p>
           ) : (
             <div className="flex flex-col gap-2">
               {items.map((item) => (
@@ -81,16 +81,16 @@ export function HistorialCambios({ T, id_ticket }) {
                   <div className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0" style={{ background: "#8b5cf6" }} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[9px] font-black uppercase tracking-wider"
+                      <span className="text-[0.5625rem] font-black uppercase tracking-wider"
                         style={{ color: "#8b5cf6" }}>
                         {CAMPO_LABEL[item.campo_cambiado] ?? item.campo_cambiado}
                       </span>
-                      <span className="text-[9px]" style={{ color: T.textFaint }}>{fmt(item.fecha_cambio)}</span>
-                      <span className="text-[9px] font-medium" style={{ color: T.textMuted }}>por {item.nombre_empleado}</span>
+                      <span className="text-[0.5625rem]" style={{ color: T.textFaint }}>{fmt(item.fecha_cambio)}</span>
+                      <span className="text-[0.5625rem] font-medium" style={{ color: T.textMuted }}>por {item.nombre_empleado}</span>
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                       {item.valor_anterior && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-md line-through"
+                        <span className="text-[0.625rem] px-2 py-0.5 rounded-md line-through"
                           style={{ background: isDark ? "rgba(220,38,38,0.1)" : "#fef2f2", color: "#dc2626" }}>
                           {item.valor_anterior}
                         </span>
@@ -101,7 +101,7 @@ export function HistorialCambios({ T, id_ticket }) {
                         </svg>
                       )}
                       {item.valor_nuevo && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-md font-semibold"
+                        <span className="text-[0.625rem] px-2 py-0.5 rounded-md font-semibold"
                           style={{ background: isDark ? "rgba(22,163,74,0.1)" : "#f0fdf4", color: "#16a34a" }}>
                           {item.campo_cambiado === "comentarios"
                             ? (item.valor_nuevo.length > 60 ? item.valor_nuevo.slice(0, 60) + "…" : item.valor_nuevo)

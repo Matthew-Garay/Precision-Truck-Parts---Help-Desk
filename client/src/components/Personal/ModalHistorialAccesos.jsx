@@ -106,13 +106,13 @@ export function ModalHistorial({ T, isDark, empleado, onCerrar }) {
         <div style={{ padding: "16px 18px", overflowY: "auto", flex: 1, minHeight: 0 }}>
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
             <Field label="Desde" textFaint={tk.textFaint}>
-              <input type="date" id="desde" value={desde} onChange={e => setDesde(e.target.value)} style={{ ...inp, width: "140px" }} />
+              <input type="date" id="desde" value={desde} onChange={e => setDesde(e.target.value)} style={{ ...inp, width: "100%", maxWidth: "140px", minWidth: 0 }} />
             </Field>
             <Field label="Hasta" textFaint={tk.textFaint}>
-              <input type="date" id="hasta" value={hasta} onChange={e => setHasta(e.target.value)} style={{ ...inp, width: "140px" }} />
+              <input type="date" id="hasta" value={hasta} onChange={e => setHasta(e.target.value)} style={{ ...inp, width: "100%", maxWidth: "140px", minWidth: 0 }} />
             </Field>
             <Field label="Tipo" textFaint={tk.textFaint}>
-              <select id="tipoFiltro" value={tipoFiltro} onChange={e => setTipoFiltro(e.target.value)} style={{ ...inp, width: "150px", cursor: "pointer" }}>
+              <select id="tipoFiltro" value={tipoFiltro} onChange={e => setTipoFiltro(e.target.value)} style={{ ...inp, width: "100%", maxWidth: "150px", minWidth: 0, cursor: "pointer" }}>
                 <option value="todos">Todos</option>
                 <option value="con_salida">Con salida</option>
                 <option value="sin_salida">Sin salida</option>
