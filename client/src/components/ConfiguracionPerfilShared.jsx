@@ -127,7 +127,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
         .then(emp => {
           if (!emp?.id_empleado) return;
           setPerfil(prev => {
-            const next = { ...prev, num_empleado: emp.num_empleado, nombre: emp.nombre, ap_paterno: emp.ap_paterno, ap_materno: emp.ap_materno || "", email: emp.email, departamento: emp.nombre_departamento, nombre_sucursal: emp.nombre_sucursal || null };
+            const next = { ...prev, num_empleado: emp.num_empleado, nombre: emp.nombre, ap_paterno: emp.ap_paterno, ap_materno: emp.ap_materno || "", email: emp.email, departamento: emp.nombre_departamento, nombre_sucursal: emp.nombre_sucursal || null, nombre_direccion: emp.nombre_direccion || null };
             if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
             setNombre(emp.nombre       || "");
             setApPaterno(emp.ap_paterno || "");
@@ -179,7 +179,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   return (
     <>
     <div className="overflow-y-auto" style={{ background: T.bg }}>
-      <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-5">
+      <div className="max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5">
 
         {/* -- BANNER PERFIL -- */}
         <div className="rounded-2xl overflow-hidden" style={card}>
@@ -198,7 +198,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-0" style={{ borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : T.border}` }}>
-            {[{ label: "Número", val: perfil.num_empleado || "-" }, { label: "Puesto", val: perfil.departamento || "-" }, { label: "Sucursal", val: perfil.nombre_sucursal || "-" }]
+            {[{ label: "Número", val: perfil.num_empleado || "-" }, { label: "Puesto", val: perfil.departamento || "-" }, { label: "Sucursal", val: perfil.nombre_sucursal || "-" }, { label: "Dirección", val: perfil.nombre_direccion || "-" }]
               .map(({ label, val }, i) => (
                 <div key={label} className="px-4 py-3" style={{ borderRight: i < 3 ? `1px solid ${isDark ? "rgba(255,255,255,0.06)" : T.border}` : "none" }}>
                   <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: T.textFaint }}>{label}</p>
@@ -207,6 +207,9 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               ))}
           </div>
         </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div className="flex flex-col gap-5">
 
         {/* -- DATOS PERSONALES -- */}
         <div className="rounded-xl overflow-hidden" style={card}>
@@ -381,6 +384,9 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
           </div>
         </div>
 
+        </div>
+        <div className="flex flex-col gap-5">
+
         {/* -- HISTORIAL DE ACCESOS -- */}
         <div className="rounded-xl overflow-hidden" style={card}>
           <div className="px-5 py-3 flex flex-wrap items-center gap-2" style={hdr}>
@@ -455,6 +461,8 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               </p>
             )}
           </div>
+        </div>
+        </div>
         </div>
 
         <div className="pb-2" />

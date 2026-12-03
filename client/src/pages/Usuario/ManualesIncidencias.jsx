@@ -97,7 +97,7 @@ function PdfThumb({ portada, isDark }) {
       overflow: "hidden",
     }}>
       {imgSrc ? (
-        <img src={imgSrc} alt="portada" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        <img src={imgSrc} alt="portada" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       ) : loading ? (
         <div style={{
           position: "absolute", inset: 0,

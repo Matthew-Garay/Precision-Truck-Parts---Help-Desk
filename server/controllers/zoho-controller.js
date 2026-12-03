@@ -44,24 +44,30 @@ const zohoCfg = (req) => {
   // así que `resolverRedirectUri` filtra contra ZOHO_REDIRECT_URIS.
   const registradas = String(process.env.ZOHO_REDIRECT_URIS || process.env.ZOHO_REDIRECT_URI || "")
     .split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
+  const redirectUri = resolverRedirectUri(req, registradas);
   return {
     clientId:     process.env.ZOHO_CLIENT_ID     || "",
     clientSecret: process.env.ZOHO_CLIENT_SECRET || "",
     accountsUrl,
-    redirectUri:  resolverRedirectUri(req, registradas),
+    redirectUri,
     redirectUris: registradas,
     scopes:       process.env.ZOHO_SCOPES        || "openid,email,profile",
-    appUrl:       resolverAppUrl(req),
+    appUrl:       resolverAppUrl(redirectUri),
   };
 };
 
 /**
- * Resuelve la URL pública del frontend.
- * SIEMPRE devuelve la canónica del .env (APP_URL → puerto 5173 en dev).
- * No se usa el Host del request porque en el callback el Host es el del
- * backend (:3001) y redirigir ahí rompe con `Cannot GET /login/zoho`.
+ * Resuelve la URL a la que vuelve el navegador tras Zoho.
+ * Debe ser el MISMO origen por el que entró el usuario (el del redirect_uri
+ * elegido): ahí se guardó la cookie de sesión. Si se usara APP_URL fijo, con
+ * otro host (localhost, otra IP de la LAN) la cookie quedaría en un origen
+ * distinto y todas las peticiones responderían 401.
+ * Sin redirect_uri válido cae a APP_URL (el .env).
  */
-function resolverAppUrl(_req) {
+function resolverAppUrl(redirectUri) {
+  try {
+    if (redirectUri) return new URL(redirectUri).origin;
+  } catch { /* redirect_uri malformado: se usa APP_URL */ }
   if (process.env.APP_URL) {
     return process.env.APP_URL.replace(/\/+$/, "");
   }

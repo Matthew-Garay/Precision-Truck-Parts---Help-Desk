@@ -285,7 +285,7 @@ function PdfThumb({ portada, isDark }) {
   return (
     <div ref={ref} style={{ height: 130, background: isDark ? "#0f1117" : "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, position: "relative", borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : SLATE[100]}`, overflow: "hidden" }}>
       {imgSrc ? (
-        <img src={imgSrc} alt="portada" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        <img src={imgSrc} alt="portada" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       ) : loading ? (
         <div style={{ position: "absolute", inset: 0, background: isDark ? "linear-gradient(90deg,#1e2535 25%,#252d42 50%,#1e2535 75%)" : "linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)", backgroundSize: "200% 100%", animation: "shimmer 1.2s infinite linear" }} />
       ) : (

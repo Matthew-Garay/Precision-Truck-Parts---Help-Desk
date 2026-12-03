@@ -24,8 +24,8 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 
 import {
-  X, ArrowUpFromLine, Plus, Trash2, Printer, Search, MapPin,
-  User, Building2, CheckCircle2,
+  X, ArrowUpFromLine, Plus, Trash2, Search,
+  User, Building2,
 } from "lucide-react";
 import { apiFetch, API_ROUTES } from '../../services/api-client.js';
 import { useToast } from '../Feedback.jsx';
@@ -273,7 +273,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
           {/* Insumos: "Insumo 1", "Insumo 2"… con foto */}
           <section>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain }}>
+              <span style={{ fontSize: FS.secundario, fontWeight: 700, color: textMain }}>
                 Insumos
               </span>
               <span style={{ fontSize: FS.secundario, color: textMuted, fontVariantNumeric: "tabular-nums" }}>
@@ -385,7 +385,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
           {/* Quién solicita: lista + buscador con filtros */}
           <section>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain }}>
+              <span style={{ fontSize: FS.secundario, fontWeight: 700, color: textMain }}>
                 Quién solicita
               </span>
               <button type="button" onClick={() => setBuscandoPersona(true)}
@@ -417,7 +417,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
 
           {/* Ruta del material + fecha con hora */}
           <section>
-            <div style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
+            <div style={{ fontSize: FS.secundario, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
               Ruta y fecha
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
@@ -458,7 +458,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
 
           {/* Justificación + prioridad (igual que el formulario del usuario) */}
           <section>
-            <div style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
+            <div style={{ fontSize: FS.secundario, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
               Justificación
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: "10px" }}>

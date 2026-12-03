@@ -103,10 +103,12 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
               e.email, e.estatus, e.id_rol, e.id_departamento,
-              e.id_sucursal, e.eliminado, d.nombre_departamento, s.nombre_sucursal
+              e.id_sucursal, e.id_direccion, e.eliminado,
+              d.nombre_departamento, s.nombre_sucursal, di.nombre_direccion
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
+       LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        WHERE e.id_empleado = ? LIMIT 1`,
       [id]
     );
@@ -268,6 +270,78 @@ const Empleado = {
     const nombre = row?.nombre_completo ?? "Soporte técnico";
     cache.set(key, nombre, TTL_NOMBRE);
     return nombre;
+  },
+
+  getRoles: async () => {
+    const hit = cache.get("cat:roles");
+    if (hit) return hit;
+    const [rows] = await pool.query(`SELECT id_rol, nombre_rol FROM rol ORDER BY id_rol ASC`);
+    cache.set("cat:roles", rows, TTL_CATALOGO);
+    return rows;
+  },
+
+  updateAdmin: async (id, campos) => {
+    const { nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal, estatus, password, num_empleado } = campos;
+    // Dirección: se actualiza aparte (null la quita) solo si el campo viene en la petición.
+    if (Object.prototype.hasOwnProperty.call(campos, "id_direccion"))
+      await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [campos.id_direccion ?? null, id]);
+    // id_sucursal y num_empleado pueden ser null (quitar valor) o un valor,
+    // pero si no vienen en campos no se tocan. COALESCE no sirve para limpiar
+    // porque COALESCE(NULL, actual) conserva el actual; por eso se usa
+    // asignación directa (= ?) cuando el campo sí fue enviado.
+    const sucursalEnviada = Object.prototype.hasOwnProperty.call(campos, "id_sucursal");
+    const numEnviado = Object.prototype.hasOwnProperty.call(campos, "num_empleado");
+    const setNum = numEnviado ? "num_empleado     = ?," : "num_empleado     = COALESCE(?, num_empleado),";
+    const paramsNum = numEnviado ? (num_empleado ?? null) : (num_empleado ?? null);
+    if (sucursalEnviada) {
+      await pool.query(
+        `UPDATE empleado
+         SET ${setNum}
+             nombre          = COALESCE(?, nombre),
+             ap_paterno      = COALESCE(?, ap_paterno),
+             ap_materno      = COALESCE(?, ap_materno),
+             email           = COALESCE(?, email),
+             id_rol          = COALESCE(?, id_rol),
+             id_departamento = COALESCE(?, id_departamento),
+             id_sucursal     = ?,
+             estatus         = COALESCE(?, estatus),
+             password        = COALESCE(?, password)
+         WHERE id_empleado = ?`,
+        [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
+         id_rol ?? null, id_departamento ?? null, id_sucursal ?? null,
+         estatus ?? null, password ?? null, id]
+      );
+    } else {
+      await pool.query(
+        `UPDATE empleado
+         SET ${setNum}
+             nombre          = COALESCE(?, nombre),
+             ap_paterno      = COALESCE(?, ap_paterno),
+             ap_materno      = COALESCE(?, ap_materno),
+             email           = COALESCE(?, email),
+             id_rol          = COALESCE(?, id_rol),
+             id_departamento = COALESCE(?, id_departamento),
+             estatus         = COALESCE(?, estatus),
+             password        = COALESCE(?, password)
+         WHERE id_empleado = ?`,
+        [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
+         id_rol ?? null, id_departamento ?? null,
+         estatus ?? null, password ?? null, id]
+      );
+    }
+    cache.delMany(["empleados:all", `empleado:nombre:${id}`]);
+  },
+
+  crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, id_direccion }) => {
+    const ne = typeof num_empleado === "string" ? num_empleado.trim() : num_empleado;
+    const [result] = await pool.query(
+      `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, estatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Activo')`,
+      [ne || null, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal ?? null]
+    );
+    if (id_direccion) await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [id_direccion, result.insertId]);
+    cache.del("empleados:all");
+    return result.insertId;
   },
 
   getDepartamentos: async () => {

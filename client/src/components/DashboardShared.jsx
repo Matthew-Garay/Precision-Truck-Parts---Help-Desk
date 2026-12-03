@@ -893,7 +893,7 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
             style={{ background: isDark ? "rgba(22,163,74,0.08)" : "#f0fdf4", border: `1px solid ${isDark ? "rgba(22,163,74,0.2)" : "#bbf7d0"}` }}>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[9px] font-semibold" style={{ color: T.textMuted }}>Tasa de resolución</span>
-              <span className="text-[12px] font-black" style={{ color: "#16a34a" }}>{tasaRes}%</span>
+              <span className="text-[12px] font-black" style={{ color: "#16a34a" }}>{total > 0 ? `${tasaRes}%` : "—"}</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden" style={{ background: isDark ? "rgba(255,255,255,0.08)" : "#dcfce7" }}>
               <div className="h-full rounded-full transition-all duration-700"
