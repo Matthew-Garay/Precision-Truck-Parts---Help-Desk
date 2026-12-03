@@ -116,7 +116,7 @@ function PdfThumb({ portada, isDark }) {
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
         }}>
           <FileText size={18} style={{ color: SLATE[400] }} />
-          <span style={{ fontSize: "7px", fontWeight: 700, color: "#dc2626" }}>PDF</span>
+          <span style={{ fontSize: "calc(7px + var(--fs-boost))", fontWeight: 700, color: "#dc2626" }}>PDF</span>
         </div>
       )}
       <span style={{

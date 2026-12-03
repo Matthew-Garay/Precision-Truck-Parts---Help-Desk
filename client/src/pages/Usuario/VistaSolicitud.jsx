@@ -331,9 +331,9 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
   if (error || !solicitud) return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px" }}>
       <XCircle size={32} style={{ color: "#dc2626" }} />
-      <p className="text-[0.75rem] font-bold" style={valStyle}>{error || "Solicitud no encontrada"}</p>
+      <p className="text-[calc(12px+var(--fs-boost))] font-bold" style={valStyle}>{error || "Solicitud no encontrada"}</p>
       {onBack && (
-        <button onClick={onBack} className="text-[0.6875rem] font-bold px-4 py-2 rounded-xl transition-all hover:brightness-110"
+        <button onClick={onBack} className="text-[calc(11px+var(--fs-boost))] font-bold px-4 py-2 rounded-xl transition-all hover:brightness-110"
           style={{ background: `${orange}15`, color: orange, border: `1px solid ${orange}40` }}>
           ← Regresar
         </button>
@@ -380,7 +380,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
     const win   = window.open(url, "_blank", "width=1200,height=800");
     if (!win) {
       const aviso = document.createElement("div");
-      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;border-left:4px solid #F47920;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
+      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:calc(13px + var(--fs-boost));font-weight:700;border-left:4px solid #F47920;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
       aviso.textContent = "El navegador bloqueó la ventana emergente. Permite las ventanas emergentes e intenta de nuevo.";
       document.body.appendChild(aviso);
       setTimeout(() => aviso.remove(), 5000);
@@ -427,23 +427,23 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               <div className="flex items-center gap-2">
                 {onBack && (
                   <button onClick={onBack}
-                    className="flex items-center gap-1.5 text-[0.6875rem] font-bold px-3 py-1.5 rounded-xl transition-all hover:brightness-110 active:scale-95 flex-shrink-0"
+                    className="flex items-center gap-1.5 text-[calc(11px+var(--fs-boost))] font-bold px-3 py-1.5 rounded-xl transition-all hover:brightness-110 active:scale-95 flex-shrink-0"
                     style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                     <ArrowLeft size={13} /> Volver
                   </button>
                 )}
-                <span className="sm:hidden font-mono text-[0.6875rem] font-black px-2.5 py-1 rounded-xl"
+                <span className="sm:hidden font-mono text-[calc(11px+var(--fs-boost))] font-black px-2.5 py-1 rounded-xl"
                   style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.text, border: `1px solid ${T?.border}` }}>
                   {solicitud.folio_solicitud}
                 </span>
               </div>
 
-              <h1 className="text-[0.75rem] font-black leading-snug flex-1" style={{ color: T?.text }}>
+              <h1 className="text-[calc(12px+var(--fs-boost))] font-black leading-snug flex-1" style={{ color: T?.text }}>
                 Solicitud de Insumos
               </h1>
 
               <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
-                <span className="font-mono text-[0.6875rem] font-black px-2.5 py-1 rounded-xl"
+                <span className="font-mono text-[calc(11px+var(--fs-boost))] font-black px-2.5 py-1 rounded-xl"
                   style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.text, border: `1px solid ${T?.border}` }}>
                   {solicitud.folio_solicitud}
                 </span>
@@ -456,17 +456,17 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
 
             {/* Badges */}
             <div className="flex flex-wrap gap-2">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.625rem] font-bold"
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[calc(10px+var(--fs-boost))] font-bold"
                 style={{ background: prioBg, color: prioMeta.color, border: `1px solid ${prioBrd}` }}>
                 <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: prioMeta.color }} />
                 Prioridad: {solicitud.prioridad}
               </span>
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.625rem] font-bold"
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[calc(10px+var(--fs-boost))] font-bold"
                 style={{ background: estatusBg, color: estatusMeta.color, border: `1px solid ${estatusBrd}` }}>
                 <EstatusIcon size={11} className={solicitud.estatus === "En proceso" ? "animate-spin" : ""} />
                 Estado: {solicitud.estatus || "En proceso"}
               </span>
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.625rem] font-bold"
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[calc(10px+var(--fs-boost))] font-bold"
                 style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                 <Package size={10} />
                 {solicitud.detalle?.length ?? 0} insumo{solicitud.detalle?.length !== 1 ? "s" : ""}
@@ -485,7 +485,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
             <div className="rounded-2xl overflow-hidden" style={card}>
               <div className="px-4 py-2.5 flex items-center gap-2" style={hdr}>
                 <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: orange }} />
-                <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Información del reporte</p>
+                <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Información del reporte</p>
               </div>
               <div className="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 {[
@@ -501,8 +501,8 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       <Icon size={13} style={{ color: orange }} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>{label}</p>
-                      <p className="text-[0.6875rem] font-semibold truncate mt-0.5" style={valStyle}>{val}</p>
+                      <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>{label}</p>
+                      <p className="text-[calc(11px+var(--fs-boost))] font-semibold truncate mt-0.5" style={valStyle}>{val}</p>
                     </div>
                   </div>
                 ))}
@@ -514,14 +514,14 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               <div className="rounded-2xl overflow-hidden" style={card}>
                 <div className="px-4 py-2.5 flex items-center gap-2" style={hdr}>
                   <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: orange }} />
-                  <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Justificación de la solicitud</p>
+                  <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Justificación de la solicitud</p>
                 </div>
                 <div className="px-4 py-3 flex items-start gap-2.5">
                   <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
                     style={{ background: "rgba(244,121,32,0.1)" }}>
                     <FileText size={13} style={{ color: orange }} />
                   </div>
-                  <p className="text-[0.6875rem] leading-relaxed whitespace-pre-line flex-1" style={valStyle}>{justificacion}</p>
+                  <p className="text-[calc(11px+var(--fs-boost))] leading-relaxed whitespace-pre-line flex-1" style={valStyle}>{justificacion}</p>
                 </div>
               </div>
             )}
@@ -532,16 +532,16 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               <div className="px-4 py-2.5 flex items-center justify-between gap-2" style={hdr}>
                 <div className="flex items-center gap-2">
                   <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: orange }} />
-                  <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Ruta del material</p>
+                  <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Ruta del material</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {rutaGuardada && (
-                    <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
+                    <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
                       style={{ background: isDark ? "rgba(22,163,74,0.12)" : "#dcfce7", color: "#16a34a", border: "1px solid rgba(22,163,74,0.3)" }}>
                       <CheckCircle2 size={10} /> Ruta guardada
                     </span>
                   )}
-                  <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+                  <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
                     style={{ background: T?.bg, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                     De dónde → a dónde va
                   </span>
@@ -553,7 +553,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-[1fr_26px_1fr] gap-2 sm:gap-1 sm:items-center">
                       <div>
-                        <p className="text-[0.5625rem] font-black uppercase tracking-widest mb-1" style={labelStyle}>Sale de (origen)</p>
+                        <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1" style={labelStyle}>Sale de (origen)</p>
                         <SelectSucursal value={ruta.origen} sucursales={sucursales} T={T} isDark={isDark}
                           onChange={v => setRuta(prev => ({ ...prev, origen: v }))} />
                       </div>
@@ -561,7 +561,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                         <ArrowRight size={15} style={{ color: orange }} />
                       </div>
                       <div>
-                        <p className="text-[0.5625rem] font-black uppercase tracking-widest mb-1" style={labelStyle}>Llega a (destino)</p>
+                        <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1" style={labelStyle}>Llega a (destino)</p>
                         <SelectSucursal value={ruta.destino} sucursales={sucursales} T={T} isDark={isDark}
                           onChange={v => setRuta(prev => ({ ...prev, destino: v }))} />
                       </div>
@@ -572,7 +572,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       <button
                         onClick={guardarRuta}
                         disabled={guardandoRuta}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.625rem] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[calc(10px+var(--fs-boost))] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
                         style={{ background: `${orange}15`, color: orange, border: `1px solid ${orange}40` }}
                       >
                         <Save size={12} strokeWidth={2.5} />
@@ -581,7 +581,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       
                     </div>
 
-                    <p className="text-[0.5625rem] mt-2.5 flex items-start gap-1.5" style={labelStyle}>
+                    <p className="text-[calc(9px+var(--fs-boost))] mt-2.5 flex items-start gap-1.5" style={labelStyle}>
                       <MapPin size={11} className="flex-shrink-0 mt-0.5" />
                       <span>Elige la ruta antes de aceptar: es obligatoria y se imprime en la hoja de la solicitud.
                         {sucursalSolicitante ? ` El solicitante pertenece a ${sucursalSolicitante}.` : ""}</span>
@@ -590,19 +590,19 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                 ) : (
                   /* CERRADA: la ruta quedó autorizada, solo se consulta y se imprime */
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[0.625rem] font-bold"
+                    <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[calc(10px+var(--fs-boost))] font-bold"
                       style={{ background: isDark ? "rgba(255,255,255,0.05)" : T?.surfaceAlt, color: T?.text, border: `1px solid ${T?.border}` }}>
                       <MapPin size={11} style={{ color: orange }} />
                       {origenNombre || "Origen sin asignar"}
                     </span>
                     <ArrowRight size={14} style={{ color: orange }} />
-                    <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[0.625rem] font-bold"
+                    <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[calc(10px+var(--fs-boost))] font-bold"
                       style={{ background: `${orange}15`, color: orange, border: `1px solid ${orange}40` }}>
                       <Package size={11} />
                       {destinoNombre || sucursalSolicitante || "Destino sin asignar"}
                     </span>
                     {origenNombre && destinoNombre && (
-                      <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+                      <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
                         style={{ background: "rgba(22,163,74,0.12)", color: "#16a34a", border: "1px solid rgba(22,163,74,0.3)" }}>
                         Ruta autorizada
                       </span>
@@ -619,16 +619,16 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               <div className="px-4 py-2.5 flex items-center justify-between" style={hdr}>
                 <div className="flex items-center gap-2">
                   <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: orange }} />
-                  <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Insumos Solicitados</p>
+                  <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Insumos Solicitados</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {esAdmin && !cerrado && (
-                    <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+                    <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
                       style={{ background: isDark ? "rgba(22,163,74,0.12)" : "#dcfce7", color: "#16a34a", border: "1px solid rgba(22,163,74,0.3)" }}>
                       {aprobadosCount}/{totalItems} aprobados
                     </span>
                   )}
-                  <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+                  <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
                     style={{ background: T?.bg, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                     {totalItems} ítem{totalItems !== 1 ? "s" : ""}
                   </span>
@@ -639,7 +639,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               {esAdmin && !cerrado && (
                 <div className="px-4 py-2 flex items-center gap-2"
                   style={{ background: isDark ? "rgba(59,130,246,0.06)" : "#eff6ff", borderBottom: `1px solid ${T?.border}` }}>
-                  <p className="text-[0.5625rem] flex-1" style={{ color: isDark ? "rgba(255,255,255,0.5)" : "#64748b" }}>
+                  <p className="text-[calc(9px+var(--fs-boost))] flex-1" style={{ color: isDark ? "rgba(255,255,255,0.5)" : "#64748b" }}>
                     Marca los insumos a aprobar. Al resolver, solo se descontará el stock de los marcados.
                   </p>
                   <button
@@ -650,7 +650,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       (solicitud.detalle || []).forEach(d => { nuevo[d.id_solicitud_insumo] = nuevoVal; });
                       setAprobados(nuevo);
                     }}
-                    className="text-[0.5625rem] font-bold px-2.5 py-1 rounded-lg flex-shrink-0 transition-all hover:brightness-110"
+                    className="text-[calc(9px+var(--fs-boost))] font-bold px-2.5 py-1 rounded-lg flex-shrink-0 transition-all hover:brightness-110"
                     style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                     {(solicitud.detalle || []).every(d => aprobados[d.id_solicitud_insumo] === true) ? "Desmarcar todos" : "Aprobar todos"}
                   </button>
@@ -659,7 +659,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
 
               <div className="divide-y" style={{ borderColor: isDark ? "rgba(255,255,255,0.07)" : T?.border }}>
                 {!solicitud.detalle?.length ? (
-                  <p className="px-4 py-8 text-center text-[0.6875rem]" style={labelStyle}>Sin insumos registrados</p>
+                  <p className="px-4 py-8 text-center text-[calc(11px+var(--fs-boost))]" style={labelStyle}>Sin insumos registrados</p>
                 ) : solicitud.detalle.map((d, i) => {
                   const aprobado = aprobados[d.id_solicitud_insumo] === true;
                   // Para usuario: en solicitud cerrada, d.aprobado viene de BD (1=sí, 0=no, null=sin revisar)
@@ -708,18 +708,18 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       <div className="flex-1 min-w-0">
                         <button
                           onClick={() => setInsumoDetalle({ ...d })}
-                          className="text-[0.75rem] font-bold truncate block text-left w-full hover:underline"
+                          className="text-[calc(12px+var(--fs-boost))] font-bold truncate block text-left w-full hover:underline"
                           style={{ ...valStyle, background: "none", border: "none", padding: 0, cursor: "pointer" }}
                         >
                           {d.nombre}
                         </button>
-                        <p className="text-[0.625rem] mt-0.5" style={labelStyle}>
+                        <p className="text-[calc(10px+var(--fs-boost))] mt-0.5" style={labelStyle}>
                           {[d.marca, d.modelo].filter(Boolean).join(" · ") || "Sin especificaciones"}
                           {d.num_serie ? ` · S/N: ${d.num_serie}` : ""}
                         </p>
                         {/* Etiqueta de entrega — visible para usuario en solicitud cerrada */}
                         {!esAdmin && cerrado && d.aprobado != null && (
-                          <span className="inline-flex items-center gap-1 mt-1 text-[0.5625rem] font-bold px-1.5 py-0.5 rounded"
+                          <span className="inline-flex items-center gap-1 mt-1 text-[calc(9px+var(--fs-boost))] font-bold px-1.5 py-0.5 rounded"
                             style={{
                               background: (d.aprobado === 1 || d.aprobado === true)
                                 ? (isDark ? "rgba(22,163,74,0.15)" : "#dcfce7")
@@ -731,15 +731,15 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                         )}
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-[0.5625rem] font-black uppercase tracking-wide" style={labelStyle}>Solicitado</p>
-                        <p className="text-[0.75rem] font-bold leading-none" style={{ color: orange }}>
+                        <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-wide" style={labelStyle}>Solicitado</p>
+                        <p className="text-[calc(12px+var(--fs-boost))] font-bold leading-none" style={{ color: orange }}>
                           ×{d.cantidad_solicitada ?? d.cantidad}
                         </p>
 
                         {/* Admin: cantidad que se va a ACEPTAR (puede ser menor a la pedida) */}
                         {esAdmin && !cerrado && aprobado && (
                           <div className="mt-1.5">
-                            <p className="text-[0.5625rem] font-black uppercase tracking-wide" style={labelStyle}>Se aceptan</p>
+                            <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-wide" style={labelStyle}>Se aceptan</p>
                             <input
                               type="number"
                               min={1}
@@ -751,7 +751,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                                 setCantidades(prev => ({ ...prev, [d.id_solicitud_insumo]: v }));
                               }}
                               onClick={e => e.stopPropagation()}
-                              className="mt-0.5 w-14 text-center text-[0.625rem] font-bold rounded-lg px-1 py-0.5 outline-none"
+                              className="mt-0.5 w-14 text-center text-[calc(10px+var(--fs-boost))] font-bold rounded-lg px-1 py-0.5 outline-none"
                               style={{
                                 background: isDark ? "rgba(255,255,255,0.08)" : "#f1f5f9",
                                 border: `1px solid ${orange}60`,
@@ -759,7 +759,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                               }}
                             />
                             {d.stock != null && d.stock < (cantidades[d.id_solicitud_insumo] ?? d.cantidad) && (
-                              <p className="text-[0.5625rem] font-bold mt-0.5" style={{ color: "#dc2626" }}>
+                              <p className="text-[calc(9px+var(--fs-boost))] font-bold mt-0.5" style={{ color: "#dc2626" }}>
                                 Stock insuficiente
                               </p>
                             )}
@@ -768,7 +768,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
 
                         {/* Solicitud cerrada: lo que realmente se va a entregar */}
                         {cerrado && d.aprobado != null && (
-                          <p className="text-[0.5625rem] font-bold mt-1"
+                          <p className="text-[calc(9px+var(--fs-boost))] font-bold mt-1"
                             style={{ color: itemAprobadoBD ? "#16a34a" : "#dc2626" }}>
                             {itemAprobadoBD
                               ? `Aceptado ×${d.cantidad_a_entregar ?? d.cantidad_aprobada ?? d.cantidad}`
@@ -785,7 +785,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               {/* Observación única de Soporte Técnico / Administración sobre toda la solicitud */}
               {(solicitud?.observacion || puedeObservar) && (
                 <div className="px-4 py-3" style={{ borderTop: `1px solid ${T?.border}`, background: isDark ? "rgba(255,255,255,0.02)" : (T?.surfaceAlt ?? "#f8fafc") }}>
-                  <p className="text-[0.5625rem] font-black uppercase mb-1.5" style={{ ...labelStyle, letterSpacing: "0.06em", color: orange }}>
+                  <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase mb-1.5" style={{ ...labelStyle, letterSpacing: "0.06em", color: orange }}>
                     Observación de Soporte Técnico
                   </p>
                   {puedeObservar ? (
@@ -798,7 +798,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                         maxLength={500}
                         disabled={obsGuardando}
                         aria-label="Observación de Soporte sobre la solicitud"
-                        className="w-full text-[0.625rem] rounded-lg px-2 py-1.5 outline-none resize-y"
+                        className="w-full text-[calc(10px+var(--fs-boost))] rounded-lg px-2 py-1.5 outline-none resize-y"
                         style={{
                           background: isDark ? "rgba(255,255,255,0.05)" : "#fff",
                           color: T?.text,
@@ -806,14 +806,14 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                         }}
                       />
                       <div className="flex items-center justify-between gap-2 mt-1">
-                        <span className="text-[0.5625rem] truncate" style={labelStyle}>
+                        <span className="text-[calc(9px+var(--fs-boost))] truncate" style={labelStyle}>
                           {solicitud?.observacion_autor
                             ? `${solicitud.observacion_autor} · ${fmtFechaHora(solicitud.observacion_fecha)}`
                             : "Solo Soporte / Administración · máx. 500 caracteres"}
                         </span>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {obsMensaje && (
-                            <span className="text-[0.5625rem] font-bold"
+                            <span className="text-[calc(9px+var(--fs-boost))] font-bold"
                               style={{ color: obsMensaje.ok ? "#16a34a" : "#dc2626" }}>
                               {obsMensaje.texto}
                             </span>
@@ -822,7 +822,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                             onClick={guardarObservacion}
                             disabled={obsGuardando}
                             title="Guardar observación"
-                            className="flex items-center gap-1 text-[0.5625rem] font-bold px-2 py-1 rounded-md transition-all hover:brightness-110 disabled:opacity-50"
+                            className="flex items-center gap-1 text-[calc(9px+var(--fs-boost))] font-bold px-2 py-1 rounded-md transition-all hover:brightness-110 disabled:opacity-50"
                             style={{ background: `${orange}15`, color: orange, border: `1px solid ${orange}40` }}>
                             <Save size={9} strokeWidth={3} />
                             {obsGuardando ? "..." : "Guardar"}
@@ -831,7 +831,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                       </div>
                     </>
                   ) : (
-                    <p className="text-[0.5625rem] leading-snug" style={{ ...labelStyle, color: T?.textMuted }}>
+                    <p className="text-[calc(9px+var(--fs-boost))] leading-snug" style={{ ...labelStyle, color: T?.textMuted }}>
                       {solicitud?.observacion}
                       {solicitud?.observacion_autor && (
                         <span style={{ opacity: 0.7 }}>
@@ -848,12 +848,12 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               {esAdmin && !cerrado && (
                 <div className="px-4 py-3" style={{ borderTop: `1px solid ${T?.border}` }}>
                   {itemsGuardados && (
-                    <p className="text-[0.5625rem] font-semibold mb-1.5 flex items-center gap-1" style={{ color: "#16a34a" }}>
+                    <p className="text-[calc(9px+var(--fs-boost))] font-semibold mb-1.5 flex items-center gap-1" style={{ color: "#16a34a" }}>
                       <CheckCircle2 size={10} /> Selección guardada
                     </p>
                   )}
                   <button onClick={guardarAprobados} disabled={guardandoItems}
-                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[0.625rem] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[calc(10px+var(--fs-boost))] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-50"
                     style={{ background: isDark ? "rgba(22,163,74,0.12)" : "#dcfce7", color: "#16a34a", border: "1px solid rgba(22,163,74,0.3)" }}>
                     <Save size={12} strokeWidth={2.5} />
                     {guardandoItems ? "Guardando..." : `Guardar selección (${aprobadosCount}/${totalItems})`}
@@ -864,11 +864,11 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
               {/* Total */}
               <div className="px-4 py-2.5 flex items-center justify-between"
                 style={{ borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : T?.border}`, ...hdr }}>
-                <span className="text-[0.5625rem] font-black uppercase tracking-wider" style={labelStyle}>Total de piezas</span>
-                <span className="text-[0.75rem] font-black" style={{ color: orange }}>
+                <span className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-wider" style={labelStyle}>Total de piezas</span>
+                <span className="text-[calc(12px+var(--fs-boost))] font-black" style={{ color: orange }}>
                   {solicitud.detalle?.reduce((s, d) => s + (d.cantidad_solicitada ?? d.cantidad), 0) ?? 0} pza.
                   {cerrado && (
-                    <span className="text-[0.625rem] font-bold ml-1" style={{ color: "#16a34a" }}>
+                    <span className="text-[calc(10px+var(--fs-boost))] font-bold ml-1" style={{ color: "#16a34a" }}>
                       ({solicitud.detalle?.reduce((s, d) => s + (d.cantidad_a_entregar ?? 0), 0) ?? 0} aceptadas)
                     </span>
                   )}

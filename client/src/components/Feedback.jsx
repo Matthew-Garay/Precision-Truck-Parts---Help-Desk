@@ -73,7 +73,7 @@ const CSS = `
   ._fb_toasts > ._fb_toast:nth-last-child(n+4) { display: none !important; }
   ._fb_toast  { min-width: 0 !important; max-width: none !important; padding: 7px 8px 7px 10px !important; gap: 8px !important;
                 box-shadow: 0 4px 16px rgba(0,0,0,0.18) !important; }
-  ._fb_toast p { font-size: 12px !important; line-height: 1.35 !important; }
+  ._fb_toast p { font-size: calc(12px + var(--fs-boost)) !important; line-height: 1.35 !important; }
   ._fb_toast p + p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   @keyframes _fb_toastIn { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
   @keyframes _fb_toastOut{ from { opacity:1; transform:translateY(0) } to { opacity:0; transform:translateY(10px) } }

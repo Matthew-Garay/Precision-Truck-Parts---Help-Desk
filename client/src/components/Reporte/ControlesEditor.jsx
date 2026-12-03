@@ -14,7 +14,7 @@ export function AyudaTooltip({ texto, isDark, children }) {
       {children}
       {visible && (
         <span
-          className="absolute z-50 bottom-full left-0 mb-2 w-56 text-[0.625rem] leading-relaxed rounded-xl px-3 py-2 shadow-xl pointer-events-none"
+          className="absolute z-50 bottom-full left-0 mb-2 w-56 text-[calc(10px+var(--fs-boost))] leading-relaxed rounded-xl px-3 py-2 shadow-xl pointer-events-none"
           style={{ background: isDark ? "#1e2330" : "#1e293b", color: "#f1f5f9", border: "1px solid rgba(255,255,255,0.1)", whiteSpace: "normal" }}>
           {texto}
           <span className="absolute top-full left-4 border-4 border-transparent" style={{ borderTopColor: isDark ? "#1e2330" : "#1e293b" }} />

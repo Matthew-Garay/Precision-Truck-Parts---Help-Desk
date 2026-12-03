@@ -192,17 +192,17 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-black text-[0.8125rem] leading-tight" style={{ color: T.text }}>{nombreCompleto || "-"}</p>
-              <p className="text-[0.6875rem] mt-0.5" style={{ color: T.textMuted }}>{perfil.email || usuario.email || "-"}</p>
-              <p className="text-[0.625rem] mt-0.5" style={{ color: T.textFaint }}>{perfil.departamento || usuario.departamento || "-"}</p>
+              <p className="font-black text-[calc(13px+var(--fs-boost))] leading-tight" style={{ color: T.text }}>{nombreCompleto || "-"}</p>
+              <p className="text-[calc(11px+var(--fs-boost))] mt-0.5" style={{ color: T.textMuted }}>{perfil.email || usuario.email || "-"}</p>
+              <p className="text-[calc(10px+var(--fs-boost))] mt-0.5" style={{ color: T.textFaint }}>{perfil.departamento || usuario.departamento || "-"}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-0" style={{ borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.06)" : T.border}` }}>
             {[{ label: "Número", val: perfil.num_empleado || "-" }, { label: "Puesto", val: perfil.departamento || "-" }, { label: "Sucursal", val: perfil.nombre_sucursal || "-" }, { label: "Dirección", val: perfil.nombre_direccion || "-" }]
               .map(({ label, val }, i) => (
                 <div key={label} className="px-4 py-3" style={{ borderRight: i < 3 ? `1px solid ${isDark ? "rgba(255,255,255,0.06)" : T.border}` : "none" }}>
-                  <p className="text-[0.5625rem] font-bold uppercase tracking-wider" style={{ color: T.textFaint }}>{label}</p>
-                  <p className="text-[0.6875rem] font-bold truncate mt-0.5" style={{ color: T.text }}>{val}</p>
+                  <p className="text-[calc(9px+var(--fs-boost))] font-bold uppercase tracking-wider" style={{ color: T.textFaint }}>{label}</p>
+                  <p className="text-[calc(11px+var(--fs-boost))] font-bold truncate mt-0.5" style={{ color: T.text }}>{val}</p>
                 </div>
               ))}
           </div>
@@ -215,24 +215,24 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
         <div className="rounded-xl overflow-hidden" style={card}>
           <div className="px-5 py-3 flex items-center gap-2" style={hdr}>
             <div className="w-1 h-3.5 rounded-full" style={{ background: T.orange }} />
-            <p className="text-[0.6875rem] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Datos Personales</p>
+            <p className="text-[calc(11px+var(--fs-boost))] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Datos Personales</p>
           </div>
           <div className="px-5 py-5 flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[{ label: "Nombre", val: nombre, set: setNombre }, { label: "Apellido Paterno", val: apPaterno, set: setApPaterno }, { label: "Apellido Materno", val: apMaterno, set: setApMaterno }]
                 .map(({ label, val, set }) => (
                   <div key={label} className="flex flex-col gap-1.5">
-                    <span className="text-[0.6875rem] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>{label}</span>
+                    <span className="text-[calc(11px+var(--fs-boost))] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>{label}</span>
                     <input style={{ ...inp, fontSize: FS.subtitulo, lineHeight: "1.35" }} value={val} onChange={e => set(e.target.value)}
                       onFocus={e => e.target.style.borderColor = T.orange} onBlur={e => e.target.style.borderColor = T.border} />
                   </div>
                 ))}
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-[0.6875rem] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Correo Electrónico</span>
+              <span className="text-[calc(11px+var(--fs-boost))] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Correo Electrónico</span>
               <input style={{ ...inp, fontSize: FS.subtitulo, lineHeight: "1.35" }} type="email" value={email} onChange={e => { setEmail(e.target.value); setEmailEditado(true); }}
                 onFocus={e => e.target.style.borderColor = T.orange} onBlur={e => e.target.style.borderColor = T.border} />
-              <span className="text-[0.625rem] leading-tight" style={{ color: T.textFaint }}>
+              <span className="text-[calc(10px+var(--fs-boost))] leading-tight" style={{ color: T.textFaint }}>
                 Dominios permitidos: {dominiosPermitidos().map(d => `@${d}`).join(", ")}
               </span>
             </div>
@@ -391,15 +391,15 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
         <div className="rounded-xl overflow-hidden" style={card}>
           <div className="px-5 py-3 flex flex-wrap items-center gap-2" style={hdr}>
             <div className="w-1 h-3.5 rounded-full" style={{ background: T.orange }} />
-            <p className="text-[0.6875rem] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Historial de Accesos</p>
-            <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+            <p className="text-[calc(11px+var(--fs-boost))] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Historial de Accesos</p>
+            <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
               style={{ background: isDark ? "rgba(255,255,255,0.06)" : T.surfaceAlt, color: T.textMuted }}>
               {`Últimos ${accesos.length}`}
             </span>
             <div className="ml-auto">
               <button onClick={() => setModalReporte(true)}
                 disabled={accesos.length === 0}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.625rem] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[calc(10px+var(--fs-boost))] font-bold transition-all hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ background: `linear-gradient(135deg,${T.orange},#d97400)`, color: "#fff", boxShadow: "0 2px 8px rgba(244,121,32,0.3)" }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
                 Generar Reporte
@@ -416,8 +416,8 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
                 .map(({ label, val, color }, i) => (
                   <div key={label} className="px-4 py-2.5 flex flex-col gap-0.5"
                     style={{ borderRight: i < 3 ? `1px solid ${isDark ? "rgba(255,255,255,0.06)" : T.border}` : "none" }}>
-                    <p className="text-[0.5625rem] font-bold uppercase tracking-wider" style={{ color: T.textFaint }}>{label}</p>
-                    <p className="text-[0.75rem] font-black" style={{ color }}>{val}</p>
+                    <p className="text-[calc(9px+var(--fs-boost))] font-bold uppercase tracking-wider" style={{ color: T.textFaint }}>{label}</p>
+                    <p className="text-[calc(12px+var(--fs-boost))] font-black" style={{ color }}>{val}</p>
                   </div>
                 ))}
             </div>
@@ -428,26 +428,26 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               <thead>
                 <tr style={{ background: isDark ? "rgba(255,255,255,0.03)" : T.surfaceAlt }}>
                   {["#", "Entrada", "Salida", "Duración"].map(col => (
-                    <th key={col} className="text-left px-5 py-2 text-[0.5625rem] font-black uppercase tracking-widest"
+                    <th key={col} className="text-left px-5 py-2 text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest"
                       style={{ color: T.textMuted, borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : T.border}` }}>{col}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {accesos.length === 0 ? (
-                  <tr><td colSpan={4} className="px-5 py-6 text-center text-[0.6875rem]" style={{ color: T.textFaint }}>Sin registros</td></tr>
+                  <tr><td colSpan={4} className="px-5 py-6 text-center text-[calc(11px+var(--fs-boost))]" style={{ color: T.textFaint }}>Sin registros</td></tr>
                 ) : accesos.slice(0, 10).map((a, i) => {
                   const entrada = a.fecha_entrada ? new Date(a.fecha_entrada) : null;
                   const salida  = a.fecha_salida  ? new Date(a.fecha_salida)  : null;
                   const durMin  = entrada && salida ? Math.round((salida - entrada) / 60000) : null;
                   return (
                     <tr key={a.id_acceso} style={{ background: i % 2 === 0 ? (isDark ? "#141720" : T.surface) : (isDark ? "#1a1f2e" : T.surfaceAlt), borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.04)" : T.border}` }}>
-                      <td className="px-5 py-2.5 text-[0.5625rem] font-mono font-bold" style={{ color: T.orange }}>{a.id_acceso}</td>
-                      <td className="px-5 py-2.5 text-[0.5625rem]" style={{ color: T.text }}>{fmtDT(entrada)}</td>
-                      <td className="px-5 py-2.5 text-[0.5625rem]" style={{ color: salida ? "#16a34a" : T.textFaint }}>
-                        {salida ? fmtDT(salida) : <span className="px-1.5 py-0.5 rounded-full text-[0.5625rem] font-bold" style={{ background: "rgba(244,121,32,0.12)", color: T.orange }}>Activo</span>}
+                      <td className="px-5 py-2.5 text-[calc(9px+var(--fs-boost))] font-mono font-bold" style={{ color: T.orange }}>{a.id_acceso}</td>
+                      <td className="px-5 py-2.5 text-[calc(9px+var(--fs-boost))]" style={{ color: T.text }}>{fmtDT(entrada)}</td>
+                      <td className="px-5 py-2.5 text-[calc(9px+var(--fs-boost))]" style={{ color: salida ? "#16a34a" : T.textFaint }}>
+                        {salida ? fmtDT(salida) : <span className="px-1.5 py-0.5 rounded-full text-[calc(9px+var(--fs-boost))] font-bold" style={{ background: "rgba(244,121,32,0.12)", color: T.orange }}>Activo</span>}
                       </td>
-                      <td className="px-5 py-2.5 text-[0.5625rem] font-semibold" style={{ color: T.textMuted }}>
+                      <td className="px-5 py-2.5 text-[calc(9px+var(--fs-boost))] font-semibold" style={{ color: T.textMuted }}>
                         {durMin === null ? "-" : fmtMin(durMin)}
                       </td>
                     </tr>
@@ -456,7 +456,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
               </tbody>
             </table>
             {accesos.length > 10 && (
-              <p className="text-center text-[0.5625rem] py-2.5 font-semibold" style={{ color: T.textFaint, borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : T.border}` }}>
+              <p className="text-center text-[calc(9px+var(--fs-boost))] py-2.5 font-semibold" style={{ color: T.textFaint, borderTop: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : T.border}` }}>
                 Mostrando los últimos 10 de {accesos.length} registros — exporta el PDF para ver el historial completo.
               </p>
             )}

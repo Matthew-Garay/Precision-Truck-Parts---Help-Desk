@@ -240,7 +240,7 @@ export default function ModalRecuperar({ onCerrar }) {
                   onChange={e => { setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }}
                   onPaste={e => { e.preventDefault(); setCodigo(e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6)); }}
                   placeholder="000000"
-                  style={{ ...inp, fontSize: "20px", fontWeight: 900, letterSpacing: "0.3em", textAlign: "center" }}
+                  style={{ ...inp, fontSize: "calc(20px + var(--fs-boost))", fontWeight: 900, letterSpacing: "0.3em", textAlign: "center" }}
                   onFocus={e => e.target.style.borderColor = "#F47920"}
                   onBlur={e => e.target.style.borderColor = COLORS.silver} />
               </div>

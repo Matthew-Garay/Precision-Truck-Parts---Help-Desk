@@ -76,8 +76,8 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
   };
 
   const caja = { border: `1px solid ${T.border}`, borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 };
-  const titulo = { margin: 0, fontSize: "0.6875rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: T.textMuted };
-  const boton = (fondo, color = "#fff") => ({ padding: "6px 12px", borderRadius: 6, fontSize: "0.75rem", fontWeight: 700, border: "none", cursor: guardando ? "wait" : "pointer", background: fondo, color, opacity: guardando ? 0.6 : 1 });
+  const titulo = { margin: 0, fontSize: "calc(11px + var(--fs-boost))", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: T.textMuted };
+  const boton = (fondo, color = "#fff") => ({ padding: "6px 12px", borderRadius: 6, fontSize: "calc(12px + var(--fs-boost))", fontWeight: 700, border: "none", cursor: guardando ? "wait" : "pointer", background: fondo, color, opacity: guardando ? 0.6 : 1 });
 
   if (!controlado) {
     return (
@@ -85,7 +85,7 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
         <p style={titulo}>Piezas con número de serie</p>
         {!capturando ? (
           <>
-            <p style={{ margin: 0, fontSize: "0.75rem", color: T.textMuted, lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: T.textMuted, lineHeight: 1.5 }}>
               Este insumo se controla por cantidad. Para equipos como laptops o impresoras puedes controlarlo
               pieza por pieza: cada entrada pedirá las series y cada salida, elegir cuáles salen.
             </p>
@@ -95,13 +95,13 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
           </>
         ) : (
           <>
-            <label style={{ fontSize: "0.75rem", color: T.text }}>
+            <label style={{ fontSize: "calc(12px + var(--fs-boost))", color: T.text }}>
               Escribe la serie de cada una de las <b>{stock}</b> pieza{stock !== 1 ? "s" : ""} en stock (una por renglón):
               <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={Math.min(8, Math.max(3, stock))} autoFocus
                 placeholder={"5CD1234ABC\n5CD1234ABD"}
-                style={{ marginTop: 6, width: "100%", boxSizing: "border-box", padding: 8, borderRadius: 6, fontFamily: "monospace", fontSize: "0.75rem", border: `1px solid ${T.border}`, background: T.bg, color: T.text, resize: "vertical" }} />
+                style={{ marginTop: 6, width: "100%", boxSizing: "border-box", padding: 8, borderRadius: 6, fontFamily: "monospace", fontSize: "calc(12px + var(--fs-boost))", border: `1px solid ${T.border}`, background: T.bg, color: T.text, resize: "vertical" }} />
             </label>
-            <span style={{ fontSize: "0.6875rem", fontWeight: 700, color: series.length === stock ? "#16a34a" : "#d97706" }}>
+            <span style={{ fontSize: "calc(11px + var(--fs-boost))", fontWeight: 700, color: series.length === stock ? "#16a34a" : "#d97706" }}>
               {series.length} de {stock} capturada{stock !== 1 ? "s" : ""}
             </span>
             <div style={{ display: "flex", gap: 8 }}>
@@ -123,17 +123,17 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
         <div style={{ display: "flex", gap: 4 }}>
           {[["almacen", "En almacén"], ["salieron", "Salieron"], ["todas", "Todas"]].map(([k, l]) => (
             <button key={k} type="button" onClick={() => setFiltro(k)}
-              style={{ padding: "2px 8px", borderRadius: 6, fontSize: "0.6875rem", fontWeight: 700, cursor: "pointer",
+              style={{ padding: "2px 8px", borderRadius: 6, fontSize: "calc(11px + var(--fs-boost))", fontWeight: 700, cursor: "pointer",
                 border: `1px solid ${filtro === k ? T.orange : T.border}`, background: filtro === k ? `${T.orange}18` : "transparent", color: filtro === k ? T.orange : T.textMuted }}>{l}</button>
           ))}
         </div>
       </div>
-      {error && <p role="alert" style={{ margin: 0, fontSize: "0.75rem", color: "#dc2626" }}>{error}</p>}
-      {piezas === null ? <p style={{ margin: 0, fontSize: "0.75rem", color: T.textMuted }}>Cargando…</p> : lista.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "0.75rem", color: T.textMuted }}>No hay piezas en esta vista.</p>
+      {error && <p role="alert" style={{ margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: "#dc2626" }}>{error}</p>}
+      {piezas === null ? <p style={{ margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: T.textMuted }}>Cargando…</p> : lista.length === 0 ? (
+        <p style={{ margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: T.textMuted }}>No hay piezas en esta vista.</p>
       ) : (
         <div style={{ maxHeight: 220, overflowY: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.75rem" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "calc(12px + var(--fs-boost))" }}>
             <tbody>
               {lista.map(p => (
                 <tr key={p.id_unidad} style={{ borderBottom: `1px solid ${T.border}` }}>
@@ -144,16 +144,16 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
                         <input autoFocus value={editando.valor} maxLength={100} aria-label="Número de serie correcto"
                           onChange={e => setEditando({ id: p.id_unidad, valor: e.target.value })}
                           onKeyDown={e => { if (e.key === "Escape") setEditando(null); }}
-                          style={{ width: 130, fontFamily: "monospace", fontSize: "0.75rem", padding: "2px 4px", borderRadius: 4, border: `1px solid ${T.orange}`, background: T.bg, color: T.text }} />
-                        <button type="submit" disabled={guardando} style={{ fontSize: "0.6875rem", border: "none", background: T.orange, color: "#fff", borderRadius: 4, padding: "2px 6px", cursor: "pointer" }}>Guardar</button>
-                        <button type="button" onClick={() => setEditando(null)} style={{ fontSize: "0.6875rem", border: "none", background: "transparent", color: T.textMuted, cursor: "pointer" }}>Cancelar</button>
+                          style={{ width: 130, fontFamily: "monospace", fontSize: "calc(12px + var(--fs-boost))", padding: "2px 4px", borderRadius: 4, border: `1px solid ${T.orange}`, background: T.bg, color: T.text }} />
+                        <button type="submit" disabled={guardando} style={{ fontSize: "calc(11px + var(--fs-boost))", border: "none", background: T.orange, color: "#fff", borderRadius: 4, padding: "2px 6px", cursor: "pointer" }}>Guardar</button>
+                        <button type="button" onClick={() => setEditando(null)} style={{ fontSize: "calc(11px + var(--fs-boost))", border: "none", background: "transparent", color: T.textMuted, cursor: "pointer" }}>Cancelar</button>
                       </form>
                     ) : p.num_serie}
                   </td>
                   <td style={{ padding: "5px 4px" }}>
                     {Number(p.en_almacen) === 1 ? (
                       <select value={p.estado} disabled={guardando} onChange={e => corregir(p, { estado: e.target.value })}
-                        style={{ fontSize: "0.6875rem", padding: "2px 4px", borderRadius: 4, border: `1px solid ${T.border}`, background: T.bg, color: T.text }}>
+                        style={{ fontSize: "calc(11px + var(--fs-boost))", padding: "2px 4px", borderRadius: 4, border: `1px solid ${T.border}`, background: T.bg, color: T.text }}>
                         {ESTADOS.map(e => <option key={e}>{e}</option>)}
                       </select>
                     ) : <span style={{ color: T.textMuted }}>{p.estado}</span>}
@@ -167,7 +167,7 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
                     {Number(p.en_almacen) === 1 && editando?.id !== p.id_unidad && (
                       <button type="button" disabled={guardando} title="Corregir número de serie"
                         onClick={() => setEditando({ id: p.id_unidad, valor: p.num_serie })}
-                        style={{ fontSize: "0.6875rem", border: "none", background: "transparent", color: T.orange, cursor: "pointer", fontWeight: 700 }}>Corregir</button>
+                        style={{ fontSize: "calc(11px + var(--fs-boost))", border: "none", background: "transparent", color: T.orange, cursor: "pointer", fontWeight: 700 }}>Corregir</button>
                     )}
                   </td>
                 </tr>
@@ -176,11 +176,11 @@ export default function PiezasSerie({ insumo, T, onCambio }) {
           </table>
         </div>
       )}
-      <p style={{ margin: 0, fontSize: "0.6875rem", color: T.textFaint, lineHeight: 1.45 }}>
+      <p style={{ margin: 0, fontSize: "calc(11px + var(--fs-boost))", color: T.textFaint, lineHeight: 1.45 }}>
         Las entradas piden las series de lo que llega y las salidas internas, elegir cuáles salen. Al aceptar una
         solicitud salen las piezas con más tiempo en almacén.
         {" "}<button type="button" onClick={desactivar} disabled={guardando}
-          style={{ fontSize: "0.6875rem", border: "none", background: "transparent", color: T.textMuted, textDecoration: "underline", cursor: "pointer", padding: 0 }}>
+          style={{ fontSize: "calc(11px + var(--fs-boost))", border: "none", background: "transparent", color: T.textMuted, textDecoration: "underline", cursor: "pointer", padding: 0 }}>
           Quitar el control por pieza
         </button> (solo si ninguna pieza se ha movido).
       </p>
@@ -199,19 +199,19 @@ export function ElegirSeries({ idInsumo, seleccion = [], onChange, T }) {
   return (
     <div style={{ border: `1px dashed ${T.border}`, borderRadius: 8, padding: 8, display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: "0.6875rem", fontWeight: 800, color: T.textMuted }}>¿QUÉ PIEZAS SALEN? · {seleccion.length} marcada{seleccion.length !== 1 ? "s" : ""}</span>
+        <span style={{ fontSize: "calc(11px + var(--fs-boost))", fontWeight: 800, color: T.textMuted }}>¿QUÉ PIEZAS SALEN? · {seleccion.length} marcada{seleccion.length !== 1 ? "s" : ""}</span>
         {disponibles.length > 6 && (
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar serie…"
-            style={{ flex: "1 1 120px", height: 24, fontSize: "0.6875rem", padding: "0 6px", borderRadius: 4, border: `1px solid ${T.border}`, background: T.bg, color: T.text }} />
+            style={{ flex: "1 1 120px", height: 24, fontSize: "calc(11px + var(--fs-boost))", padding: "0 6px", borderRadius: 4, border: `1px solid ${T.border}`, background: T.bg, color: T.text }} />
         )}
       </div>
-      {error && <span style={{ fontSize: "0.6875rem", color: "#dc2626" }}>{error}</span>}
-      {piezas === null ? <span style={{ fontSize: "0.6875rem", color: T.textMuted }}>Cargando piezas…</span> : disponibles.length === 0 ? (
-        <span style={{ fontSize: "0.6875rem", color: "#dc2626" }}>No hay piezas en almacén.</span>
+      {error && <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: "#dc2626" }}>{error}</span>}
+      {piezas === null ? <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted }}>Cargando piezas…</span> : disponibles.length === 0 ? (
+        <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: "#dc2626" }}>No hay piezas en almacén.</span>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxHeight: 120, overflowY: "auto" }}>
           {visibles.map(p => (
-            <label key={p.id_unidad} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.6875rem", fontFamily: "monospace", cursor: "pointer",
+            <label key={p.id_unidad} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "calc(11px + var(--fs-boost))", fontFamily: "monospace", cursor: "pointer",
               padding: "3px 6px", borderRadius: 4, border: `1px solid ${marcada(p.num_serie) ? T.orange : T.border}`, background: marcada(p.num_serie) ? `${T.orange}14` : "transparent", color: T.text }}>
               <input type="checkbox" checked={marcada(p.num_serie)} onChange={() => alternar(p.num_serie)} />
               {p.num_serie}{p.estado && p.estado !== "Bueno" ? <span style={{ color: T.textMuted }}> ({p.estado})</span> : null}

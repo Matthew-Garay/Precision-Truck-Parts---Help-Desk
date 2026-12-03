@@ -157,13 +157,13 @@ export default function ModalConsumo({ T, onClose }) {
 
   // ── Estilos ──────────────────────────────────────────────────────────
   const chip = (activo) => ({
-    padding: "5px 11px", borderRadius: 99, fontSize: "0.6875rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
+    padding: "5px 11px", borderRadius: 99, fontSize: "calc(11px + var(--fs-boost))", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
     border: `1px solid ${activo ? T.orange : T.border}`, background: activo ? T.orange : "transparent", color: activo ? "#fff" : T.textMuted,
   });
-  const inp = { height: 30, padding: "0 8px", borderRadius: 6, fontSize: "0.75rem", border: `1px solid ${T.border}`, background: T.bg, color: T.text, colorScheme: T.isDark ? "dark" : "light" };
+  const inp = { height: 30, padding: "0 8px", borderRadius: 6, fontSize: "calc(12px + var(--fs-boost))", border: `1px solid ${T.border}`, background: T.bg, color: T.text, colorScheme: T.isDark ? "dark" : "light" };
   const tarjeta = { border: `1px solid ${T.border}`, borderRadius: 10, background: T.surface ?? T.bg };
   const TABS = [["sucursal", "Sucursales", Store], ["insumo", "Insumos", Package], ["mes", "Por mes", CalendarRange], ["frecuencia", "Cada cuánto", Repeat]];
-  const vacio = (txt) => <p style={{ padding: 16, margin: 0, fontSize: "0.75rem", color: T.textMuted, textAlign: "center" }}>{txt}</p>;
+  const vacio = (txt) => <p style={{ padding: 16, margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: T.textMuted, textAlign: "center" }}>{txt}</p>;
   const barra = (pct, color = T.orange) => (
     <div style={{ height: 6, borderRadius: 3, background: T.border, overflow: "hidden" }}>
       <div style={{ width: `${Math.max(2, pct)}%`, height: "100%", background: color, borderRadius: 3, transition: "width .3s" }} />
@@ -188,14 +188,14 @@ export default function ModalConsumo({ T, onClose }) {
             </>
           )}
           <span style={{ flex: 1 }} />
-          {cargando && <span style={{ fontSize: "0.6875rem", color: T.textMuted }}>Cargando…</span>}
+          {cargando && <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted }}>Cargando…</span>}
           <button onClick={exportar} disabled={!datos || cargando} title="Descargar en Excel"
             style={{ ...chip(false), display: "flex", alignItems: "center", gap: 4, color: T.text, opacity: !datos ? 0.5 : 1 }}>
             <FileDown size={13} /> Excel
           </button>
         </div>
 
-        {error && <p role="alert" style={{ margin: 0, fontSize: "0.75rem", color: "#dc2626" }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, fontSize: "calc(12px + var(--fs-boost))", color: "#dc2626" }}>{error}</p>}
 
         {datos && vistaDatos && (
           <>
@@ -218,8 +218,8 @@ export default function ModalConsumo({ T, onClose }) {
                 ["Por comprar", vistaDatos.porComprar, vistaDatos.porComprar ? "#dc2626" : "#16a34a", "Stock para menos de 1 mes"],
               ].map(([l, v, c, tip]) => (
                 <div key={l} title={tip} style={{ ...tarjeta, padding: "8px 12px" }}>
-                  <p style={{ margin: 0, fontSize: "0.625rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: T.textMuted }}>{l}</p>
-                  <p style={{ margin: 0, fontSize: "1.375rem", fontWeight: 900, color: c, lineHeight: 1.2 }}>{v}</p>
+                  <p style={{ margin: 0, fontSize: "calc(10px + var(--fs-boost))", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: T.textMuted }}>{l}</p>
+                  <p style={{ margin: 0, fontSize: "calc(22px + var(--fs-boost))", fontWeight: 900, color: c, lineHeight: 1.2 }}>{v}</p>
                 </div>
               ))}
             </div>
@@ -228,7 +228,7 @@ export default function ModalConsumo({ T, onClose }) {
             <div style={{ display: "flex", gap: 4, borderBottom: `1px solid ${T.border}`, overflowX: "auto" }}>
               {TABS.map(([k, l, Icon]) => (
                 <button key={k} onClick={() => setVista(k)}
-                  style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 12px", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
+                  style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 12px", fontSize: "calc(12px + var(--fs-boost))", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
                     background: "transparent", border: "none", borderBottom: `2px solid ${vista === k ? T.orange : "transparent"}`,
                     color: vista === k ? T.orange : T.textMuted, marginBottom: -1 }}>
                   <Icon size={13} /> {l}
@@ -252,23 +252,23 @@ export default function ModalConsumo({ T, onClose }) {
                         style={{ ...tarjeta, padding: 12, textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, color: T.text }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <Store size={14} style={{ color: T.orange, flexShrink: 0 }} />
-                          <span style={{ fontSize: "0.8125rem", fontWeight: 800, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.sucursal}</span>
+                          <span style={{ fontSize: "calc(13px + var(--fs-boost))", fontWeight: 800, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.sucursal}</span>
                           <ChevronRight size={14} style={{ color: T.textFaint }} />
                         </div>
                         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                          <span style={{ fontSize: "1.5rem", fontWeight: 900, lineHeight: 1 }}>{s.piezas}</span>
-                          <span style={{ fontSize: "0.6875rem", color: T.textMuted }}>piezas · <b style={{ color: T.orange }}>{redondea(s.piezas / meses)}/mes</b></span>
-                          <span style={{ marginLeft: "auto", fontSize: "0.6875rem", fontWeight: 800, color: T.textMuted }}>{pct}%</span>
+                          <span style={{ fontSize: "calc(24px + var(--fs-boost))", fontWeight: 900, lineHeight: 1 }}>{s.piezas}</span>
+                          <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted }}>piezas · <b style={{ color: T.orange }}>{redondea(s.piezas / meses)}/mes</b></span>
+                          <span style={{ marginLeft: "auto", fontSize: "calc(11px + var(--fs-boost))", fontWeight: 800, color: T.textMuted }}>{pct}%</span>
                         </div>
                         {barra(pct)}
                         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                           {s.insumos.slice(0, 4).map(i => (
-                            <div key={i.id_insumo} style={{ display: "flex", gap: 6, fontSize: "0.6875rem" }}>
+                            <div key={i.id_insumo} style={{ display: "flex", gap: 6, fontSize: "calc(11px + var(--fs-boost))" }}>
                               <span style={{ flex: 1, color: T.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{i.nombre}</span>
                               <b>{i.piezas}</b>
                             </div>
                           ))}
-                          {s.insumos.length > 4 && <span style={{ fontSize: "0.625rem", color: T.textFaint }}>+{s.insumos.length - 4} más</span>}
+                          {s.insumos.length > 4 && <span style={{ fontSize: "calc(10px + var(--fs-boost))", color: T.textFaint }}>+{s.insumos.length - 4} más</span>}
                         </div>
                       </button>
                     );
@@ -284,12 +284,12 @@ export default function ModalConsumo({ T, onClose }) {
                     return (
                       <div key={x.id_insumo} style={{ ...tarjeta, padding: "8px 12px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "4px 12px", alignItems: "center" }}>
                         <div style={{ minWidth: 0 }}>
-                          <span style={{ fontSize: "0.75rem", fontWeight: 700, color: T.text }}>{x.nombre}</span>
-                          {x.marca && <span style={{ fontSize: "0.6875rem", color: T.textFaint }}> · {x.marca}</span>}
+                          <span style={{ fontSize: "calc(12px + var(--fs-boost))", fontWeight: 700, color: T.text }}>{x.nombre}</span>
+                          {x.marca && <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textFaint }}> · {x.marca}</span>}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: "0.6875rem", color: T.textMuted, whiteSpace: "nowrap" }}>
-                          <span title="Piezas usadas en el periodo"><b style={{ fontSize: "0.9375rem", color: T.text }}>{x.piezas}</b> usadas</span>
-                          <span title="Promedio al mes"><b style={{ fontSize: "0.8125rem", color: T.orange }}>{redondea(x.alMes)}</b>/mes</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted, whiteSpace: "nowrap" }}>
+                          <span title="Piezas usadas en el periodo"><b style={{ fontSize: "calc(15px + var(--fs-boost))", color: T.text }}>{x.piezas}</b> usadas</span>
+                          <span title="Promedio al mes"><b style={{ fontSize: "calc(13px + var(--fs-boost))", color: T.orange }}>{redondea(x.alMes)}</b>/mes</span>
                           <span title="Stock actual (todas las sucursales)">stock <b style={{ color: T.text }}>{x.stock}</b></span>
                           <span title="Para cuánto alcanza el stock al ritmo de consumo general"
                             style={{ padding: "2px 8px", borderRadius: 99, fontWeight: 800, color: a.color, background: `${a.color}18`, minWidth: 64, textAlign: "center" }}>
@@ -309,9 +309,9 @@ export default function ModalConsumo({ T, onClose }) {
                   {vistaDatos.porMes.map(m => (
                     <div key={m.mes} title={`${mesAnio(m.mes)}: ${m.piezas} piezas`}
                       style={{ flex: "1 0 40px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, height: "100%", justifyContent: "flex-end" }}>
-                      <span style={{ fontSize: "0.6875rem", fontWeight: 800, color: T.text }}>{m.piezas || ""}</span>
+                      <span style={{ fontSize: "calc(11px + var(--fs-boost))", fontWeight: 800, color: T.text }}>{m.piezas || ""}</span>
                       <div style={{ width: "70%", height: `${Math.max(3, Math.round(m.piezas / maxMes * 160))}px`, background: m.piezas ? T.orange : T.border, borderRadius: "5px 5px 0 0", transition: "height .3s" }} />
-                      <span style={{ fontSize: "0.625rem", color: T.textMuted, whiteSpace: "nowrap" }}>{mesCorto(m.mes)}</span>
+                      <span style={{ fontSize: "calc(10px + var(--fs-boost))", color: T.textMuted, whiteSpace: "nowrap" }}>{mesCorto(m.mes)}</span>
                     </div>
                   ))}
                 </div>
@@ -328,15 +328,15 @@ export default function ModalConsumo({ T, onClose }) {
                         <div key={`${x.grupo}-${x.id_insumo}`} style={{ ...tarjeta, padding: "8px 12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 12px" }}
                           title={`Entregas: ${x.historial.map(h => `${fechaCorta(h.dia)} (${h.piezas})`).join(", ")}`}>
                           <div style={{ flex: "1 1 220px", minWidth: 0 }}>
-                            <div style={{ fontSize: "0.75rem", fontWeight: 700, color: T.text }}>{x.nombre}</div>
-                            <div style={{ fontSize: "0.6875rem", color: T.textFaint }}>{x.grupo}</div>
+                            <div style={{ fontSize: "calc(12px + var(--fs-boost))", fontWeight: 700, color: T.text }}>{x.nombre}</div>
+                            <div style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textFaint }}>{x.grupo}</div>
                           </div>
-                          <span style={{ fontSize: "0.8125rem", fontWeight: 900, color: T.orange, whiteSpace: "nowrap" }}>{textoFrecuencia(x.cada_dias)}</span>
-                          <span style={{ fontSize: "0.6875rem", color: T.textMuted, whiteSpace: "nowrap" }}><b style={{ color: T.text }}>{x.piezas_por_entrega}</b> por vez</span>
-                          <span style={{ fontSize: "0.6875rem", color: T.textMuted, whiteSpace: "nowrap" }} title={`Última: ${fechaCorta(x.ultima)}`}>
+                          <span style={{ fontSize: "calc(13px + var(--fs-boost))", fontWeight: 900, color: T.orange, whiteSpace: "nowrap" }}>{textoFrecuencia(x.cada_dias)}</span>
+                          <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted, whiteSpace: "nowrap" }}><b style={{ color: T.text }}>{x.piezas_por_entrega}</b> por vez</span>
+                          <span style={{ fontSize: "calc(11px + var(--fs-boost))", color: T.textMuted, whiteSpace: "nowrap" }} title={`Última: ${fechaCorta(x.ultima)}`}>
                             próxima <b style={{ color: T.text }}>{fechaCorta(x.proxima)}</b>
                           </span>
-                          {e && <span style={{ fontSize: "0.625rem", fontWeight: 800, color: e.color, background: `${e.color}18`, padding: "2px 8px", borderRadius: 99, whiteSpace: "nowrap" }}>{e.texto}</span>}
+                          {e && <span style={{ fontSize: "calc(10px + var(--fs-boost))", fontWeight: 800, color: e.color, background: `${e.color}18`, padding: "2px 8px", borderRadius: 99, whiteSpace: "nowrap" }}>{e.texto}</span>}
                         </div>
                       );
                     })}

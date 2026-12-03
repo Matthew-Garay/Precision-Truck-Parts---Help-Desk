@@ -29,7 +29,7 @@
  */
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import { emitirSesion } from "../utils/sesion-cookie.js";
+import { emitirSesion, esHttps } from "../utils/sesion-cookie.js";
 import Empleado from '../services/empleado.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
@@ -113,7 +113,8 @@ export const zohoLogin = (req, res) => {
   res.cookie("zoho_oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
-    secure:   isProd(),
+    // Solo con HTTPS: en http (LAN) el navegador descartaría una cookie Secure.
+    secure:   esHttps(),
     maxAge:   10 * 60 * 1000,
     path:     "/api/auth/zoho",
   });

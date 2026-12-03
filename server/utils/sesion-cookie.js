@@ -16,7 +16,8 @@
 export const NOMBRE_COOKIE_SESION = "hd_sesion";
 const DURACION_MS = 12 * 60 * 60 * 1000; // igual que expiresIn del JWT
 
-const esHttps = () => String(process.env.APP_URL || "").toLowerCase().startsWith("https://");
+/** true si la app se sirve por HTTPS (APP_URL). Los navegadores descartan cookies `Secure` en http. */
+export const esHttps = () => String(process.env.APP_URL || "").toLowerCase().startsWith("https://");
 
 const opciones = () => ({
   httpOnly: true,

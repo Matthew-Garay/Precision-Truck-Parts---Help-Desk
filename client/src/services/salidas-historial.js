@@ -213,7 +213,7 @@ export function abrirHojaSalida(g) {
     const win = window.open("/print/salida", "_blank", "width=1200,height=800");
     if (!win) {
       const aviso = document.createElement("div");
-      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;border-left:4px solid #0d9488;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
+      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:calc(13px + var(--fs-boost));font-weight:700;border-left:4px solid #0d9488;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
       aviso.textContent = "El navegador bloqueó la ventana emergente. Permite las ventanas emergentes e intenta de nuevo.";
       document.body.appendChild(aviso);
       setTimeout(() => aviso.remove(), 5000);

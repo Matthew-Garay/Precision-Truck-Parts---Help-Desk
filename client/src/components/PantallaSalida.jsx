@@ -45,11 +45,11 @@ export default function PantallaSalida() {
         </div>
 
         <div className="text-center flex flex-col gap-1">
-          <p className="text-white text-[1rem] font-black uppercase tracking-widest leading-none"
+          <p className="text-white text-[calc(16px+var(--fs-boost))] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
             Precision HelpDesk
           </p>
-          <p className="text-[0.625rem] font-medium uppercase tracking-widest"
+          <p className="text-[calc(10px+var(--fs-boost))] font-medium uppercase tracking-widest"
             style={{ color: "rgba(255,255,255,0.35)", animation: "slide-up 0.5s 0.28s ease-out both" }}>
             Cerrando sesión · Hasta pronto
           </p>

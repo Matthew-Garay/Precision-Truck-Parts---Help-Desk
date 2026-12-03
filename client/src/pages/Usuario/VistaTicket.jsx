@@ -109,7 +109,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
     const win = window.open(url, "_blank", "width=1200,height=800");
     if (!win) {
       const aviso = document.createElement("div");
-      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;border-left:4px solid #F47920;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
+      aviso.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#1D1D1B;color:#fff;padding:12px 20px;border-radius:10px;font-size:calc(13px + var(--fs-boost));font-weight:700;border-left:4px solid #F47920;box-shadow:0 4px 20px rgba(0,0,0,0.4);";
       aviso.textContent = "El navegador bloqueó la ventana emergente. Permite las ventanas emergentes e intenta de nuevo.";
       document.body.appendChild(aviso);
       setTimeout(() => aviso.remove(), 5000);
@@ -318,31 +318,31 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
 
         /* ── Responsividad tablet ≤768px ── */
         @media (max-width: 768px) {
-          .vt-title     { font-size: 12px !important; }
-          .vt-body      { font-size: 11px !important; }
-          .vt-lbl       { font-size: 9px  !important; }
-          .vt-val       { font-size: 11px !important; }
-          .vt-pill      { font-size: 9px  !important; padding: 3px 8px !important; }
-          .vt-btn       { font-size: 9px  !important; padding: 4px 9px !important; }
-          .vt-folio     { font-size: 9px  !important; padding: 4px 9px !important; }
-          .vt-shdr      { font-size: 9px  !important; }
+          .vt-title     { font-size: calc(12px + var(--fs-boost)) !important; }
+          .vt-body      { font-size: calc(11px + var(--fs-boost)) !important; }
+          .vt-lbl       { font-size: calc(9px + var(--fs-boost))  !important; }
+          .vt-val       { font-size: calc(11px + var(--fs-boost)) !important; }
+          .vt-pill      { font-size: calc(9px + var(--fs-boost))  !important; padding: 3px 8px !important; }
+          .vt-btn       { font-size: calc(9px + var(--fs-boost))  !important; padding: 4px 9px !important; }
+          .vt-folio     { font-size: calc(9px + var(--fs-boost))  !important; padding: 4px 9px !important; }
+          .vt-shdr      { font-size: calc(9px + var(--fs-boost))  !important; }
           .vt-info-grid { grid-template-columns: 1fr 1fr !important; gap: 8px 6px !important; }
           .vt-logo      { height: 42px !important; }
-          .ticket-desc  { font-size: 11px !important; }
+          .ticket-desc  { font-size: calc(11px + var(--fs-boost)) !important; }
         }
         /* ── Responsividad móvil ≤480px ── */
         @media (max-width: 480px) {
-          .vt-title     { font-size: 11px !important; }
-          .vt-body      { font-size: 10px !important; }
-          .vt-lbl       { font-size: 8px  !important; }
-          .vt-val       { font-size: 10px !important; }
-          .vt-pill      { font-size: 8px  !important; padding: 2px 7px !important; }
-          .vt-btn       { font-size: 8px  !important; padding: 3px 7px !important; }
-          .vt-folio     { font-size: 8px  !important; padding: 3px 7px !important; }
-          .vt-shdr      { font-size: 8px  !important; }
+          .vt-title     { font-size: calc(11px + var(--fs-boost)) !important; }
+          .vt-body      { font-size: calc(10px + var(--fs-boost)) !important; }
+          .vt-lbl       { font-size: calc(8px + var(--fs-boost))  !important; }
+          .vt-val       { font-size: calc(10px + var(--fs-boost)) !important; }
+          .vt-pill      { font-size: calc(8px + var(--fs-boost))  !important; padding: 2px 7px !important; }
+          .vt-btn       { font-size: calc(8px + var(--fs-boost))  !important; padding: 3px 7px !important; }
+          .vt-folio     { font-size: calc(8px + var(--fs-boost))  !important; padding: 3px 7px !important; }
+          .vt-shdr      { font-size: calc(8px + var(--fs-boost))  !important; }
           .vt-info-grid { grid-template-columns: 1fr !important; }
           .vt-logo      { height: 30px !important; }
-          .ticket-desc  { font-size: 10px !important; }
+          .ticket-desc  { font-size: calc(10px + var(--fs-boost)) !important; }
         }
       `}</style>
       {confirmCancel && (
@@ -358,11 +358,11 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
           variant="danger"
           closeOnOverlay={false}
         >
-          <p className="text-[0.6875rem] leading-relaxed" style={{color: T.isDark ? "rgba(255,255,255,0.75)" : T.text}}>
+          <p className="text-[calc(11px+var(--fs-boost))] leading-relaxed" style={{color: T.isDark ? "rgba(255,255,255,0.75)" : T.text}}>
             Esta acción no se puede deshacer. El ticket quedará marcado como <strong style={{color: T.isDark ? "#fff" : T.text}}>Cancelado</strong> y no podrá editarse.
           </p>
           {errorCancel && (
-            <p className="text-[0.6875rem] font-semibold px-3 py-2 rounded-lg mt-3"
+            <p className="text-[calc(11px+var(--fs-boost))] font-semibold px-3 py-2 rounded-lg mt-3"
               style={{background:"rgba(220,38,38,0.2)",color:"#fca5a5",border:"1px solid rgba(220,38,38,0.4)"}}>
               {errorCancel}
             </p>
@@ -382,7 +382,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
           variant="success"
           closeOnOverlay={false}
         >
-          <p className="text-[0.6875rem] leading-relaxed" style={{ color: T.isDark ? "rgba(255,255,255,0.75)" : T.text }}>
+          <p className="text-[calc(11px+var(--fs-boost))] leading-relaxed" style={{ color: T.isDark ? "rgba(255,255,255,0.75)" : T.text }}>
             Marcará el ticket como <strong style={{ color: T.isDark ? "#fff" : T.text }}>Resuelto</strong> y guardará los comentarios.
           </p>
         </Modal>
@@ -463,7 +463,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
             {/* pills */}
             <div className="flex flex-wrap gap-1.5 pt-3" style={{ borderTop:`1px solid ${isDark?"rgba(255,255,255,0.06)":"rgba(0,0,0,0.05)"}` }}>
               {/* Prioridad */}
-              <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[0.625rem] font-semibold"
+              <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[calc(10px+var(--fs-boost))] font-semibold"
                 style={{
                   background: ticket.prioridad === "Alta"
                     ? (isDark ? "rgba(249,115,22,0.15)" : "#fff7ed")
@@ -475,7 +475,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
               </span>
 
               {/* Estatus */}
-              <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[0.625rem] font-semibold"
+              <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[calc(10px+var(--fs-boost))] font-semibold"
                 style={{
                   background: estatus==="Resuelto"?(isDark?"rgba(22,163,74,0.15)":"#f0fdf4"):estatus==="No Resuelto"||estatus==="Cancelado"?(isDark?"rgba(220,38,38,0.15)":"#fef2f2"):(isDark?"rgba(244,121,32,0.15)":"rgba(244,121,32,0.08)"),
                   color: estatus==="Resuelto"?"#16a34a":estatus==="No Resuelto"||estatus==="Cancelado"?"#dc2626":T.orange,
@@ -487,13 +487,13 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
               </span>
 
               {ticket.nombre_categoria && (
-                <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[0.625rem] font-medium"
+                <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[calc(10px+var(--fs-boost))] font-medium"
                   style={{ background: isDark?"rgba(255,255,255,0.05)":"#f1f5f9", color:T.textMuted, border:`1px solid ${isDark?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.07)"}` }}>
                   <Tag size={10}/>{ticket.nombre_categoria}
                 </span>
               )}
               {tiempoResolucion && (
-                <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[0.625rem] font-semibold"
+                <span className="vt-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[calc(10px+var(--fs-boost))] font-semibold"
                   style={{ background: isDark?"rgba(22,163,74,0.12)":"#f0fdf4", color:"#16a34a", border:"1px solid rgba(22,163,74,0.2)" }}>
                   <CheckCircle2 size={10}/> Resuelto en {tiempoResolucion}
                 </span>
@@ -618,7 +618,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 {imgs.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-8 gap-2">
                     <ImageOff size={22} style={{ color: T.textFaint }} />
-                    <p className="text-[0.6875rem]" style={{ color: T.textFaint }}>No se adjuntaron archivos</p>
+                    <p className="text-[calc(11px+var(--fs-boost))]" style={{ color: T.textFaint }}>No se adjuntaron archivos</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
@@ -663,7 +663,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 <div className="px-6 py-4 flex items-center justify-between" style={hdr}>
                   <p className="font-semibold uppercase tracking-[0.12em]" style={{ fontSize: FS.secundario, color: T.textFaint }}>Foto de la solución</p>
                   {esAdmin && (
-                    <label className="text-[0.6875rem] font-bold px-3 py-1.5 rounded-lg" style={{ background: "#F47920", color: "#fff", cursor: subiendoSol ? "wait" : "pointer", minHeight: 32, display: "inline-flex", alignItems: "center" }}>
+                    <label className="text-[calc(11px+var(--fs-boost))] font-bold px-3 py-1.5 rounded-lg" style={{ background: "#F47920", color: "#fff", cursor: subiendoSol ? "wait" : "pointer", minHeight: 32, display: "inline-flex", alignItems: "center" }}>
                       {subiendoSol ? "Subiendo…" : "Agregar fotos"}
                       <input type="file" accept="image/*" multiple className="hidden" disabled={subiendoSol} onChange={subirSolucion} />
                     </label>
@@ -706,7 +706,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                       <textarea
                         rows={5}
                         disabled={cerrado}
-                        className="w-full rounded-xl text-[0.75rem] outline-none resize-none transition-all"
+                        className="w-full rounded-xl text-[calc(12px+var(--fs-boost))] outline-none resize-none transition-all"
                         style={{
                           background: cerrado
                             ? isDark ? "rgba(255,255,255,0.02)" : "#f4f4f4"
@@ -739,11 +739,11 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                       />
                     </div>
                     <div className="flex items-center justify-between px-1">
-                      <span className="text-[0.5625rem]" style={{ color: T.textFaint }}>
+                      <span className="text-[calc(9px+var(--fs-boost))]" style={{ color: T.textFaint }}>
                         {cerrado ? "Ticket cerrado - comentarios bloqueados" : "Visible para el solicitante una vez guardado"}
                       </span>
                       {!cerrado && (
-                        <span className="text-[0.5625rem] font-semibold" style={{ color: comentario.length > 900 ? "#dc2626" : T.textFaint }}>
+                        <span className="text-[calc(9px+var(--fs-boost))] font-semibold" style={{ color: comentario.length > 900 ? "#dc2626" : T.textFaint }}>
                           {comentario.length} / 1000
                         </span>
                       )}
@@ -755,7 +755,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                       style={{ background: "rgba(244,121,32,0.1)", border: "1px solid rgba(244,121,32,0.2)" }}>
                       <MessageSquare size={13} style={{ color: T.orange }} />
                     </div>
-                    <div className="flex-1 px-3 py-2.5 rounded-xl text-[0.75rem] leading-relaxed break-words"
+                    <div className="flex-1 px-3 py-2.5 rounded-xl text-[calc(12px+var(--fs-boost))] leading-relaxed break-words"
                       style={{ background: isDark ? "rgba(255,255,255,0.04)" : T.bg, color: T.text, border: `1px solid ${T.border}` }}>
                       {comentario}
                     </div>
@@ -766,8 +766,8 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                       style={{ background: isDark ? "rgba(255,255,255,0.04)" : T.surfaceAlt, border: `1px solid ${T.border}` }}>
                       <MessageSquare size={18} style={{ color: T.textFaint }} />
                     </div>
-                    <p className="text-[0.6875rem] font-semibold" style={{ color: T.textMuted }}>Sin comentarios aún</p>
-                    <p className="text-[0.625rem]" style={{ color: T.textFaint }}>El técnico asignado agregará notas aquí</p>
+                    <p className="text-[calc(11px+var(--fs-boost))] font-semibold" style={{ color: T.textMuted }}>Sin comentarios aún</p>
+                    <p className="text-[calc(10px+var(--fs-boost))]" style={{ color: T.textFaint }}>El técnico asignado agregará notas aquí</p>
                   </div>
                 )}
               </div>
@@ -804,7 +804,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 style={{ maxHeight: "70vh", boxShadow: "0 20px 60px rgba(0,0,0,0.8)" }}
               />
             )}
-            <p className="text-[0.6875rem] text-center px-4" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <p className="text-[calc(11px+var(--fs-boost))] text-center px-4" style={{ color: "rgba(255,255,255,0.4)" }}>
               {imgs[visor]} · {visor + 1} de {imgs.length}
             </p>
             <div className="flex items-center gap-3">
@@ -813,7 +813,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 style={{ background: "rgba(255,255,255,0.12)", color: "#fff" }}>
                 <ChevronLeft size={20} />
               </button>
-              <span className="text-[0.75rem] font-bold text-white">{visor + 1} / {imgs.length}</span>
+              <span className="text-[calc(12px+var(--fs-boost))] font-bold text-white">{visor + 1} / {imgs.length}</span>
               <button onClick={() => setVisor(v => Math.min(imgs.length - 1, v + 1))} disabled={visor === imgs.length - 1}
                 className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-25 hover:scale-110 active:scale-95 transition-all"
                 style={{ background: "rgba(255,255,255,0.12)", color: "#fff" }}>

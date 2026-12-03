@@ -65,12 +65,12 @@
      Regla: body ≥ 1rem (16px) en móvil para evitar zoom automático
      al enfocar inputs en iOS/Android. Jerarquía por peso + gris,
      no solo por tamaño. ────────────────────────────────────── */
-  --text-h1:        1.375rem;  /* 22px — pantallas */
-  --text-h2:        1rem;      /* 16px — secciones */
-  --text-h3:        0.875rem;  /* 14px — subsecciones */
-  --text-body:      1rem;      /* 16px — mínimo móvil (anti-zoom) */
-  --text-label:     0.75rem;   /* 12px — etiquetas de campo */
-  --text-mono:      0.75rem;   /* 12px — datos técnicos */
+  --text-h1:        22px;  /* 22px — pantallas */
+  --text-h2:        16px;      /* 16px — secciones */
+  --text-h3:        14px;  /* 14px — subsecciones */
+  --text-body:      16px;      /* 16px — mínimo móvil (anti-zoom) */
+  --text-label:     12px;   /* 12px — etiquetas de campo */
+  --text-mono:      12px;   /* 12px — datos técnicos */
 
   --fw-normal:   400;
   --fw-medium:   500;
@@ -87,6 +87,19 @@
 
   /* ── Touch targets mínimos WCAG 2.5.5 (44×44px reales) ─── */
   --touch-target: 44px;
+}
+
+/* ── Tamaños de letra en teléfono ────────────────────────────────
+   Escritorio: los tamaños definidos por el equipo (9–16 px).
+   Teléfono (≤ 640 px): todo texto sube 2 px (--fs-boost) para que no se vea
+   diminuto ni saturado. Cada tamaño se escribe como calc(Npx + var(--fs-boost)). */
+:root {
+  --fs-boost: 0px;
+}
+@media (max-width: 640px) {
+  :root {
+    --fs-boost: 1px;
+  }
 }
 
 /* ── Variables CSS globales ──────────────────────────────────── */
@@ -1381,7 +1394,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
    ───────────────────────────────────────────────────────────────── */
 .hd-table-data td::before {
   content: attr(data-label);
-  font-size: 0.7rem;
+  font-size: 11.2px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1438,7 +1451,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    font-size: 0.85rem;
+    font-size: 13.6px;
 /* ── 2. TOUCH TARGETS MÍNIMOS WCAG 2.5.5 (44×44px reales) ─────── */
 @media (max-width: 767px) {
   button, a[role="button"], .btn-icon-touch, .hd-table-data .hd-detail-btn,
@@ -1491,7 +1504,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
 .mobile-drawer__item {
   display: flex; align-items: center; gap: 12px;
   width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
-  color: #cbd5e1; text-decoration: none; font-size: 0.95rem;
+  color: #cbd5e1; text-decoration: none; font-size: 15.2px;
   transition: background 0.15s, color 0.15s;
   border: none; background: transparent; text-align: left; cursor: pointer;
 }
@@ -1523,7 +1536,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
   gap: 8px; padding: 10px 20px;
   background: var(--color-primary); color: #fff;
   border: none; border-radius: var(--radius-lg);
-  font-size: 0.95rem; font-weight: 600;
+  font-size: 15.2px; font-weight: 600;
   min-height: var(--touch-target); min-width: var(--touch-target);
   cursor: pointer; white-space: nowrap;
   transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
@@ -1554,7 +1567,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
 .form-field input,
 .form-field select,
 .form-field textarea {
-  font-size: 1rem;           /* ≥16px: previene zoom en iOS al enfocar */
+  font-size: 16px;           /* ≥16px: previene zoom en iOS al enfocar */
   padding: 10px 12px;
   border: 1px solid var(--color-gray-300);
   border-radius: var(--radius-sm);
@@ -1571,7 +1584,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 0 3px var(--color-primary-muted);
 }
 .form-field-error {
-  font-size: 0.8rem; color: var(--color-danger); font-weight: 500;
+  font-size: 12.8px; color: var(--color-danger); font-weight: 500;
   margin-top: 4px;
 }
 

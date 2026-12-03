@@ -21,7 +21,7 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
     <div className="rounded-2xl overflow-hidden" style={card}>
       <div className="px-4 py-3 flex items-center gap-2" style={hdr}>
         <div className="w-1 h-4 rounded-full flex-shrink-0" style={{ background: orange }} />
-        <p className="text-[0.625rem] font-black uppercase tracking-widest" style={labelStyle}>Estado de la solicitud</p>
+        <p className="text-[calc(10px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Estado de la solicitud</p>
       </div>
       <div className="p-5 flex flex-col gap-3">
 
@@ -33,8 +33,8 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
             <Calendar size={13} style={{ color: orange }} />
           </div>
           <div>
-            <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Fecha de solicitud</p>
-            <p className="text-[0.6875rem] font-semibold mt-0.5" style={valStyle}>{fmtFechaHora(solicitud.fecha)}</p>
+            <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Fecha de solicitud</p>
+            <p className="text-[calc(11px+var(--fs-boost))] font-semibold mt-0.5" style={valStyle}>{fmtFechaHora(solicitud.fecha)}</p>
           </div>
         </div>
 
@@ -54,8 +54,8 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                 style={{ background: `${orange}25`, animationDuration: "2s" }} />
             </div>
             <div>
-              <p className="text-[0.6875rem] font-black" style={{ color: orange }}>Pendiente de resolución</p>
-              <p className="text-[0.5625rem] mt-0.5" style={{ color: T?.textFaint }}>
+              <p className="text-[calc(11px+var(--fs-boost))] font-black" style={{ color: orange }}>Pendiente de resolución</p>
+              <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
                 {esAdmin ? "En espera de acción del administrador" : "Soporte Técnico revisará tu solicitud y te llegará una notificación cuando la resuelva."}
               </p>
             </div>
@@ -80,7 +80,7 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                 : <XCircle size={18} style={{ color: "#dc2626" }} />}
             </div>
             <div>
-              <p className="text-[0.6875rem] font-black"
+              <p className="text-[calc(11px+var(--fs-boost))] font-black"
                 style={{ color: solicitud.estatus === "Aceptado" ? "#16a34a" : "#dc2626" }}>
                 {solicitud.estatus === "Aceptado" ? "Solicitud aceptada" : "Solicitud rechazada"}
               </p>
@@ -88,7 +88,7 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                 const entregados = (solicitud.detalle || []).filter(d => d.aprobado === 1 || d.aprobado === true).length;
                 const noEntregados = (solicitud.detalle || []).filter(d => d.aprobado === 0).length;
                 return (
-                  <p className="text-[0.5625rem] mt-0.5" style={{ color: T?.textFaint }}>
+                  <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
                     {entregados > 0 && noEntregados > 0
                       ? `${entregados} insumo${entregados !== 1 ? "s" : ""} se entregará${entregados !== 1 ? "n" : ""} · ${noEntregados} no (abajo ves cuáles)`
                       : entregados > 0
@@ -97,7 +97,7 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                   </p>
                 );
               })() : (
-                <p className="text-[0.5625rem] mt-0.5" style={{ color: T?.textFaint }}>
+                <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
                   {esAdmin ? "La solicitud fue denegada por el administrador" : "Soporte Técnico no aprobó esta solicitud. Si dejó una observación, ahí verás el motivo."}
                 </p>
               )}
@@ -113,13 +113,13 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
       onMouseLeave={e => Object.assign(e.currentTarget.style, { boxShadow: card.boxShadow })}>
       <div className="px-4 py-2.5 flex items-center gap-2" style={hdr}>
         <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: "#dc2626" }} />
-        <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Exportar reporte</p>
+        <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Exportar reporte</p>
       </div>
       <div className="px-5 py-5">
-        <p className="text-[0.625rem] mb-3" style={{ color: T?.textFaint }}>Genera un PDF con toda la información de esta solicitud.</p>
+        <p className="text-[calc(10px+var(--fs-boost))] mb-3" style={{ color: T?.textFaint }}>Genera un PDF con toda la información de esta solicitud.</p>
         <button
           onClick={generarReporte}
-          className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-[0.6875rem] font-bold transition-all active:scale-95"
+          className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-[calc(11px+var(--fs-boost))] font-bold transition-all active:scale-95"
           style={{
             background: isDark ? "rgba(220,38,38,0.12)" : "#fef2f2",
             color: "#dc2626",
@@ -154,17 +154,17 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
         <div className="px-4 py-3 flex items-center gap-2"
           style={{ ...hdr, borderRadius: "0", borderTop: "none" }}>
           <div className="w-1 h-3.5 rounded-full flex-shrink-0" style={{ background: "#16a34a" }} />
-          <p className="text-[0.5625rem] font-black uppercase tracking-widest" style={labelStyle}>Cambiar estatus</p>
+          <p className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={labelStyle}>Cambiar estatus</p>
         </div>
         <div className="p-4 flex flex-col gap-3">
           {guardado && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.6875rem] font-semibold"
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-semibold"
               style={{ background: isDark ? "rgba(22,163,74,0.15)" : "#dcfce7", color: "#16a34a", border: isDark ? "1px solid rgba(22,163,74,0.3)" : "1px solid #86efac" }}>
               <CheckCircle2 size={13} /> Estatus actualizado
             </div>
           )}
           {errorAccion && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.6875rem] font-semibold"
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-semibold"
               style={{ background: isDark ? "rgba(220,38,38,0.12)" : "#fee2e2", color: "#dc2626", border: "1px solid rgba(220,38,38,0.3)" }}>
               <XCircle size={13} /> {errorAccion}
             </div>
@@ -211,11 +211,11 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                   ? <XCircle size={20} style={{ color: "#dc2626" }} />
                   : <CheckCircle2 size={20} style={{ color: "#16a34a" }} />}
               </div>
-              <p className="text-[0.6875rem] font-black"
+              <p className="text-[calc(11px+var(--fs-boost))] font-black"
                 style={{ color: solicitud.estatus === "Rechazado" ? "#dc2626" : "#16a34a" }}>
                 {solicitud.estatus === "Rechazado" ? "Rechazado" : "Aceptado"}
               </p>
-              <p className="text-[0.625rem] text-center" style={{ color: T?.textFaint }}>Solicitud cerrada</p>
+              <p className="text-[calc(10px+var(--fs-boost))] text-center" style={{ color: T?.textFaint }}>Solicitud cerrada</p>
             </div>
           )}
         </div>

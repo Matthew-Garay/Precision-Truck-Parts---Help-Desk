@@ -212,12 +212,12 @@ function App() {
       }}>
         <div style={{ background: '#fff', color: '#1D1D1B', borderRadius: 12, maxWidth: 380, width: '100%',
           padding: '22px 22px 18px', borderTop: '4px solid #F47920', boxShadow: '0 20px 50px rgba(0,0,0,0.35)', textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>¿Sigues ahí?</p>
-          <p style={{ margin: '8px 0 16px', fontSize: "0.8125rem", color: '#475569', lineHeight: 1.45 }}>
+          <p style={{ margin: 0, fontSize: "calc(16px + var(--fs-boost))", fontWeight: 800 }}>¿Sigues ahí?</p>
+          <p style={{ margin: '8px 0 16px', fontSize: "calc(13px + var(--fs-boost))", color: '#475569', lineHeight: 1.45 }}>
             Por seguridad, tu sesión se cerrará en <b>{segundosRestantes} s</b> por {minutosInactividad >= 60 ? `${minutosInactividad / 60} horas` : `${minutosInactividad} minutos`} sin actividad.
           </p>
           <button onClick={seguir} autoFocus style={{ background: '#F47920', color: '#fff', border: 0, borderRadius: 8,
-            padding: '10px 18px', fontSize: "0.8125rem", fontWeight: 700, cursor: 'pointer' }}>
+            padding: '10px 18px', fontSize: "calc(13px + var(--fs-boost))", fontWeight: 700, cursor: 'pointer' }}>
             Seguir trabajando
           </button>
         </div>

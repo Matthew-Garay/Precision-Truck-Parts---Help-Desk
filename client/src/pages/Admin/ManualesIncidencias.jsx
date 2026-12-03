@@ -129,7 +129,7 @@ function ModalForm({ T, categorias, manual, archivo, onClose, onGuardado }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: "6px", background: isDark ? "rgba(255,255,255,0.04)" : "#f8fafc", border: `1px solid ${border}` }}>
             <div style={{ width: 36, height: 42, borderRadius: "4px", flexShrink: 0, background: "rgba(220,38,38,0.08)", border: "1.5px solid rgba(220,38,38,0.18)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
               <FileText size={16} style={{ color: "#dc2626" }} />
-              <span style={{ fontSize: "7px", fontWeight: 700, color: "#dc2626" }}>PDF</span>
+              <span style={{ fontSize: "calc(7px + var(--fs-boost))", fontWeight: 700, color: "#dc2626" }}>PDF</span>
             </div>
             <div style={{ minWidth: 0 }}>
               <p style={{ fontSize: FS.enfasis, fontWeight: 600, color: textMain, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{archivo.name}</p>
@@ -291,7 +291,7 @@ function PdfThumb({ portada, isDark }) {
       ) : (
         <div style={{ width: 72, height: 94, borderRadius: 4, background: isDark ? "#1e2535" : "#fff", border: `1px solid ${isDark ? "rgba(255,255,255,0.10)" : SLATE[200]}`, boxShadow: "0 4px 16px rgba(0,0,0,0.15)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <FileText size={18} style={{ color: SLATE[400] }} />
-          <span style={{ fontSize: "7px", fontWeight: 700, color: "#dc2626" }}>PDF</span>
+          <span style={{ fontSize: "calc(7px + var(--fs-boost))", fontWeight: 700, color: "#dc2626" }}>PDF</span>
         </div>
       )}
       <span style={{ position: "absolute", top: 8, right: 8, fontSize: FS.etiqueta, fontWeight: 800, letterSpacing: "0.05em", padding: "2px 6px", borderRadius: 4, background: isDark ? "rgba(244,121,32,0.18)" : "#fff7ed", color: ORANGE, border: "1px solid rgba(244,121,32,0.3)" }}>PDF</span>
@@ -314,7 +314,7 @@ const FilaThumb = memo(function FilaThumb({ portada, isDark, onClick }) {
       ) : (
         <FileText size={14} style={{ color: SLATE[300] }} />
       )}
-      <span style={{ position: "absolute", bottom: 0, left: 0, right: 0, fontSize: "5px", fontWeight: 800, textAlign: "center", background: "rgba(220,38,38,0.85)", color: "#fff", padding: "1px 0" }}>PDF</span>
+      <span style={{ position: "absolute", bottom: 0, left: 0, right: 0, fontSize: "calc(5px + var(--fs-boost))", fontWeight: 800, textAlign: "center", background: "rgba(220,38,38,0.85)", color: "#fff", padding: "1px 0" }}>PDF</span>
     </div>
   );
 });

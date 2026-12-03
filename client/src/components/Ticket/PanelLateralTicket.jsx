@@ -60,7 +60,7 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
         </div>
         <div className="flex justify-between mt-2">
           {["Recibido", "Asignado", "En proceso", FIN.etiqueta].map((l, i) => (
-            <span key={l} className="text-[0.5625rem] font-bold"
+            <span key={l} className="text-[calc(9px+var(--fs-boost))] font-bold"
               style={{ color: i <= pasoActual ? (pasoActual===3?FIN.fuerte:T.orange) : "#94a3b8", letterSpacing:"0.04em" }}>
               {l}
             </span>
@@ -131,12 +131,12 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
                       filter: n <= calNum ? "drop-shadow(0 0 4px rgba(245,158,11,0.5))" : "none" }}/>
                 ))}
               </div>
-              <p className="text-center text-[0.625rem] font-bold" style={{ color: "#f59e0b" }}>
+              <p className="text-center text-[calc(10px+var(--fs-boost))] font-bold" style={{ color: "#f59e0b" }}>
                 {MENSAJES[calNum]} · {calNum}/5
               </p>
             </>
           ) : (
-            <p className="text-center text-[0.6875rem] py-3" style={{ color: T.textFaint }}>Sin calificación aún</p>
+            <p className="text-center text-[calc(11px+var(--fs-boost))] py-3" style={{ color: T.textFaint }}>Sin calificación aún</p>
           );
         })()}
       </div>
@@ -156,7 +156,7 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
         <p className="mb-3" style={{ fontSize: FS.cuerpo, color: T.textFaint }}>Genera un PDF con toda la información de esta incidencia.</p>
         <button
           onClick={generarReporte}
-          className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-[0.6875rem] font-bold transition-all active:scale-95"
+          className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-[calc(11px+var(--fs-boost))] font-bold transition-all active:scale-95"
           style={{
             background: isDark ? "rgba(220,38,38,0.12)" : "#fef2f2",
             color: "#dc2626",
@@ -205,13 +205,13 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
         </div>
         <div className="px-6 py-5 flex flex-col gap-3">
           {errorGuard && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.6875rem] font-semibold"
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-semibold"
               style={{ background: isDark ? "rgba(220,38,38,0.15)" : "#fee2e2", color: "#dc2626", border: isDark ? "1px solid rgba(220,38,38,0.3)" : "1px solid #fca5a5" }}>
               <XCircle size={13}/> {errorGuard}
             </div>
           )}
           {guardado && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[0.6875rem] font-semibold"
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-semibold"
               style={{ background: isDark ? "rgba(22,163,74,0.15)" : "#dcfce7", color: "#16a34a", border: isDark ? "1px solid rgba(22,163,74,0.3)" : "1px solid #86efac" }}>
               <CheckCircle2 size={13}/> Cambios guardados
             </div>
@@ -221,14 +221,14 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
               <button
                 onClick={() => guardarCambios(null)}
                 disabled={guardando}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[0.75rem] font-bold active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[calc(12px+var(--fs-boost))] font-bold active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ background: `linear-gradient(135deg,${T.orange},#ea6000)`, color: "#fff", boxShadow: "0 4px 14px rgba(249,115,22,0.35)", minHeight: "48px", transition: "all 0.18s ease" }}
                 onMouseEnter={e => { e.currentTarget.style.boxShadow = "0 6px 20px rgba(249,115,22,0.45)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
                 onMouseLeave={e => { e.currentTarget.style.boxShadow = "0 4px 14px rgba(249,115,22,0.35)"; e.currentTarget.style.transform = "none"; }}>
                 <MessageSquare size={14}/> {guardando ? "Guardando..." : "Guardar comentario"}
               </button>
               <button onClick={() => setConfirmCierre(true)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[0.75rem] font-bold transition-all hover:brightness-110 active:scale-95"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[calc(12px+var(--fs-boost))] font-bold transition-all hover:brightness-110 active:scale-95"
                 style={{ background: "linear-gradient(135deg,#16a34a,#15803d)", color: "#fff", boxShadow: "0 3px 12px rgba(22,163,74,0.3)", minHeight: "48px" }}>
                 <CheckCircle2 size={14}/> Cerrar ticket
               </button>
@@ -239,8 +239,8 @@ export default function PanelLateralTicket({ FIN, T, card, cardHover, cerrado, e
                 style={{ background: isDark ? "rgba(22,163,74,0.15)" : "#dcfce7", border: isDark ? "2px solid rgba(22,163,74,0.3)" : "2px solid #86efac" }}>
                 <CheckCircle2 size={20} style={{ color: "#16a34a" }}/>
               </div>
-              <p className="text-[0.6875rem] font-black" style={{ color: "#16a34a" }}>Ticket cerrado</p>
-              <p className="text-[0.625rem] text-center" style={{ color: T.textFaint }}>No se pueden realizar más acciones</p>
+              <p className="text-[calc(11px+var(--fs-boost))] font-black" style={{ color: "#16a34a" }}>Ticket cerrado</p>
+              <p className="text-[calc(10px+var(--fs-boost))] text-center" style={{ color: T.textFaint }}>No se pueden realizar más acciones</p>
             </div>
           )}
         </div>

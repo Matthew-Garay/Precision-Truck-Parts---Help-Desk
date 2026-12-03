@@ -148,18 +148,26 @@ export default function Login({ onLogin }) {
           .login-logo        { height: 22px !important; }
           .login-title-gap   { margin-bottom: 6px !important; }
           .login-form-gap    { gap: 6px !important; }
-          .login-input       { padding: 6px 8px 6px 28px !important; font-size: 12px !important; }
-          .login-btn         { padding: 7px 14px !important; font-size: 12px !important; }
+          .login-input       { padding: 6px 8px 6px 28px !important; font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 7px 14px !important; font-size: calc(12px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @media (max-width: 480px) {
+          .login-tarjeta    { max-width: calc(100vw - 24px) !important; }
+          .login-titulo     { font-size: calc(20px + var(--fs-boost)) !important; }
+          .login-subtitulo  { font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-etiqueta   { font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-label      { font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-ayuda      { font-size: calc(13px + var(--fs-boost)) !important; }
+          .login-enlace     { font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-zoho       { font-size: calc(15px + var(--fs-boost)) !important; padding: 12px 16px !important; }
           .login-card-header { padding: 14px 18px !important; }
           .login-card-body   { padding: 20px 18px 18px !important; }
           .login-title-gap   { margin-bottom: 18px !important; }
           .login-form-gap    { gap: 14px !important; }
           .login-logo        { height: 30px !important; }
-          .login-input       { padding: 12px 12px 12px 34px !important; font-size: 15px !important; }
-          .login-btn         { padding: 13px 16px !important; font-size: 14px !important; }
+          .login-input       { padding: 12px 12px 12px 34px !important; font-size: calc(15px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 13px 16px !important; font-size: calc(14px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @keyframes fade-in-card  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
@@ -177,11 +185,12 @@ export default function Login({ onLogin }) {
         <div className="fixed inset-0 -z-10" style={BG_IMAGE} />
         <div className="fixed inset-0 -z-10" style={{ background: "rgba(10,10,10,0.48)" }} />
 
-        <div className="min-h-screen flex items-center justify-center px-4 py-6 sm:px-6 lg:justify-end lg:pr-[5vw]">
+        <div className="min-h-screen flex items-start justify-center px-4 pt-[10vh] pb-6 sm:items-center sm:px-6 sm:pt-6 lg:justify-end lg:pr-[5vw]">
 
-          <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
+          <div className={`login-tarjeta w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
               maxWidth: "min(370px, 92vw)",
+              // className login-tarjeta: en móvil ocupa casi todo el ancho.
               background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
               borderRadius: "16px",
               boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08)",
@@ -200,8 +209,8 @@ export default function Login({ onLogin }) {
                 className="login-logo object-contain flex-shrink-0"
                 style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
               <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
-                <p style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
-                <p style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#94A3B8", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
+                <p className="login-etiqueta" style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
+                <p className="login-etiqueta" style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#64748B", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
               </div>
             </div>
 
@@ -210,10 +219,10 @@ export default function Login({ onLogin }) {
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginBottom: "20px" }}>
-                <h1 style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                <h1 className="login-titulo" style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
+                <p className="login-subtitulo" style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -223,7 +232,7 @@ export default function Login({ onLogin }) {
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="login-email" className="block"
+                  <label htmlFor="login-email" className="block login-label"
                     style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Correo electrónico
                   </label>
@@ -277,7 +286,7 @@ export default function Login({ onLogin }) {
 
                 {/* Contraseña */}
                 <div>
-                  <label htmlFor="login-password" className="block"
+                  <label htmlFor="login-password" className="block login-label"
                     style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Contraseña
                   </label>
@@ -320,20 +329,20 @@ export default function Login({ onLogin }) {
                       {showPwd ? <EyeIcon /> : <EyeOffIcon />}
                     </button>
                   </div>
-                  <p id="pwd-hint" style={{ color: "#9ca3af", fontSize: FS.secundario, marginTop: "4px", textAlign: "right" }}>
+                  <p id="pwd-hint" className="login-ayuda" style={{ color: "#64748B", fontSize: FS.secundario, marginTop: "4px", textAlign: "right" }}>
                     Mínimo 8 caracteres
                   </p>
                 </div>
 
                 {/* Olvidé contraseña */}
                 <div className="login-forgot flex justify-between items-center" style={{ marginTop: "-6px" }}>
-                  <span style={{ fontSize: FS.secundario, color: "#94A3B8" }}>
+                  <span className="login-ayuda" style={{ fontSize: FS.secundario, color: "#64748B" }}>
                     {MAX_INTENTOS - intentos < MAX_INTENTOS && intentos > 0 && intentos < MAX_INTENTOS && !error
                       ? `${MAX_INTENTOS - intentos} intento${MAX_INTENTOS - intentos !== 1 ? "s" : ""} restante${MAX_INTENTOS - intentos !== 1 ? "s" : ""}`
                       : ""}
                   </span>
                   <button type="button" onClick={() => setModalRec(true)}
-                    className="hover:underline"
+                    className="login-enlace hover:underline"
                     style={{ color: COLORS.orange, fontSize: FS.cuerpo, fontWeight: 500 }}>
                     ¿Olvidaste tu contraseña?
                   </button>
@@ -342,7 +351,7 @@ export default function Login({ onLogin }) {
                 {/* Error */}
                 {error && (
                   <div key={error} id="login-error" role="alert"
-                    className="rounded-lg px-2.5 py-1.5 text-[0.625rem] font-semibold flex items-center gap-1.5"
+                    className="rounded-lg px-2.5 py-1.5 text-[calc(10px+var(--fs-boost))] font-semibold flex items-center gap-1.5"
                     style={{ background: "#fee2e2", color: "#dc2626", border: "1px solid #fca5a5" }}>
                     <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                       <circle cx="7" cy="7" r="6" stroke="#dc2626" strokeWidth="1.5"/>
@@ -362,8 +371,8 @@ export default function Login({ onLogin }) {
                 {inactivo && (
                   <div role="alert" className="rounded-lg px-2.5 py-2 flex flex-col gap-0.5"
                     style={{ background: "#fefce8", border: "1px solid #fde047" }}>
-                    <p className="text-[0.625rem] font-black" style={{ color: "#854d0e" }}>Cuenta desactivada</p>
-                    <p className="text-[0.5625rem]" style={{ color: "#a16207" }}>
+                    <p className="text-[calc(10px+var(--fs-boost))] font-black" style={{ color: "#854d0e" }}>Cuenta desactivada</p>
+                    <p className="text-[calc(9px+var(--fs-boost))]" style={{ color: "#a16207" }}>
                       Contacta al administrador para reactivarla.
                     </p>
                   </div>
@@ -401,7 +410,7 @@ export default function Login({ onLogin }) {
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
-                <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                <span className="login-etiqueta" style={{ color: "#64748B", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                   o continúa con
                 </span>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
@@ -412,6 +421,7 @@ export default function Login({ onLogin }) {
                 type="button"
                 onClick={() => { window.location.href = `${API_BASE}/api/auth/zoho/login`; }}
                 aria-label="Iniciar sesión con Zoho"
+                className="login-zoho"
                 style={{
                   marginTop: "4px",
                   width: "100%",
@@ -438,7 +448,7 @@ export default function Login({ onLogin }) {
 
               {/* Pie */}
               <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
+                <p className="select-none login-ayuda" style={{ color: "#64748B", fontSize: FS.etiqueta, fontWeight: 400 }}>
                   © 2026 Precision HelpDesk
                 </p>
               </div>

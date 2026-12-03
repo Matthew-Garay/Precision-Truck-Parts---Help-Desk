@@ -286,13 +286,13 @@ const card = {
   const SectionHeader = ({ title }) => (
     <div className="flex items-center gap-2 mb-3">
       <div className="w-0.5 h-4 rounded-full flex-shrink-0" style={{ background:"#F47920" }}/>
-      <span className="text-[0.5625rem] font-black uppercase tracking-widest" style={{ color:dividerText }}>{title}</span>
+      <span className="text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={{ color:dividerText }}>{title}</span>
       <div className="flex-1 h-px" style={{ background:dividerLine }}/>
     </div>
   );
 
   const Label = ({ children, required, ayuda }) => (
-    <label className="block text-[0.6875rem] font-semibold mb-1" style={{ color: isDark ? "rgba(255,255,255,0.75)" : T.text }}>
+    <label className="block text-[calc(11px+var(--fs-boost))] font-semibold mb-1" style={{ color: isDark ? "rgba(255,255,255,0.75)" : T.text }}>
       {ayuda ? (
         <AyudaTooltip texto={ayuda} isDark={isDark}>{children}</AyudaTooltip>
       ) : children}
@@ -301,7 +301,7 @@ const card = {
   );
 
   const Err = ({ campo }) => errores[campo]
-    ? <p className="text-[0.625rem] mt-1 font-semibold flex items-center gap-1" style={{ color:"#ef4444" }}>⚠ {errores[campo]}</p>
+    ? <p className="text-[calc(10px+var(--fs-boost))] mt-1 font-semibold flex items-center gap-1" style={{ color:"#ef4444" }}>⚠ {errores[campo]}</p>
     : null;
 
   return (
@@ -326,8 +326,8 @@ const card = {
             <path d="M26 8v24M14 20l12-12 12 12" stroke="#F47920" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M6 40v3a3 3 0 003 3h34a3 3 0 003-3v-3" stroke="#F47920" strokeWidth="3" strokeLinecap="round"/>
           </svg>
-          <p className="text-[0.8125rem] font-black" style={{ color:"#F47920" }}>Suelta las imágenes</p>
-          <p className="text-[0.75rem]" style={{ color: isDark ? "rgba(255,255,255,0.5)" : "#64748b" }}>Se agregarán a Evidencias fotográficas</p>
+          <p className="text-[calc(13px+var(--fs-boost))] font-black" style={{ color:"#F47920" }}>Suelta las imágenes</p>
+          <p className="text-[calc(12px+var(--fs-boost))]" style={{ color: isDark ? "rgba(255,255,255,0.5)" : "#64748b" }}>Se agregarán a Evidencias fotográficas</p>
         </div>
       )}
 
@@ -337,8 +337,8 @@ const card = {
           style={{ background: isDark ? "rgba(59,130,246,0.12)" : "#eff6ff", borderBottom:`1px solid ${isDark ? "rgba(59,130,246,0.2)" : "#bfdbfe"}` }}>
           <img src={isDark ? "/assets/img/logo blanco.png" : "/assets/img/logo negro.png"} alt="Logo" className="object-contain flex-shrink-0" style={{ width:"68px", height:"68px" }}/>
           <div className="min-w-0">
-            <p className="text-[0.75rem] font-black tracking-tight" style={{ color: isDark ? "#93c5fd" : "#1d4ed8" }}>FORMULARIO DE INCIDENCIAS</p>
-            <p className="text-[0.625rem] font-medium mt-0.5" style={{ color: isDark ? "rgba(147,197,253,0.6)" : "#3b82f6" }}>Completa el formulario para habilitar el envío.</p>
+            <p className="text-[calc(12px+var(--fs-boost))] font-black tracking-tight" style={{ color: isDark ? "#93c5fd" : "#1d4ed8" }}>FORMULARIO DE INCIDENCIAS</p>
+            <p className="text-[calc(10px+var(--fs-boost))] font-medium mt-0.5" style={{ color: isDark ? "rgba(147,197,253,0.6)" : "#3b82f6" }}>Completa el formulario para habilitar el envío.</p>
           </div>
         </div>
 
@@ -420,7 +420,7 @@ const card = {
                     boxShadow: catOpen ? "0 0 0 2px rgba(255,102,0,0.1)" : "none",
                     cursor: "pointer",
                   }}>
-                  <span className="flex items-center gap-2.5 font-medium text-[0.75rem]">
+                  <span className="flex items-center gap-2.5 font-medium text-[calc(12px+var(--fs-boost))]">
                     {catSel ? catSel.label : "Selecciona una categoría"}
                   </span>
                   <svg width="12" height="12" viewBox="0 0 13 13" fill="none"
@@ -440,7 +440,7 @@ const card = {
                       return (
                         <button key={c.valor} type="button"
                           onMouseDown={() => { set("categoria", c.valor); setCatOpen(false); }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-[0.75rem] font-medium transition-all text-left"
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-[calc(12px+var(--fs-boost))] font-medium transition-all text-left"
                           style={{
                             background: sel ? "rgba(244,121,32,0.12)" : "transparent",
                             color: sel ? "#F47920" : isDark ? "rgba(255,255,255,0.8)" : T.text,
@@ -471,7 +471,7 @@ const card = {
                     const sel = form.prioridad === p.nivel;
                     return (
                       <button key={p.nivel} type="button" onClick={() => set("prioridad", p.nivel)}
-                        className="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-[0.5625rem] font-bold transition-all select-none"
+                        className="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-[calc(9px+var(--fs-boost))] font-bold transition-all select-none"
                         style={{
                           background: sel ? (isDark ? p.bgD : p.bgL) : "transparent",
                           color: sel ? p.color : dividerText,
@@ -499,7 +499,7 @@ const card = {
                     }}>
                     {tvVisible && <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                   </div>
-                  <span className="text-[0.625rem] font-semibold" style={{ color: dividerText }}>
+                  <span className="text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color: dividerText }}>
                     ¿Necesitas asistencia remota (TeamViewer)?
                   </span>
                 </label>
@@ -575,7 +575,7 @@ const card = {
                       <Minus size={13}/>
                     </ToolBtn>
                     <ToolBtn title="Quitar formato" onClick={() => fmt("removeFormat")} isDark={isDark} T={T}>
-                      <span className="text-[0.5625rem] font-black">Aa</span>
+                      <span className="text-[calc(9px+var(--fs-boost))] font-black">Aa</span>
                     </ToolBtn>
                   </div>
 
@@ -593,7 +593,7 @@ const card = {
                       e.currentTarget.parentElement.style.borderColor = errores.descripcion ? "#ef4444" : isDark ? "rgba(255,255,255,0.15)" : T.border;
                       e.currentTarget.parentElement.style.boxShadow   = "none";
                     }}
-                    className="outline-none px-3 py-2 text-[0.6875rem] leading-relaxed"
+                    className="outline-none px-3 py-2 text-[calc(11px+var(--fs-boost))] leading-relaxed"
                     style={{ minHeight:"200px", color:textColor, background:"transparent" }}
                     data-placeholder="Describe el problema con el mayor detalle posible: cuándo ocurrió, qué estabas haciendo, mensajes de error, etc."
                     ref={el => { editorRef.current = el; }}
@@ -615,7 +615,7 @@ const card = {
                     const bgC   = enRojo ? (isDark?"rgba(220,38,38,0.15)":"#fee2e2") : enNaranja ? (isDark?"rgba(234,88,12,0.15)":"#ffedd5") : enAmarillo ? (isDark?"rgba(202,138,4,0.12)":"#fef9c3") : isDark ? "rgba(255,255,255,0.06)" : T.bg;
                     const borderC = enRojo ? "#fca5a5" : enNaranja ? "#fdba74" : enAmarillo ? "#fde047" : dividerLine;
                     return (
-                      <span className="ml-auto text-[0.625rem] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 transition-all"
+                      <span className="ml-auto text-[calc(10px+var(--fs-boost))] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 transition-all"
                         style={{ background: bgC, color: textC, border: `1px solid ${borderC}` }}>
                         {(enRojo || enNaranja) && (
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
@@ -635,7 +635,7 @@ const card = {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <Label ayuda={AYUDA.evidencias}>Fotografías adjuntas</Label>
-                  <span className="text-[0.625rem] font-bold px-2.5 py-0.5 rounded-full"
+                  <span className="text-[calc(10px+var(--fs-boost))] font-bold px-2.5 py-0.5 rounded-full"
                     style={{ background: isDark ? "rgba(255,255,255,0.06)" : T.bg, color: dividerText, border:`1px solid ${dividerLine}` }}>
                     {form.evidencias.length}/{MAX_IMGS}
                   </span>
@@ -657,8 +657,8 @@ const card = {
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background:"rgba(244,121,32,0.1)" }}>
                       <Camera size={22} style={{ color:"#F47920" }}/>
                     </div>
-                    <p className="text-[0.6875rem] font-semibold" style={{ color:"#F47920" }}>Haz clic o arrastra archivos aquí</p>
-                    <p className="text-[0.625rem]" style={{ color:iconColor }}>Fotos hasta 25 MB · Videos hasta 100 MB · Máx. {MAX_IMGS} archivos</p>
+                    <p className="text-[calc(11px+var(--fs-boost))] font-semibold" style={{ color:"#F47920" }}>Haz clic o arrastra archivos aquí</p>
+                    <p className="text-[calc(10px+var(--fs-boost))]" style={{ color:iconColor }}>Fotos hasta 25 MB · Videos hasta 100 MB · Máx. {MAX_IMGS} archivos</p>
                   </label>
                 )}
 
@@ -698,16 +698,16 @@ const card = {
 
           {/* Botones */}
           <div className="flex flex-col gap-3 pt-3" style={{ borderTop:`1px solid ${dividerLine}` }}>
-            <p className="text-[0.625rem] text-center leading-relaxed" style={{ color: isDark ? "rgba(255,255,255,0.3)" : T.textFaint }}>
+            <p className="text-[calc(10px+var(--fs-boost))] text-center leading-relaxed" style={{ color: isDark ? "rgba(255,255,255,0.3)" : T.textFaint }}>
               Al enviar este reporte, el usuario autoriza al personal de soporte técnico a ejecutar los protocolos y medidas necesarias para la resolución efectiva de la incidencia.
             </p>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <p className="text-[0.6875rem] flex items-center gap-1" style={{ color:iconColor }}>
+              <p className="text-[calc(11px+var(--fs-boost))] flex items-center gap-1" style={{ color:iconColor }}>
                 <span className="text-red-400 font-bold">*</span> Campos obligatorios
               </p>
             <div className="flex flex-col sm:flex-row gap-2 w-full">
                 <button type="button" onClick={() => setModalLimpiar(true)}
-                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm text-[0.6875rem] font-semibold transition-all hover:opacity-80 active:scale-95"
+                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm text-[calc(11px+var(--fs-boost))] font-semibold transition-all hover:opacity-80 active:scale-95"
                   style={{ background: "transparent", color: isDark ? "rgba(255,255,255,0.4)" : "#9ca3af", border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "#e5e7eb"}` }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                     <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -715,7 +715,7 @@ const card = {
                   Limpiar
                 </button>
                 <button type="button" onClick={handleSubir} disabled={enviando}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2 rounded-sm text-[0.75rem] font-semibold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2 rounded-sm text-[calc(12px+var(--fs-boost))] font-semibold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                   style={{ background: "#FF6600" }}>
                   {enviando ? (
                     <>
@@ -751,7 +751,7 @@ const card = {
           confirmLabel="Sí, limpiar"
           maxWidth="340px"
         >
-          <p className="text-[0.6875rem]" style={{ color: T.text }}>
+          <p className="text-[calc(11px+var(--fs-boost))]" style={{ color: T.text }}>
             Se borrarán todos los campos y las imágenes adjuntas.
           </p>
         </Modal>
@@ -771,7 +771,7 @@ const card = {
               maxWidth="380px"
               danger
             >
-              <p className="text-[0.75rem]" style={{ color: T.text }}>{modal.msg}</p>
+              <p className="text-[calc(12px+var(--fs-boost))]" style={{ color: T.text }}>{modal.msg}</p>
             </Modal>
       )}
 
@@ -792,7 +792,7 @@ const card = {
                 className="rounded-2xl object-contain w-full"
                 style={{ maxHeight:"74vh", boxShadow:"0 12px 48px rgba(0,0,0,0.7)" }}/>
             )}
-            <p className="text-[0.6875rem] truncate max-w-xs" style={{ color:"rgba(255,255,255,0.45)" }}>
+            <p className="text-[calc(11px+var(--fs-boost))] truncate max-w-xs" style={{ color:"rgba(255,255,255,0.45)" }}>
               {form.evidencias[visor].name}
             </p>
             <div className="flex items-center gap-3">
@@ -801,7 +801,7 @@ const card = {
                 style={{ background:"rgba(255,255,255,0.15)", color:"#fff" }}>
                 <ChevronLeft size={20}/>
               </button>
-              <span className="text-[0.75rem] font-bold text-white">{visor+1} / {form.evidencias.length}</span>
+              <span className="text-[calc(12px+var(--fs-boost))] font-bold text-white">{visor+1} / {form.evidencias.length}</span>
               <button onClick={() => setVisor(i => Math.min(form.evidencias.length-1, i+1))} disabled={visor === form.evidencias.length-1}
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-25 hover:scale-110"
                 style={{ background:"rgba(255,255,255,0.15)", color:"#fff" }}>
@@ -809,7 +809,7 @@ const card = {
               </button>
             </div>
             <button onClick={() => borrarImg(visor)}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl text-[0.75rem] font-bold transition-all hover:brightness-110 active:scale-95"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl text-[calc(12px+var(--fs-boost))] font-bold transition-all hover:brightness-110 active:scale-95"
               style={{ background:"rgba(220,38,38,0.85)", color:"#fff" }}>
               <Trash2 size={14}/> Eliminar foto
             </button>

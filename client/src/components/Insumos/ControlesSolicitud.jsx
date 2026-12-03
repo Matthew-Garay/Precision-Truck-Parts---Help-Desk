@@ -37,7 +37,7 @@ export function SelectSucursal({ value, onChange, sucursales, T, isDark }) {
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="w-full text-[0.6875rem] font-semibold rounded-xl px-2.5 py-2 outline-none"
+      className="w-full text-[calc(11px+var(--fs-boost))] font-semibold rounded-xl px-2.5 py-2 outline-none"
       style={{
         background: isDark ? "rgba(255,255,255,0.06)" : (T?.surfaceAlt ?? "#fff"),
         color: T?.text, border: `1px solid ${T?.border}`,

@@ -207,7 +207,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
 
           {/* Título */}
           <div>
-            <label className="block text-[0.5625rem] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Título <span style={{color:"#ef4444"}}>*</span></label>
+            <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Título <span style={{color:"#ef4444"}}>*</span></label>
             <input value={form.titulo} onChange={e=>setForm(f=>({...f,titulo:e.target.value}))}
               style={inputStyle} placeholder="Título del problema" onFocus={onFI} onBlur={onBI}/>
           </div>
@@ -215,11 +215,11 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
           {/* Prioridad + Categoría */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[0.5625rem] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Prioridad <span style={{color:"#ef4444"}}>*</span></label>
+              <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Prioridad <span style={{color:"#ef4444"}}>*</span></label>
               <div className="grid grid-cols-4 gap-1.5">
                 {PRIOS.map(p=>(
                   <button key={p.v} type="button" onClick={()=>setForm(f=>({...f,prioridad:p.v}))}
-                    className="flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-[0.6875rem] font-bold transition-all"
+                    className="flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-bold transition-all"
                     style={{
                       background:form.prioridad===p.v?`${p.c}18`:isDark?"rgba(255,255,255,0.04)":T.surfaceAlt,
                       border:`2px solid ${form.prioridad===p.v?p.c:isDark?"rgba(255,255,255,0.1)":T.border}`,
@@ -229,13 +229,13 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
                     }}>
                     <span className="w-2.5 h-2.5 rounded-full" style={{background:p.c}}/>
                     {p.v}
-                    {form.prioridad===p.v&&<span className="text-[0.5625rem]">✓</span>}
+                    {form.prioridad===p.v&&<span className="text-[calc(9px+var(--fs-boost))]">✓</span>}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="block text-[0.5625rem] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Categoría <span style={{color:"#ef4444"}}>*</span></label>
+              <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Categoría <span style={{color:"#ef4444"}}>*</span></label>
               <select value={form.id_categoria} onChange={e=>setForm(f=>({...f,id_categoria:e.target.value}))}
                 style={{...inputStyle,cursor:"pointer",colorScheme:isDark?"dark":"light"}} onFocus={onFI} onBlur={onBI}>
                 <option value="">Selecciona una categoría</option>
@@ -246,11 +246,11 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
 
           {/* Estatus */}
           <div>
-            <label className="block text-[0.5625rem] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Estatus</label>
+            <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Estatus</label>
             <div className="flex gap-2">
               {ESTATUS_OPTS.map(s=>(
                 <button key={s.v} type="button" onClick={()=>setForm(f=>({...f,estatus:s.v}))}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[0.6875rem] font-bold transition-all"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[calc(11px+var(--fs-boost))] font-bold transition-all"
                   style={{
                     background:form.estatus===s.v?`${s.c}18`:isDark?"rgba(255,255,255,0.04)":T.surfaceAlt,
                     border:`2px solid ${form.estatus===s.v?s.c:isDark?"rgba(255,255,255,0.1)":T.border}`,
@@ -265,30 +265,30 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
 
           {/* Descripción editor rico */}
           <div>
-            <label className="block text-[0.5625rem] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Descripción <span style={{color:"#ef4444"}}>*</span></label>
+            <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest mb-1.5" style={{color:T.textMuted}}>Descripción <span style={{color:"#ef4444"}}>*</span></label>
             <div style={{border:`1.5px solid ${isDark?"rgba(255,255,255,0.12)":T.border}`,borderRadius:"10px",overflow:"hidden",background:isDark?"rgba(255,255,255,0.05)":"#fff",transition:"border-color .15s, box-shadow .15s"}}>
               <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5"
                 style={{borderBottom:`1px solid ${dividerLine}`,background:isDark?"rgba(255,255,255,0.04)":T.surfaceAlt}}>
                 {[{cmd:"bold",l:<><strong>B</strong></>,t:"Negrita"},{cmd:"italic",l:<><em>I</em></>,t:"Cursiva"},{cmd:"underline",l:<><u>U</u></>,t:"Subrayado"},{cmd:"strikeThrough",l:<><s>S</s></>,t:"Tachado"}].map(({cmd,l,t})=>(
-                  <ToolBtn key={cmd} title={t} onClick={()=>fmt(cmd)}><span className="text-[0.625rem] font-bold">{l}</span></ToolBtn>
+                  <ToolBtn key={cmd} title={t} onClick={()=>fmt(cmd)}><span className="text-[calc(10px+var(--fs-boost))] font-bold">{l}</span></ToolBtn>
                 ))}
                 <div className="w-px h-4 mx-0.5" style={{background:dividerLine}}/>
-                <ToolBtn title="Lista viñetas" onClick={()=>fmt("insertUnorderedList")}><span className="text-[0.5625rem] font-bold">•—</span></ToolBtn>
-                <ToolBtn title="Lista numerada" onClick={()=>fmt("insertOrderedList")}><span className="text-[0.5625rem] font-bold">1.</span></ToolBtn>
+                <ToolBtn title="Lista viñetas" onClick={()=>fmt("insertUnorderedList")}><span className="text-[calc(9px+var(--fs-boost))] font-bold">•—</span></ToolBtn>
+                <ToolBtn title="Lista numerada" onClick={()=>fmt("insertOrderedList")}><span className="text-[calc(9px+var(--fs-boost))] font-bold">1.</span></ToolBtn>
                 <div className="w-px h-4 mx-0.5" style={{background:dividerLine}}/>
-                <ToolBtn title="Izquierda" onClick={()=>fmt("justifyLeft")}><span className="text-[0.5625rem]">⬅</span></ToolBtn>
-                <ToolBtn title="Centro" onClick={()=>fmt("justifyCenter")}><span className="text-[0.5625rem]">≡</span></ToolBtn>
-                <ToolBtn title="Derecha" onClick={()=>fmt("justifyRight")}><span className="text-[0.5625rem]">➡</span></ToolBtn>
+                <ToolBtn title="Izquierda" onClick={()=>fmt("justifyLeft")}><span className="text-[calc(9px+var(--fs-boost))]">⬅</span></ToolBtn>
+                <ToolBtn title="Centro" onClick={()=>fmt("justifyCenter")}><span className="text-[calc(9px+var(--fs-boost))]">≡</span></ToolBtn>
+                <ToolBtn title="Derecha" onClick={()=>fmt("justifyRight")}><span className="text-[calc(9px+var(--fs-boost))]">➡</span></ToolBtn>
                 <div className="w-px h-4 mx-0.5" style={{background:dividerLine}}/>
-                <ToolBtn title="Línea" onClick={()=>fmt("insertHorizontalRule")}><span className="text-[0.5625rem] font-bold">—</span></ToolBtn>
-                <ToolBtn title="Quitar formato" onClick={()=>fmt("removeFormat")}><span className="text-[0.5625rem] font-black">Aa</span></ToolBtn>
+                <ToolBtn title="Línea" onClick={()=>fmt("insertHorizontalRule")}><span className="text-[calc(9px+var(--fs-boost))] font-bold">—</span></ToolBtn>
+                <ToolBtn title="Quitar formato" onClick={()=>fmt("removeFormat")}><span className="text-[calc(9px+var(--fs-boost))] font-black">Aa</span></ToolBtn>
               </div>
               <div contentEditable suppressContentEditableWarning
                 ref={el=>{editorRef.current=el;}}
                 onInput={onEditorInput}
                 onFocus={e=>{e.currentTarget.parentElement.style.borderColor=T.orange;e.currentTarget.parentElement.style.boxShadow="0 0 0 3px rgba(244,121,32,0.1)";setError("");}}
                 onBlur={e=>{e.currentTarget.parentElement.style.borderColor=isDark?"rgba(255,255,255,0.12)":T.border;e.currentTarget.parentElement.style.boxShadow="none";}}
-                className="outline-none px-3.5 py-3 text-[0.75rem] leading-relaxed ticket-desc"
+                className="outline-none px-3.5 py-3 text-[calc(12px+var(--fs-boost))] leading-relaxed ticket-desc"
                 style={{minHeight:"120px",color:T.text,background:"transparent"}}
                 data-placeholder="Describe el problema..."/>
             </div>
@@ -297,8 +297,8 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
           {/* Evidencias */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-[0.5625rem] font-black uppercase tracking-widest" style={{color:T.textMuted}}>Evidencias fotográficas</label>
-              <span className="text-[0.5625rem] font-bold px-2 py-0.5 rounded-full"
+              <label className="block text-[calc(9px+var(--fs-boost))] font-black uppercase tracking-widest" style={{color:T.textMuted}}>Evidencias fotográficas</label>
+              <span className="text-[calc(9px+var(--fs-boost))] font-bold px-2 py-0.5 rounded-full"
                 style={{background:isDark?"rgba(255,255,255,0.06)":T.bg,color:T.textMuted,border:`1px solid ${dividerLine}`}}>
                 {totalFotos}/8
               </span>
@@ -307,7 +307,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
             {/* Fotos existentes */}
             {imgs.length > 0 && (
               <div className="mb-2">
-                <p className="text-[0.5625rem] mb-1.5" style={{color:T.textFaint}}>Actuales — clic para marcar eliminación</p>
+                <p className="text-[calc(9px+var(--fs-boost))] mb-1.5" style={{color:T.textFaint}}>Actuales — clic para marcar eliminación</p>
                 <div className="flex flex-wrap gap-2">
                   {imgs.map(nombre=>{
                     const marcada = eliminarEv.includes(nombre);
@@ -319,7 +319,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
                         <button type="button" onClick={()=>toggleEliminar(nombre)}
                           className="absolute inset-0 flex items-center justify-center rounded-xl transition-all"
                           style={{background:marcada?"rgba(220,38,38,0.3)":"rgba(0,0,0,0)"}}>
-                          {marcada && <span className="text-white font-black text-[1rem]">✕</span>}
+                          {marcada && <span className="text-white font-black text-[calc(16px+var(--fs-boost))]">✕</span>}
                         </button>
                       </div>
                     );
@@ -331,7 +331,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
             {/* Nuevas fotos */}
             {nuevasEv.length > 0 && (
               <div className="mb-2">
-                <p className="text-[0.5625rem] mb-1.5" style={{color:T.textFaint}}>Nuevas a agregar</p>
+                <p className="text-[calc(9px+var(--fs-boost))] mb-1.5" style={{color:T.textFaint}}>Nuevas a agregar</p>
                 <div className="flex flex-wrap gap-2">
                   {nuevasEv.map((ev,i)=>(
                     <div key={i} className="relative" style={{width:72,height:72}}>
@@ -358,7 +358,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
 
             {/* Botón agregar */}
             {totalFotos < 8 && (
-              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer text-[0.6875rem] font-semibold transition-all"
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer text-[calc(11px+var(--fs-boost))] font-semibold transition-all"
                 style={{background:isDark?"rgba(255,255,255,0.04)":T.surfaceAlt,border:`1.5px dashed ${isDark?"rgba(255,255,255,0.15)":T.border}`,color:T.orange}}>
                 <input ref={fileRef} type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-msvideo" multiple className="hidden"
                   onChange={e=>{agregarNuevas(e.target.files);e.target.value="";}}/>
@@ -368,7 +368,7 @@ export function ModalEditarTicket({ T, ticket, esAdmin = false, onCerrar, onGuar
           </div>
 
           {error && (
-            <p className="text-[0.6875rem] font-semibold px-3 py-2 rounded-lg"
+            <p className="text-[calc(11px+var(--fs-boost))] font-semibold px-3 py-2 rounded-lg"
               style={{background:isDark?"rgba(220,38,38,0.15)":"#fee2e2",color:"#dc2626",border:"1px solid rgba(220,38,38,0.3)"}}>
               ⚠ {error}
             </p>

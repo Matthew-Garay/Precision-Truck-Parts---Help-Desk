@@ -16,10 +16,10 @@
  *   titulo       16   título de página
  *   kpi          18   cifras grandes de indicadores (KPI, reloj, stock destacado)
  *
- * Tamaños en rem (16 px = 1 rem): escalan con el tamaño de letra del navegador.
+ * Los valores son variables CSS (assets/design-system.css): en escritorio son
+ * los de la tabla y en teléfono (≤ 640 px) suben 2 px por nivel.
  * En estilos en línea:  style={{ fontSize: FS.cuerpo }}
- * En clases Tailwind:   text-[9px] · text-[9px] · text-[10px] · text-[11px] ·
- *                       text-[12px] · text-[16px] · text-[18px]
+ * En clases Tailwind:   className={FS_TAILWIND.cuerpo}
  *
  * Excepciones intencionales: hojas de impresión (components/print, pages/print),
  * los íconos "PDF" dibujados con texto y el campo del código de verificación.
@@ -29,22 +29,22 @@
  * @exports FS_TAILWIND
  */
 export const FS = Object.freeze({
-  etiqueta:   "0.5625rem",
-  secundario: "0.625rem",
-  cuerpo:     "0.6875rem",
-  enfasis:    "0.75rem",
-  subtitulo:  "0.8125rem",
-  titulo:     "1rem",
-  kpi:        "1.125rem",
+  etiqueta:   "calc(9px + var(--fs-boost))",
+  secundario: "calc(10px + var(--fs-boost))",
+  cuerpo:     "calc(11px + var(--fs-boost))",
+  enfasis:    "calc(12px + var(--fs-boost))",
+  subtitulo:  "calc(13px + var(--fs-boost))",
+  titulo:     "calc(16px + var(--fs-boost))",
+  kpi:        "calc(18px + var(--fs-boost))",
 });
 
-/** Equivalencias en clases de Tailwind (mismos valores). */
+/** Equivalencias en clases de Tailwind (mismos tamaños que FS). */
 export const FS_TAILWIND = Object.freeze({
-  etiqueta:   "text-[0.5625rem]",
-  secundario: "text-[0.5625rem]",
-  cuerpo:     "text-[0.625rem]",
-  enfasis:    "text-[0.6875rem]",
-  subtitulo:  "text-[0.75rem]",
-  titulo:     "text-[1rem]",
-  kpi:        "text-[1.125rem]",
+  etiqueta:   "text-[calc(9px+var(--fs-boost))]",
+  secundario: "text-[calc(10px+var(--fs-boost))]",
+  cuerpo:     "text-[calc(11px+var(--fs-boost))]",
+  enfasis:    "text-[calc(12px+var(--fs-boost))]",
+  subtitulo:  "text-[calc(13px+var(--fs-boost))]",
+  titulo:     "text-[calc(16px+var(--fs-boost))]",
+  kpi:        "text-[calc(18px+var(--fs-boost))]",
 });
