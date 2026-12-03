@@ -20,6 +20,7 @@
  * @exports ZohoCallbackPage (default)
  */
 import { useEffect, useState } from "react";
+import PantallaEntrada from "../components/Login/PantallaEntrada.jsx";
 import { setToken } from '../services/api-client.js';
 import { setUsuario, setIdAcceso } from '../utils/session.js';
 
@@ -28,6 +29,7 @@ export default function ZohoCallbackPage({ onLogin }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let temporizador = null;
     try {
       const frag = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const token     = frag.get("token");
@@ -50,22 +52,17 @@ export default function ZohoCallbackPage({ onLogin }) {
       setUsuario(usuario);
       if (idAcceso) setIdAcceso(idAcceso);
       setToken(token);
-      onLogin?.(usuario, idAcceso ? parseInt(idAcceso, 10) : null, token);
+      // Misma pantalla de bienvenida y misma espera que el login normal (1,5 s).
+      temporizador = setTimeout(() => onLogin?.(usuario, idAcceso ? parseInt(idAcceso, 10) : null, token), 1500);
     } catch {
       setError("No se pudo completar el inicio con Zoho.");
     }
     // Solo al montar: el fragmento se consume una vez
+    return () => clearTimeout(temporizador);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!error) {
-    return (
-      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12 }}>
-        <div className="login-spinner" aria-label="Completando inicio con Zoho" />
-        <p style={{ color: "#64748B", fontSize: FS.enfasis }}>Completando inicio de sesión con Zoho…</p>
-      </div>
-    );
-  }
+  if (!error) return <PantallaEntrada />;
 
   return (
     <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
