@@ -73,13 +73,23 @@ import { zohoLogin, zohoCallback } from '../controllers/zoho-controller.js';
 const router = Router();
 router.use(csrfProtection);
 
-// Solo el propio empleado o un admin puede ver sus accesos
+// Límite de intentos de inicio de sesión. Al excederlo responde 429 con
+// retry_after (segundos que faltan), para que la pantalla muestre el tiempo real.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: "Demasiados intentos de inicio de sesion. Intenta de nuevo en 15 minutos." },
+  handler: (req, res, _next, opciones) => {
+    const reinicio = req.rateLimit?.resetTime ? new Date(req.rateLimit.resetTime).getTime() : 0;
+    const retry_after = reinicio
+      ? Math.max(1, Math.ceil((reinicio - Date.now()) / 1000))
+      : Math.ceil(opciones.windowMs / 1000);
+    res.status(429).json({
+      error: "Demasiados intentos de inicio de sesion. Intenta de nuevo en 15 minutos.",
+      retry_after,
+    });
+  },
 });
 
 const recuperarLimiter = rateLimit({
