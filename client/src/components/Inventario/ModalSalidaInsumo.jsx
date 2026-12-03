@@ -23,14 +23,6 @@
  */
 import { useState, useEffect, useRef, useMemo } from "react";
 
-/** "2026-12-03T12:28" → "jueves 3 de diciembre de 2026, 12:28 p. m." (legible, siempre dd/mm). */
-const formatoFechaHora = (valor) => {
-  const [dia, hora] = String(valor).split("T");
-  const [y, m, d] = dia.split("-").map(Number);
-  const [hh, mi] = (hora || "00:00").split(":").map(Number);
-  const f = new Date(y, m - 1, d, hh, mi);
-  return isNaN(f) ? "" : f.toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-};
 import {
   X, ArrowUpFromLine, Plus, Trash2, Printer, Search, MapPin,
   User, Building2, CheckCircle2,
@@ -39,6 +31,9 @@ import { apiFetch, API_ROUTES } from '../../services/api-client.js';
 import { useToast } from '../Feedback.jsx';
 
 import { FS } from '../../utils/tipografia.js';
+import Modal from '../Modal.jsx';
+import { ACCENT } from '../../utils/design-system.js';
+import { fechaHoraLarga } from '../../utils/fechas.js';
 import LogoModal from '../LogoModal.jsx';
 import { ElegirSeries } from './PiezasSerie.jsx';
 const ROJO = "#dc2626";
@@ -84,6 +79,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
   const isDark  = T?.isDark ?? false;
   const toast   = useToast();
   const firstRef = useRef(null);
+  const formRef = useRef(null);
 
   const [renglones, setRenglones] = useState(() => {
     const r = nuevoRenglon();
@@ -130,8 +126,6 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", esc); };
   }, [onClose, saving]);
 
-  const surface     = isDark ? "#161B22" : "#ffffff";
-  const surfaceAlt  = isDark ? "#1a2030" : "#f8fafc";
   const border      = isDark ? "rgba(255,255,255,0.07)" : "#e8ecf0";
   const textMain    = T?.text     ?? (isDark ? "#e2e8f0" : "#1a202c");
   const textMuted   = T?.textMuted ?? (isDark ? "#8b949e" : "#64748b");
@@ -143,8 +137,8 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
     padding: "0 10px", height: "34px", fontSize: FS.enfasis, color: textMain,
     width: "100%", outline: "none",
   };
-  const onFocus = e => { e.target.style.borderColor = "#2563eb"; };
-  const onBlur  = e => { e.target.style.borderColor = border; };
+  const onFocus = e => { e.target.style.borderColor = ACCENT.base; e.target.style.boxShadow = `0 0 0 3px ${ACCENT.muted}`; };
+  const onBlur  = e => { e.target.style.borderColor = border; e.target.style.boxShadow = "none"; };
 
   // Solo insumos habilitados y con stock se pueden elegir en una salida.
   const insumosOperativos = useMemo(
@@ -263,53 +257,23 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Salida interna de insumos"
-      onMouseDown={e => { if (e.target === e.currentTarget && !saving) onClose?.(); }}
-      style={{
-        position: "fixed", inset: 0, zIndex: 1000,
-        background: isDark ? "rgba(0,0,0,0.72)" : "rgba(15,23,42,0.45)",
-        display: "flex", alignItems: "center", justifyContent: "center", padding: "16px",
-      }}>
-      <form onSubmit={handleSubmit}
-        style={{
-          background: surface, border: `1px solid ${border}`, borderRadius: "12px",
-          width: "min(860px, 100%)", maxHeight: "92vh", overflow: "hidden",
-          display: "flex", flexDirection: "column",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.35)",
-        }}>
-
-        {/* ── Cinta superior corporativa ─────────────────────────────── */}
-        <div style={{ height: "3px", flexShrink: 0, background: "linear-gradient(90deg, #dc2626, #f59e0b)", borderRadius: "12px 12px 0 0" }} />
-
-        {/* ── Encabezado con LOGO ────────────────────────────────────── */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "14px 18px 12px", borderBottom: `1px solid ${border}` }}>
-          <div style={{ width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0,
-            background: isDark ? "rgba(220,38,38,0.15)" : "#fef2f2",
-            display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <ArrowUpFromLine size={15} style={{ color: ROJO }} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: FS.etiqueta, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: ROJO }}>
-              Salida interna de insumos
-            </p>
-            <div style={{ fontSize: FS.enfasis, fontWeight: 700, color: textMain, lineHeight: 1.25 }}>Formato de salida de material</div>
-            <div style={{ fontSize: FS.secundario, color: textMuted }}>Se acepta automáticamente · descuenta stock y genera la hoja para imprimir</div>
-          </div>
-          <LogoModal />
-          <button type="button" onClick={onClose} disabled={saving} title="Cerrar (Esc)" aria-label="Cerrar"
-            style={{ border: "none", background: "transparent", cursor: "pointer",
-              color: textFaint, padding: "4px", borderRadius: "6px", display: "flex", opacity: saving ? 0.4 : 1 }}>
-            <X size={16} />
-          </button>
-        </div>
+    <>
+    <Modal T={T} title="Salida de insumos"
+      subtitle="Se acepta sola · descuenta del inventario y genera la hoja para imprimir"
+      icon={<ArrowUpFromLine size={15} />} variant="danger" maxWidth="860px"
+      loading={saving} closeOnOverlay={!saving} onClose={onClose}
+      onConfirm={() => formRef.current?.requestSubmit()}
+      confirmLabel={saving ? "Registrando…" : "Registrar salida"}>
+      <form ref={formRef} onSubmit={handleSubmit} id="form-salida"
+        style={{ display: "flex", flexDirection: "column" }}>
 
         {/* ── Cuerpo ─────────────────────────────────────────────────── */}
-        <div style={{ padding: "16px 18px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
 
           {/* Insumos: "Insumo 1", "Insumo 2"… con foto */}
           <section>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: FS.secundario, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: textFaint }}>
+              <span style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain }}>
                 Insumos
               </span>
               <span style={{ fontSize: FS.secundario, color: textMuted, fontVariantNumeric: "tabular-nums" }}>
@@ -412,7 +376,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
               <button type="button" onClick={() => setRenglones(rs => [...rs, nuevoRenglon()])}
                 style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px",
                   padding: "7px", borderRadius: "6px", fontSize: FS.cuerpo, fontWeight: 600,
-                  background: "transparent", border: `1px dashed ${border}`, color: textMuted, cursor: "pointer" }}>
+                  background: "transparent", border: `none`, color: textMuted, cursor: "pointer" }}>
                 <Plus size={13} /> Agregar otro insumo
               </button>
             </div>
@@ -421,7 +385,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
           {/* Quién solicita: lista + buscador con filtros */}
           <section>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: FS.secundario, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: textFaint }}>
+              <span style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain }}>
                 Quién solicita
               </span>
               <button type="button" onClick={() => setBuscandoPersona(true)}
@@ -453,7 +417,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
 
           {/* Ruta del material + fecha con hora */}
           <section>
-            <div style={{ fontSize: FS.secundario, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: textFaint, marginBottom: "8px" }}>
+            <div style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
               Ruta y fecha
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
@@ -476,10 +440,6 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
                 </select>
               </Field>
             </div>
-            <div style={{ display: "flex", alignItems: "flex-start", gap: "6px", marginTop: "8px", fontSize: FS.secundario, color: textMuted, minWidth: 0 }}>
-              <MapPin size={12} style={{ marginTop: 2, flexShrink: 0 }} />
-              <span style={{ minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}>{nombreSucursalDe(rutaOrigen) || "Origen"} → {nombreSucursalDe(rutaDestino) || "Destino"}</span>
-            </div>
 
             <div style={{ marginTop: "10px" }}>
               <Field htmlFor="sal-fecha" label="Fecha y hora del movimiento" required textFaint={textFaint}>
@@ -489,7 +449,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
                   style={{ ...inp, cursor: "pointer" }} onFocus={onFocus} onBlur={onBlur} />
                 {fechaHora && (
                   <span style={{ display: "block", marginTop: "4px", fontSize: FS.secundario, color: textMuted, textTransform: "capitalize" }}>
-                    {formatoFechaHora(fechaHora)}
+                    {fechaHoraLarga(fechaHora)}
                   </span>
                 )}
               </Field>
@@ -498,7 +458,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
 
           {/* Justificación + prioridad (igual que el formulario del usuario) */}
           <section>
-            <div style={{ fontSize: FS.secundario, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: textFaint, marginBottom: "8px" }}>
+            <div style={{ fontSize: FS.secundario, fontWeight: 800, fontWeight: 700, color: textMain, marginBottom: "8px" }}>
               Justificación
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: "10px" }}>
@@ -529,30 +489,8 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
           )}
         </div>
 
-        {/* ── Pie ────────────────────────────────────────────────────── */}
-        <div style={{ padding: "10px 18px", borderTop: `1px solid ${border}`, background: surfaceAlt,
-          display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexShrink: 0 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: FS.secundario, fontWeight: 700, color: "#16a34a" }}>
-            <CheckCircle2 size={13} /> Aceptada automáticamente
-          </span>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <button type="button" onClick={onClose} disabled={saving}
-              style={{ padding: "6px 16px", borderRadius: "6px", fontSize: FS.cuerpo, fontWeight: 600,
-                background: "transparent", border: `1px solid ${border}`, color: textMuted,
-                cursor: "pointer", opacity: saving ? 0.5 : 1 }}>
-              Cancelar
-            </button>
-            <button type="submit" disabled={saving}
-              style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "6px 18px",
-                borderRadius: "6px", fontSize: FS.cuerpo, fontWeight: 700,
-                background: saving ? "rgba(220,38,38,0.12)" : ROJO, color: "#fff",
-                border: "none", cursor: saving ? "not-allowed" : "pointer" }}>
-              {saving ? <Printer size={13} /> : <ArrowUpFromLine size={13} />}
-              {saving ? "Registrando…" : "Registrar salida"}
-            </button>
-          </div>
-        </div>
       </form>
+    </Modal>
 
       {/* Buscador de personas con filtros por sucursal, puesto y nombre */}
       {buscandoPersona && (
@@ -568,7 +506,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
             setBuscandoPersona(false);
           }} />
       )}
-    </div>
+    </>
   );
 }
 // ─────────────────────────────────────────────────────────────────────
@@ -594,8 +532,8 @@ function ModalBusquedaPersona({ empleados = [], sucursales = [], isDark = false,
     padding: "0 10px", height: "34px", fontSize: FS.enfasis, color: textMain,
     width: "100%", outline: "none",
   };
-  const onFocus = e => { e.target.style.borderColor = "#2563eb"; };
-  const onBlur  = e => { e.target.style.borderColor = border; };
+  const onFocus = e => { e.target.style.borderColor = ACCENT.base; e.target.style.boxShadow = `0 0 0 3px ${ACCENT.muted}`; };
+  const onBlur  = e => { e.target.style.borderColor = border; e.target.style.boxShadow = "none"; };
 
   // Nombre de sucursal local a este sub-modal (el helper del padre no existe aquí).
   const nombreSucursalDe = id =>

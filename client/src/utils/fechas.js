@@ -76,3 +76,17 @@ export function isoLocal(d = new Date()) {
 
 /** Hoy en "YYYY-MM-DD" local (no usar toISOString: es UTC y después de las 5 p.m. da mañana). */
 export const hoyISO = () => isoLocal(new Date());
+
+/**
+ * "2026-12-03T12:28" → "jueves 3 de diciembre de 2026, 12:28 p. m."
+ * Para mostrar en texto lo que el campo de fecha y hora ya tiene elegido:
+ * el formato siempre es día/mes en español, sin depender del idioma del navegador.
+ */
+export function fechaHoraLarga(valor) {
+  const [dia, hora] = String(valor || "").split("T");
+  const [y, m, d] = (dia || "").split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const [hh, mi] = (hora || "00:00").split(":").map(Number);
+  const f = new Date(y, m - 1, d, hh || 0, mi || 0);
+  return isNaN(f) ? "" : f.toLocaleString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
