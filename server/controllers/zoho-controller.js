@@ -29,6 +29,7 @@
  */
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import { emitirSesion } from "../utils/sesion-cookie.js";
 import Empleado from '../services/empleado.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
@@ -118,7 +119,9 @@ export const zohoLogin = (req, res) => {
     scope:         c.scopes.split(",").map(s => s.trim()).filter(Boolean).join(" "),
     state,
     access_type:   "offline",
-    prompt:        "consent",
+    // Sin `prompt`: Zoho pide permiso solo la primera vez. Con prompt=consent
+    // lo pedía en cada inicio de sesión. La cuenta se valida al volver: solo
+    // entra el correo que existe en la tabla de empleados.
   });
 
   return res.redirect(302, `${c.accountsUrl}/oauth/v2/auth?${params.toString()}`);
@@ -221,9 +224,10 @@ export const zohoCallback = async (req, res) => {
       nombre_sucursal: empleado.nombre_sucursal || null,
     };
 
-    // 6) Al frontend con la sesión lista (fragmento, no query: no queda en logs)
+    // 6) La sesión va en la cookie httpOnly; al frontend solo los datos de
+    // la vista (fragmento, no query: no queda en logs). El JWT no sale en la URL.
+    emitirSesion(res, token);
     const frag = new URLSearchParams({
-      token,
       id_acceso: String(id_acceso),
       usuario:   JSON.stringify(usuario),
     }).toString();

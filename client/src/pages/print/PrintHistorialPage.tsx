@@ -18,7 +18,6 @@
  */
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { getToken, setToken } from '../../services/api-client.js';
 import PrintHistorialView from '../../components/print/PrintHistorialView.tsx';
 import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
@@ -57,24 +56,17 @@ export default function PrintHistorialPage() {
 
   useEffect(() => {
     if (!id) return;
-    const tokenParam = searchParams.get("token");
-    if (tokenParam) setToken(tokenParam);
-    const token = tokenParam ?? getToken();
-    if (!token) {
-      setError("Sesión no válida. Cierra esta pestaña, inicia sesión y vuelve a exportar.");
-      return;
-    }
-
+    // La sesión viaja en la cookie httpOnly (misma página de origen): sin token en la URL.
     const desde = searchParams.get("desde") ?? "";
     const hasta  = searchParams.get("hasta")  ?? "";
 
     // Carga empleado + accesos en paralelo
     Promise.all([
       fetch(`/api/auth/empleados/${id}`, {
-        headers: { Authorization: `Bearer ${token}`, "x-requested-with": "XMLHttpRequest" },
+        headers: { "x-requested-with": "XMLHttpRequest" },
       }),
       fetch(`/api/auth/accesos/${id}`, {
-        headers: { Authorization: `Bearer ${token}`, "x-requested-with": "XMLHttpRequest" },
+        headers: { "x-requested-with": "XMLHttpRequest" },
       }),
     ])
       .then(async ([re, ra]) => {

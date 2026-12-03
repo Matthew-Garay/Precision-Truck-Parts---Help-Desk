@@ -3,12 +3,12 @@
  *
  * Página receptora del login con Zoho. El backend (zohoCallback) redirige aquí
  * con la sesión lista en el FRAGMENTO de la URL:
- *   /login/zoho#token=...&id_acceso=...&usuario={...}
+ *   /login/zoho#id_acceso=...&usuario={...}   (el JWT va en la cookie hd_sesion)
  *
  * Se usa fragmento (#) en vez de query (?) para que el JWT no quede en logs
  * del servidor ni en el historial con query visible. Al montar:
- *   1. Lee el fragmento, valida que traiga token + usuario.
- *   2. Persiste con setUsuario / setIdAcceso / setToken (igual que el login).
+ *   1. Lee el fragmento, valida que traiga los datos del usuario.
+ *   2. Persiste con setUsuario / setIdAcceso (el JWT ya está en la cookie httpOnly).
  *   3. Llama onLogin para navegar al dashboard según el rol.
  * Si falta algo, muestra el error y ofrece volver al login.
  *
@@ -21,7 +21,6 @@
  */
 import { useEffect, useState } from "react";
 import PantallaEntrada from "../components/Login/PantallaEntrada.jsx";
-import { setToken } from '../services/api-client.js';
 import { setUsuario, setIdAcceso } from '../utils/session.js';
 
 import { FS } from '../utils/tipografia.js';
@@ -32,14 +31,14 @@ export default function ZohoCallbackPage({ onLogin }) {
     let temporizador = null;
     try {
       const frag = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const token     = frag.get("token");
       const idAcceso  = frag.get("id_acceso");
       const usuarioRaw = frag.get("usuario");
 
-      // Limpiar el fragmento de la barra de direcciones (no dejar el JWT visible)
+      // Limpiar el fragmento de la barra de direcciones
       window.history.replaceState(null, "", window.location.pathname);
 
-      if (!token || !usuarioRaw) {
+      // La sesión (JWT) ya llegó en la cookie httpOnly; aquí solo van los datos de la vista.
+      if (!usuarioRaw) {
         setError("No se recibió la sesión de Zoho. Intenta de nuevo.");
         return;
       }
@@ -51,9 +50,8 @@ export default function ZohoCallbackPage({ onLogin }) {
 
       setUsuario(usuario);
       if (idAcceso) setIdAcceso(idAcceso);
-      setToken(token);
       // Misma pantalla de bienvenida y misma espera que el login normal (1,5 s).
-      temporizador = setTimeout(() => onLogin?.(usuario, idAcceso ? parseInt(idAcceso, 10) : null, token), 1500);
+      temporizador = setTimeout(() => onLogin?.(usuario, idAcceso ? parseInt(idAcceso, 10) : null), 1500);
     } catch {
       setError("No se pudo completar el inicio con Zoho.");
     }

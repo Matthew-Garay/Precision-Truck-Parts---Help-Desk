@@ -11,15 +11,14 @@
  * @exports generarPortadasPendientes
  */
 import pdfjs, { PDFJS_PARAMS } from '../utils/pdfjs.js';
-import { apiUploadBinario, urlProtegido, getToken } from '../services/api-client.js';
+import { apiUploadBinario, urlProtegido } from '../services/api-client.js';
 
 /** URL de la portada guardada en el servidor, o null si el manual aún no la tiene. */
 export const portadaUrl = (ruta) => (ruta ? urlProtegido(ruta) : null);
 
 /** Dibuja la página 1 del PDF a JPEG (ancho ~320 px). */
 async function renderPortada(urlPdf) {
-  const t = getToken();
-  const res = await fetch(urlPdf, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+  const res = await fetch(urlPdf); // la cookie de sesión viaja sola (mismo origen)
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = new Uint8Array(await res.arrayBuffer());
   const loadingTask = pdfjs.getDocument({ ...PDFJS_PARAMS, data });

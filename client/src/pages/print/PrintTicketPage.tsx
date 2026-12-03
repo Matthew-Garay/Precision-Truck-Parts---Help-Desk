@@ -18,7 +18,6 @@
  */
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getToken, setToken } from '../../services/api-client.js';
 import PrintReportView from '../../components/print/PrintReportView.tsx';
 import { LoadingPrint, ErrorPrint, PrintToolbar } from '../../components/PrintShared.tsx';
 import { waitForImages } from '../../utils/print-utils.ts';
@@ -50,17 +49,9 @@ export default function PrintTicketPage() {
 
   useEffect(() => {
     if (!folio) return;
-    // Leer token desde sessionStorage temporal (nunca desde URL para evitar exposición en logs/historial)
-    const printTk = sessionStorage.getItem("_print_tk");
-    if (printTk) { setToken(printTk); sessionStorage.removeItem("_print_tk"); }
-    const token = printTk ?? getToken();
-    if (!token) {
-      setError("Sesión no válida. Cierra esta pestaña, inicia sesión y vuelve a exportar el PDF.");
-      return;
-    }
+    // La sesión viaja en la cookie httpOnly (misma página de origen).
     fetch(`/api/tickets/folio/${folio}`, {
       headers: {
-        "Authorization": `Bearer ${token}`,
         "x-requested-with": "XMLHttpRequest",
       },
     })

@@ -47,7 +47,7 @@ export function limpiarSesionInactiva() {
   try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { /* sin sesión */ }
   if (!vencidaPorInactividad(Date.now(), minutosPara(usuario) * 60 * 1000)) return false;
   try {
-    ["_tk", "usuario", "id_acceso", CLAVE].forEach(k => localStorage.removeItem(k));
+    ["usuario", "id_acceso", "_sesion_renovada", CLAVE].forEach(k => localStorage.removeItem(k));
   } catch { /* sin storage */ }
   return true;
 }

@@ -3,8 +3,9 @@
  *
  * Antes /storage era público: cualquiera con la URL veía las fotos del ticket
  * (los folios y los nombres de archivo son predecibles). Ahora:
- *   1. Hace falta sesión. Las etiquetas <img> no envían cabeceras, así que el
- *      token puede ir en el parámetro ?t= (lo acepta solo esta ruta).
+ *   1. Hace falta sesión. Las etiquetas <img> no envían cabeceras, pero el
+ *      navegador manda la cookie de sesión (hd_sesion) en cada petición al
+ *      mismo origen. Ya no se acepta el token en la URL (?t=).
  *   2. Solo el dueño del ticket o un administrador (técnico) puede verla.
  *
  * @module server/middlewares/evidencia-acceso
@@ -13,14 +14,6 @@ import pool from "../config/db.js";
 import { requireAuth } from "./auth-middleware.js";
 import { safeResolvePath } from "./security.js";
 import { EVIDENCIAS_BASE } from "./upload-evidencias.js";
-
-/** Pasa ?t=<token> a la cabecera Authorization, solo para esta ruta. */
-export function tokenEnUrl(req, _res, next) {
-  if (!req.headers.authorization && typeof req.query.t === "string" && req.query.t) {
-    req.headers.authorization = `Bearer ${req.query.t}`;
-  }
-  next();
-}
 
 /** req.params[0] es el folio del ticket. */
 export async function puedeVerEvidencia(req, res, next) {
@@ -50,4 +43,4 @@ export function servirEvidencia(req, res) {
 
 /** Ruta: GET /storage/Evidencias_Tickets/<folio>/<resto> (también miniaturas en min/). */
 export const RUTA_EVIDENCIAS = /^\/storage\/Evidencias_Tickets\/([^/]+)\/(.+)$/;
-export const verEvidencia = [tokenEnUrl, requireAuth, puedeVerEvidencia, servirEvidencia];
+export const verEvidencia = [requireAuth, puedeVerEvidencia, servirEvidencia];

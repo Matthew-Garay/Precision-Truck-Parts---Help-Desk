@@ -78,8 +78,13 @@ import pool     from '../config/db.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
+import { emitirSesion, borrarSesion, tokenDePeticion } from '../utils/sesion-cookie.js';
 
 const errDetalle = (err) => isProd() ? {} : { detalle: err.message };
+
+// Hash de referencia (12 rondas, igual que las contraseñas reales) para
+// igualar el tiempo de respuesta cuando el correo no existe.
+const HASH_REFERENCIA = bcrypt.hashSync("referencia-sin-uso-" + Math.random(), 12);
 
 export const refreshToken = async (req, res) => {
   try {
@@ -96,7 +101,8 @@ export const refreshToken = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: "12h" }
     );
-    res.json({ ok: true, token });
+    emitirSesion(res, token);
+    res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "Error al renovar token", ...errDetalle(err) });
   }
@@ -114,13 +120,19 @@ export const login = async (req, res) => {
   try {
     const empleado = await Empleado.findByEmail(email);
     // Un empleado eliminado (borrado lógico) se trata como si no existiera.
-    if (!empleado || Number(empleado.eliminado) === 1)
+    if (!empleado || Number(empleado.eliminado) === 1) {
+      // Mismo costo de bcrypt que un intento real, para que el tiempo de
+      // respuesta no revele si el correo existe.
+      await bcrypt.compare(password, HASH_REFERENCIA);
       return res.status(401).json({ error: "Correo o contraseña incorrectos" });
-    if (empleado.estatus?.toLowerCase() !== "activo")
-      return res.status(403).json({ error: "Usuario inactivo, contacta al administrador" });
+    }
+    // La contraseña se valida ANTES de revelar el estatus: sin ella, un
+    // desconocido no puede saber si el correo existe o está inactivo.
     const coincide = await bcrypt.compare(password, empleado.password);
     if (!coincide)
       return res.status(401).json({ error: "Correo o contraseña incorrectos" });
+    if (empleado.estatus?.toLowerCase() !== "activo")
+      return res.status(403).json({ error: "Usuario inactivo, contacta al administrador" });
 
     await Empleado.cerrarSesionesHuerfanas(empleado.id_empleado);
     const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado);
@@ -133,9 +145,10 @@ export const login = async (req, res) => {
       { expiresIn: "12h" }
     );
 
+    // El JWT viaja solo en la cookie httpOnly: el cuerpo ya no lo incluye.
+    emitirSesion(res, token);
     res.json({
       ok: true,
-      token,
       id_acceso,
       usuario: {
         id_empleado:     empleado.id_empleado,
@@ -164,11 +177,11 @@ export const logout = async (req, res) => {
     // Verificar que el id_acceso pertenece al empleado que hace logout.
     // Aunque la ruta es pública (por sendBeacon), validamos con el token
     // si viene presente para evitar que alguien cierre sesiones ajenas.
-    const header = req.headers["authorization"];
-    if (header?.startsWith("Bearer ")) {
+    const tokenActual = tokenDePeticion(req);
+    if (tokenActual) {
       try {
         // Usar verify (no decode) para validar la firma antes de confiar en el payload
-        const payload = jwt.verify(header.slice(7), process.env.JWT_SECRET);
+        const payload = jwt.verify(tokenActual, process.env.JWT_SECRET);
         if (payload?.id_empleado) {
           const [[acceso]] = await pool.query(
             "SELECT id_empleado FROM historial_acceso WHERE id_acceso = ? LIMIT 1",
@@ -188,6 +201,7 @@ export const logout = async (req, res) => {
       } catch { /* token inválido o expirado — continuar sin revocar */ }
     }
     await Empleado.registrarSalida(id_acceso);
+    borrarSesion(res);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "Error del servidor", ...errDetalle(err) });

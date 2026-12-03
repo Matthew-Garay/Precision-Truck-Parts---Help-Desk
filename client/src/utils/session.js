@@ -12,17 +12,18 @@
  *     - Abrir nuevas pestañas del mismo origen
  *     - Cerrar y reabrir el navegador
  *
- *   Claves almacenadas en localStorage:
- *     "_tk"       — JWT firmado (12h de vigencia, se renueva automáticamente
- *                   al montar la app vía POST /api/auth/refresh-token)
+ *   Claves almacenadas en localStorage (ninguna contiene secretos):
  *     "usuario"   — datos públicos del empleado (sin password ni datos sensibles)
  *     "id_acceso" — id del registro en historial_acceso para el logout
+ *     "_sesion_renovada" — cuándo se renovó la cookie por última vez
+ *
+ *   El JWT NO está en el navegador: vive en la cookie httpOnly "hd_sesion"
+ *   que pone el servidor y que el navegador envía sola.
  *
  *   Flujo de rehidratación al recargar:
- *     1. api.js lee "_tk" de localStorage y lo carga en memoria (_token)
- *     2. main.jsx llama POST /api/auth/refresh-token con ese token
- *     3. Si el token sigue vigente, el backend devuelve uno nuevo renovado
- *     4. Si expiró (401), apiFetch() llama clearSession() y redirige a /login
+ *     1. main.jsx pide POST /api/auth/refresh-token si la última renovación
+ *        tiene más de 30 min; el servidor renueva la cookie
+ *     2. Si la cookie expiró (401), apiFetch() llama clearSession() y redirige a /login
  *
  *   Solo se persisten los campos de CAMPOS_PUBLICOS para evitar almacenar
  *   información sensible (password, datos internos) en el navegador.

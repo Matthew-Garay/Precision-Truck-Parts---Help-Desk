@@ -48,9 +48,8 @@ export default function PdfViewer({ url, isDark }) {
 
     (async () => {
       try {
-        const token = localStorage.getItem("_tk");
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const pdfRes  = await fetch(url, { headers });
+        // La cookie de sesión viaja sola (mismo origen): no hace falta cabecera.
+        const pdfRes  = await fetch(url);
         if (!pdfRes.ok) throw new Error(`HTTP ${pdfRes.status}`);
         const data    = new Uint8Array(await pdfRes.arrayBuffer());
         const loadingTask = pdfjs.getDocument({ ...PDFJS_PARAMS, data });

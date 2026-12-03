@@ -34,6 +34,7 @@
  */
 import jwt  from "jsonwebtoken";
 import pool from '../config/db.js';
+import { tokenDePeticion } from '../utils/sesion-cookie.js';
 
 function getSecret() {
   const s = process.env.JWT_SECRET;
@@ -72,11 +73,11 @@ async function versionDeToken(id_empleado) {
 }
 
 export async function requireAuth(req, res, next) {
-  const header = req.headers["authorization"];
-  if (!header?.startsWith("Bearer "))
+  const token = tokenDePeticion(req);
+  if (!token)
     return res.status(401).json({ error: "No autorizado" });
   try {
-    const payload = jwt.verify(header.slice(7), getSecret());
+    const payload = jwt.verify(token, getSecret());
 
     // Token emitido antes del ultimo cierre de sesion -> invalidado
     const actual = await versionDeToken(payload.id_empleado);

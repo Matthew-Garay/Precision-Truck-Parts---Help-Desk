@@ -26,7 +26,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import DOMPurify from "dompurify";
 import { ArrowLeft, Tag, Calendar, User, CheckCircle2, XCircle, ImageOff, ZoomIn, X, MessageSquare, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import Modal from '../../components/Modal.jsx';
-import API, { apiFetch, getToken, textoError, textoExcepcion, urlEvidencia } from '../../services/api-client.js';
+import API, { apiFetch, textoError, textoExcepcion, urlEvidencia } from '../../services/api-client.js';
 import { useSocket } from '../../hooks/use-socket.js';
 import { FS } from '../../utils/tipografia.js';
 import LogoModal from '../../components/LogoModal.jsx';
@@ -104,9 +104,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
 
   const generarReporte = () => {
     const folio = ticketLocal.folio_ticket;
-    // Pasar token via sessionStorage temporal — nunca en la URL (historial/logs)
-    const tk = getToken();
-    if (tk) sessionStorage.setItem("_print_tk", tk);
+    // La ventana de impresión comparte la cookie de sesión (mismo origen).
     const url = `/print/ticket/${encodeURIComponent(folio)}`;
     const win = window.open(url, "_blank", "width=1200,height=800");
     if (!win) {

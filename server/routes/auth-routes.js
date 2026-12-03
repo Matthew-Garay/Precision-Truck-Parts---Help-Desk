@@ -75,21 +75,36 @@ router.use(csrfProtection);
 
 // Límite de intentos de inicio de sesión. Al excederlo responde 429 con
 // retry_after (segundos que faltan), para que la pantalla muestre el tiempo real.
+const respuestaLimiteLogin = (req, res, _next, opciones) => {
+  const reinicio = req.rateLimit?.resetTime ? new Date(req.rateLimit.resetTime).getTime() : 0;
+  const retry_after = reinicio
+    ? Math.max(1, Math.ceil((reinicio - Date.now()) / 1000))
+    : Math.ceil(opciones.windowMs / 1000);
+  res.status(429).json({
+    error: "Demasiados intentos de inicio de sesion. Intenta de nuevo en 15 minutos.",
+    retry_after,
+  });
+};
+
+// Por IP: frena a un solo equipo que pruebe muchas cuentas.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  handler: (req, res, _next, opciones) => {
-    const reinicio = req.rateLimit?.resetTime ? new Date(req.rateLimit.resetTime).getTime() : 0;
-    const retry_after = reinicio
-      ? Math.max(1, Math.ceil((reinicio - Date.now()) / 1000))
-      : Math.ceil(opciones.windowMs / 1000);
-    res.status(429).json({
-      error: "Demasiados intentos de inicio de sesion. Intenta de nuevo en 15 minutos.",
-      retry_after,
-    });
-  },
+  handler: respuestaLimiteLogin,
+});
+
+// Por correo: frena intentos contra una misma cuenta aunque cambie la IP.
+// Sin correo en el cuerpo no aplica (la validación responde 400 después).
+const loginPorCorreoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: false,
+  legacyHeaders: false,
+  keyGenerator: (req) => `correo:${String(req.body?.email ?? "").trim().toLowerCase()}`,
+  skip: (req) => !req.body?.email,
+  handler: respuestaLimiteLogin,
 });
 
 const recuperarLimiter = rateLimit({
@@ -120,7 +135,7 @@ const refreshTokenLimiter = rateLimit({
 });
 
 // Rutas públicas
-router.post("/login",            loginLimiter,     validate(schemaLogin), login);
+router.post("/login",            loginLimiter, loginPorCorreoLimiter, validate(schemaLogin), login);
 router.post("/recuperar",        recuperarLimiter, solicitarRecuperacion);
 router.post("/verificar-codigo", recuperarLimiter, verificarCodigo);
 router.post("/reset-password",   recuperarLimiter, resetPassword);

@@ -12,7 +12,7 @@
 
 import pool from "../config/db.js";
 import { cache } from "../config/cache.js";
-import { STOCK_BAJO, SQL_DISPONIBILIDAD } from "../utils/stock.js";
+import { STOCK_BAJO, SQL_DISPONIBILIDAD, CATEGORIAS_CON_ALERTA } from "../utils/stock.js";
 
 const TTL_INSUMOS = 5 * 60 * 1000;
 
@@ -82,6 +82,7 @@ const Insumo = {
   },
 
   // Insumos activos agotados o con stock bajo (límite único en utils/stock.js).
+  // Solo consumibles: las mismas categorías que las alertas (CATEGORIAS_CON_ALERTA).
   getStockBajo: async () => {
     const tieneActivo = await Insumo._tieneActivoCheck();
     const [rows] = await pool.query(
@@ -89,8 +90,11 @@ const Insumo = {
               ${SQL_DISPONIBILIDAD("i")} AS disponibilidad
          FROM insumo i
         WHERE i.stock <= ? ${tieneActivo ? "AND i.activo = 1" : ""}
+          AND EXISTS (SELECT 1 FROM categoria c
+                       WHERE c.id_categoria = i.id_categoria
+                         AND c.nombre_categoria COLLATE utf8mb4_unicode_ci IN (?))
         ORDER BY i.stock ASC, i.nombre ASC`,
-      [STOCK_BAJO]
+      [STOCK_BAJO, CATEGORIAS_CON_ALERTA]
     );
     return rows;
   },

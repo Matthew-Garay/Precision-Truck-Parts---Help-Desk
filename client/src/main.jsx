@@ -60,7 +60,7 @@ import Login            from './pages/Login.jsx'
 import ZohoCallbackPage  from './pages/ZohoCallbackPage.jsx'
 import AdminDashboard   from './pages/Admin/Dashboard.jsx'
 import UsuarioDashboard from './pages/Usuario/Dashboard.jsx'
-import API_BASE, { setToken, getToken, clearSession, apiFetch } from './services/api-client.js'
+import API_BASE, { clearSession, apiFetch } from './services/api-client.js'
 import ErrorBoundary   from './components/ErrorBoundary.jsx'
 import PantallaSalida  from './components/PantallaSalida.jsx'
 const PrintTicketPage     = lazy(() => import('./pages/print/PrintTicketPage.jsx'))
@@ -131,24 +131,18 @@ function App() {
     link.href = "/assets/img/logo.ico?v=3";
   }, [])
 
-  // -- Rehidratar token al recargar la página ------------------
-  // El token ya fue rehidratado desde sessionStorage en api.js.
-  // Aqui solo lo renovamos contra el backend para detectar expiración.
+  // -- Renovar la sesión al recargar la página ----------------
+  // La cookie de sesión la renueva el servidor (refresh-token). Solo se pide
+  // si la última renovación tiene más de 30 min: antes se renovaba en CADA carga
+  // (también en cada ventana de impresión) y se topaba con el límite.
   useEffect(() => {
     const u = getUsuario()
     if (!u) return
-    // Solo si la sesión tiene más de 30 min: antes se renovaba en CADA carga de
-    // página (también en cada ventana de impresión) y se topaba con el límite.
-    try {
-      const iat = JSON.parse(atob((getToken() || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).iat
-      if (iat && Date.now() / 1000 - iat < 30 * 60) return
-    } catch { /* token ilegible: se intenta renovar */ }
+    const ultima = Number(localStorage.getItem('_sesion_renovada')) || 0
+    if (ultima && Date.now() - ultima < 30 * 60 * 1000) return
     apiFetch('/api/auth/refresh-token', { method: 'POST' })
-      .then(async (res) => {
-        if (res.ok) {
-          const data = await res.json()
-          if (data.token) setToken(data.token)
-        }
+      .then((res) => {
+        if (res.ok) localStorage.setItem('_sesion_renovada', String(Date.now()))
         // Si falla (401), apiFetch ya llama clearSession() automáticamente
       })
       .catch(() => {})
@@ -231,10 +225,9 @@ function App() {
     )}
     <Routes>
       <Route path="/login" element={
-        <Login onLogin={(u, idAcceso, token) => {
+        <Login onLogin={(u, idAcceso) => {
           setUsuario(u)
           if (idAcceso) setIdAcceso(idAcceso)
-          if (token) setToken(token)
           marcarActividad()
           navigate(u.rol === 'admin' ? '/admin/dashboard' : '/usuario/dashboard', { replace: true })
         }} />
@@ -242,10 +235,9 @@ function App() {
 
       {/* Callback del login con Zoho: el backend redirige con la sesión en el fragmento */}
       <Route path="/login/zoho" element={
-        <ZohoCallbackPage onLogin={(u, idAcceso, token) => {
+        <ZohoCallbackPage onLogin={(u, idAcceso) => {
           setUsuario(u)
           if (idAcceso) setIdAcceso(idAcceso)
-          if (token) setToken(token)
           marcarActividad()
           navigate(u.rol === 'admin' ? '/admin/dashboard' : '/usuario/dashboard', { replace: true })
         }} />

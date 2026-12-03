@@ -93,8 +93,9 @@ import helmet            from "helmet";
 import jwt               from "jsonwebtoken";
 import path              from "path";
 import pool              from './config/db.js';
-import { RUTA_EVIDENCIAS, verEvidencia, tokenEnUrl } from './middlewares/evidencia-acceso.js';
+import { RUTA_EVIDENCIAS, verEvidencia } from './middlewares/evidencia-acceso.js';
 import { requireAuth }   from './middlewares/auth-middleware.js';
+import { tokenDeCabeceraCookie } from './utils/sesion-cookie.js';
 import { setIO }         from './config/socket-instance.js';
 import { smtpConfigurado } from './config/mailer.js';
 import { iniciarWorkers, getStockEnviadoHoy } from './workers/scheduled-jobs.js';
@@ -149,12 +150,12 @@ const io = new Server(httpServer, {
 setIO(io);
 
 // Middleware de autenticacion de Socket.io.
-// Verifica el JWT enviado en socket.handshake.auth.token antes de aceptar la conexion.
+// Verifica el JWT de la cookie de sesión (hd_sesion) del handshake antes de aceptar la conexion.
 // Igual que requireAuth: un token emitido antes del ultimo cierre de sesion
 // (token_version mayor en BD) se rechaza. Sin esto, un token viejo podia
 // unirse a la sala de OTRO empleado si los ids se renumeraban.
 io.use(async (socket, next) => {
-  const token = socket.handshake.auth?.token;
+  const token = tokenDeCabeceraCookie(socket.handshake.headers.cookie);
   if (!token) return next(new Error("No autorizado"));
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
@@ -287,7 +288,7 @@ app.get(RUTA_EVIDENCIAS, ...verEvidencia);
 // Manuales: solo con sesión (cualquier empleado autenticado, igual que la lista).
 app.use((req, res, next) => {
   if (!/^\/storage\/Manuales\//.test(req.path)) return next();
-  return tokenEnUrl(req, res, () => requireAuth(req, res, next));
+  return requireAuth(req, res, next);
 });
 
 app.use("/storage", (req, res, next) => {

@@ -28,7 +28,7 @@ import {
   CheckCircle2, XCircle, Check, X as XIcon,
   FileText, MapPin, ArrowRight, Save
 } from "lucide-react";
-import { apiFetch, API_ROUTES, getToken, textoError, MSG_SIN_CONEXION } from '../../services/api-client.js';
+import { apiFetch, API_ROUTES, textoError, MSG_SIN_CONEXION } from '../../services/api-client.js';
 import { getUsuario } from '../../utils/session.js';
 import Modal from '../../components/Modal.jsx';
 import ModalDetalleInsumo from '../../components/Inventario/ModalDetalleInsumo.jsx';
@@ -375,8 +375,8 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
 
   const generarReporte = () => {
     const folio = solicitud.folio_solicitud;
-    const token = getToken();
-    const url   = `/print/solicitud/${encodeURIComponent(folio)}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+    // La vista de impresión usa la cookie de sesión (mismo origen): sin token en la URL.
+    const url   = `/print/solicitud/${encodeURIComponent(folio)}`;
     const win   = window.open(url, "_blank", "width=1200,height=800");
     if (!win) {
       const aviso = document.createElement("div");

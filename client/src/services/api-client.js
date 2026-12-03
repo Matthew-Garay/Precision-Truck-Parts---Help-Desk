@@ -3,34 +3,25 @@
  *
  * Módulo central de comunicación HTTP.
  *
- * PERSISTENCIA DE SESIÓN:
- *   El sistema implementa persistencia de sesión mediante localStorage,
- *   eliminando la necesidad de re-autenticaciones al navegar entre módulos.
+ * SESIÓN:
+ *   El JWT vive SOLO en una cookie httpOnly ("hd_sesion") que pone el servidor.
+ *   El JavaScript no puede leerla (protege contra robo por XSS) y el navegador
+ *   la envía sola en cada petición al mismo origen.
  *
- *   Mecanismo:
- *     1. Al hacer login, el JWT se guarda en localStorage bajo la clave "_tk"
- *        y en la variable de módulo _token para acceso síncrono en memoria.
- *     2. Al recargar la página, _token se rehidrata desde localStorage
- *        automáticamente en cada llamada a getToken().
- *     3. main.jsx renueva el token contra el backend (refresh-token) al montar,
- *        garantizando que la sesión siga vigente sin pedir credenciales.
- *     4. Si el token expiró, el backend responde 401 y apiFetch() llama
- *        clearSession() que limpia localStorage y redirige a /login.
- *     5. Al cerrar la pestaña, sendBeacon envía el logout al backend para
- *        registrar la salida en historial_acceso sin bloquear el cierre.
+ *   - Login / Zoho: el servidor emite la cookie; el cliente solo guarda datos
+ *     públicos del empleado.
+ *   - Al recargar, la cookie sigue ahí; si expiró, el backend responde 401 y
+ *     apiFetch() llama clearSession() y redirige a /login.
+ *   - Al cerrar sesión, el servidor borra la cookie.
  *
- *   Datos persistidos en localStorage:
- *     "_tk"       — JWT (12h vigencia, renovado automáticamente)
+ *   Datos en localStorage (sin secretos):
  *     "usuario"   — datos públicos del empleado autenticado
  *     "id_acceso" — id del registro de sesión activa
  *
- * clearSession() — elimina token + usuario + id_acceso y redirige a /login.
- * apiFetch()     — adjunta JWT, CSRF header y serializa body automáticamente.
+ * clearSession() — borra usuario + id_acceso y redirige a /login.
+ * apiFetch()     — envía CSRF header, serializa body y lleva la cookie.
  *
  * @module client/services/api-client
- * @exports getToken
- * @exports setToken
- * @exports clearToken
  * @exports clearSession
  * @exports apiFetch
  * @exports API (default)
@@ -96,42 +87,32 @@ const API_ROUTES = {
 
 export { API_ROUTES };
 
-// -- Token: variable de módulo + sessionStorage como respaldo para F5 --------
-// El token vive en memoria (_token) para acceso síncrono rápido.
-// Se persiste en sessionStorage bajo "_tk" SOLO para sobrevivir recargas (F5):
-// sessionStorage es accesible por JavaScript (XSS puede leerlo), por lo que
-// NO se debe guardar aquí nada más sensible. Si el riesgo XSS es crítico
-// la única mitigación real es usar httpOnly cookies gestionadas por el servidor.
-let _token = null;
+// -- Sesión: la cookie httpOnly "hd_sesion" la maneja el servidor ------------
+// El JWT ya NO se guarda en el navegador (ni en localStorage ni en memoria):
+// el servidor lo entrega en una cookie httpOnly que el JavaScript no puede
+// leer, y el navegador la envía sola en cada petición al mismo origen. Por eso
+// las URLs de archivos (imágenes, PDFs) no llevan token.
 
-export const getToken   = () => _token ?? localStorage.getItem("_tk") ?? null;
-
-/** URL de un archivo protegido (manuales): exige sesión; el token va en ?t=. */
-export const urlProtegido = (ruta) => {
-  const t = getToken();
-  return `${API_BASE}${ruta}${t ? `?t=${encodeURIComponent(t)}` : ""}`;
-};
+/** URL de un archivo protegido (manuales): exige sesión, la cookie viaja sola. */
+export const urlProtegido = (ruta) => `${API_BASE}${ruta}`;
 
 /**
  * PUT de un cuerpo binario (p. ej. una imagen JPEG). apiFetch serializa objetos a JSON,
  * por eso aquí se envía el Blob tal cual, con su Content-Type.
  */
-export const apiUploadBinario = (ruta, blob, tipo = "image/jpeg") => {
-  const t = getToken();
-  return fetch(`${API_BASE}${ruta}`, {
+export const apiUploadBinario = (ruta, blob, tipo = "image/jpeg") =>
+  fetch(`${API_BASE}${ruta}`, {
     method: "PUT",
-    headers: { "Content-Type": tipo, "x-requested-with": "XMLHttpRequest", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    headers: { "Content-Type": tipo, "x-requested-with": "XMLHttpRequest" },
     body: blob,
   });
-};
 
-/** URL de una foto de ticket: exige sesión; el token va en ?t= porque <img> no envía cabeceras. */
-export const urlEvidencia = (folio, nombre) => {
-  const t = getToken();
-  return `${API_BASE}/storage/Evidencias_Tickets/${encodeURIComponent(folio)}/${nombre}${t ? `?t=${encodeURIComponent(t)}` : ""}`;
-};
-export const setToken   = (t) => { _token = t; if (t) localStorage.setItem("_tk", t); else localStorage.removeItem("_tk"); };
-export const clearToken = () => { _token = null; localStorage.removeItem("_tk"); };
+/** URL de una foto de ticket: exige sesión; la cookie viaja sola (funciona en <img>). */
+export const urlEvidencia = (folio, nombre) =>
+  `${API_BASE}/storage/Evidencias_Tickets/${encodeURIComponent(folio)}/${nombre}`;
+
+// Versiones anteriores guardaban el JWT en localStorage ("_tk"). Se borra al cargar.
+try { localStorage.removeItem("_tk"); } catch { /* sin acceso a storage */ }
 
 // Limpia toda la sesión y redirige al login
 // Versiones anteriores guardaban la contraseña en texto plano en "_pwd".
@@ -139,8 +120,8 @@ export const clearToken = () => { _token = null; localStorage.removeItem("_tk");
 try { sessionStorage.removeItem("_pwd"); } catch { /* sin acceso a storage */ }
 
 export function clearSession() {
-  _token = null;
   localStorage.removeItem("_tk");
+  localStorage.removeItem("_sesion_renovada");
   localStorage.removeItem("usuario");
   localStorage.removeItem("id_acceso");
   localStorage.removeItem("_ultima_actividad");
@@ -206,13 +187,7 @@ export async function apiFetch(endpoint, options = {}) {
   if (options.body && typeof options.body === "object" && !(options.body instanceof FormData))
     headers["Content-Type"] = "application/json";
 
-  if (_token) headers["Authorization"] = `Bearer ${_token}`;
-  else {
-    const stored = localStorage.getItem("_tk");
-    if (stored) { _token = stored; headers["Authorization"] = `Bearer ${stored}`; }
-  }
-
-  // La URL final se construye concatenando la base fija con el endpoint validado
+  // La cookie de sesión viaja sola (mismo origen). La URL final se construye concatenando la base fija con el endpoint validado
   const url = API_BASE + endpoint;
   let res;
   try {

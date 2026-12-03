@@ -38,17 +38,14 @@
  */
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
-import { getToken } from '../services/api-client.js';
 export function useSocket(id_empleado, onEvento) {
   const socketRef = useRef(null);
   const cbRef     = useRef(onEvento);
   cbRef.current   = onEvento;
 
   useEffect(() => {
+    // La autenticación va en la cookie de sesión (el servidor la valida al conectar).
     if (!id_empleado) return;
-
-    const token = getToken();
-    if (!token) return;
 
     // En dev con Vite (puerto 5173) el proxy reenvía /socket.io al backend.
     // En producción el frontend y backend comparten origen (Express sirve el build).
@@ -72,7 +69,7 @@ export function useSocket(id_empleado, onEvento) {
     console.log("[Socket] Conectando a:", SOCKET_URL);
 
     const socket = io(SOCKET_URL, {
-      auth: { token },
+      withCredentials: true,
       transports: ["websocket", "polling"],
       reconnectionAttempts: 10,
       reconnectionDelay: 2000,

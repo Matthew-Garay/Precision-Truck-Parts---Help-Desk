@@ -119,7 +119,7 @@ export default function Login({ onLogin }) {
       setEntrando(true);
       setIntentos(0);
       if (navigator.vibrate) navigator.vibrate(50);
-      setTimeout(() => { setEntrando(false); onLogin(data.usuario, data.id_acceso, data.token); }, 1500);
+      setTimeout(() => { setEntrando(false); onLogin(data.usuario, data.id_acceso); }, 1500);
     } catch {
       setError(MSG_SIN_CONEXION);
       triggerShake();
@@ -182,29 +182,26 @@ export default function Login({ onLogin }) {
           <div className={`w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
               maxWidth: "min(370px, 92vw)",
-              background: "linear-gradient(180deg, rgba(30,41,59,0.78) 0%, rgba(15,23,42,0.82) 100%)",
-              backdropFilter: "blur(18px) saturate(140%)",
-              WebkitBackdropFilter: "blur(18px) saturate(140%)",
+              background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
               borderRadius: "16px",
-              boxShadow: "0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)",
+              boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08)",
               overflow: "hidden",
-              border: "1px solid rgba(255,255,255,0.12)",
-              borderTop: `3px solid ${COLORS.orange}`,
+              borderLeft: `3px solid ${COLORS.orange}`,
             }}>
 
             {/* Cabecera institucional */}
             <div className="login-card-header flex items-center gap-3"
               style={{
                 padding: "16px 24px",
-                borderBottom: "1px solid rgba(255,255,255,0.08)",
-                background: "transparent",
+                borderBottom: "1px solid #E2E8F0",
+                background: "#F8FAFC",
               }}>
               <img src="/assets/img/log.png" alt="Precision HelpDesk"
                 className="login-logo object-contain flex-shrink-0"
                 style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
-              <div style={{ borderLeft: "1px solid rgba(255,255,255,0.16)", paddingLeft: "12px" }}>
-                <p style={{ fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#E2E8F0", lineHeight: 1 }}>Sistema Interno</p>
-                <p style={{ fontSize: FS.secundario, fontWeight: 400, color: "#94A3B8", marginTop: "4px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
+              <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
+                <p style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
+                <p style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#94A3B8", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
               </div>
             </div>
 
@@ -213,10 +210,10 @@ export default function Login({ onLogin }) {
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginBottom: "20px" }}>
-                <h1 style={{ color: "#FFFFFF", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                <h1 style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
-                <p style={{ color: "#CBD5E1", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
+                <p style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -227,7 +224,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block"
-                    style={{ color: "#E2E8F0", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.01em", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -252,10 +249,10 @@ export default function Login({ onLogin }) {
                       onFocus={INPUT_FOCUS}
                       className="login-input w-full focus:outline-none transition-shadow"
                       style={{
-                        background: "rgba(255,255,255,0.06)",
+                        background: "#F8FAFC",
                         border: `1px solid ${inputEmailBorder}`,
                         borderRadius: "4px",
-                        color: "#F8FAFC",
+                        color: "#0F172A",
                         fontSize: FS.enfasis,
                         padding: "8px 12px 8px 30px",
                         transition: "border-color .2s",
@@ -281,7 +278,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block"
-                    style={{ color: "#E2E8F0", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.01em", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -303,10 +300,10 @@ export default function Login({ onLogin }) {
                       onFocus={INPUT_FOCUS} onBlur={INPUT_BLUR}
                       className="login-input w-full focus:outline-none transition-shadow [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
                       style={{
-                        background: "rgba(255,255,255,0.06)",
-                        border: "1px solid rgba(255,255,255,0.18)",
+                        background: "#F8FAFC",
+                        border: "1px solid #CBD5E1",
                         borderRadius: "4px",
-                        color: "#F8FAFC",
+                        color: "#0F172A",
                         fontSize: FS.enfasis,
                         padding: "8px 36px 8px 30px",
                       }}
@@ -379,7 +376,7 @@ export default function Login({ onLogin }) {
                   aria-busy={loading}
                   className="login-btn w-full font-semibold tracking-wide text-white transition-all"
                   style={{
-                    background: canSubmit ? COLORS.orange : "rgba(255,255,255,0.12)",
+                    background: canSubmit ? COLORS.orange : "#CBD5E1",
                     borderRadius: "4px",
                     boxShadow: canSubmit ? `0 2px 8px rgba(244,121,32,0.35)` : "none",
                     fontSize: FS.enfasis,
@@ -403,11 +400,11 @@ export default function Login({ onLogin }) {
 
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
-                <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.12)" }} />
+                <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
                 <span style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                   o continúa con
                 </span>
-                <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.12)" }} />
+                <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
               </div>
 
               {/* Login con Zoho — flujo server-based: el backend redirige a Zoho */}
@@ -421,15 +418,15 @@ export default function Login({ onLogin }) {
                   display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
                   padding: "9px 16px",
                   borderRadius: "4px",
-                  border: "1px solid rgba(255,255,255,0.18)",
-                  background: "rgba(255,255,255,0.06)",
-                  color: "#F8FAFC",
+                  border: "1px solid #CBD5E1",
+                  background: "#fff",
+                  color: "#0F172A",
                   fontSize: FS.enfasis, fontWeight: 600,
                   cursor: "pointer",
                   transition: "all 0.15s",
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.12)"; e.currentTarget.style.borderColor = "#E04E39"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.18)"; }}
+                onMouseEnter={e => { e.currentTarget.style.background = "#F8FAFC"; e.currentTarget.style.borderColor = "#E04E39"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.borderColor = "#CBD5E1"; }}
               >
                 Iniciar sesión con
                 <img
@@ -440,7 +437,7 @@ export default function Login({ onLogin }) {
               </button>
 
               {/* Pie */}
-              <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <p className="select-none" style={{ color: "#94A3B8", fontSize: FS.etiqueta, fontWeight: 400 }}>
                   © 2026 Precision HelpDesk
                 </p>
