@@ -30,7 +30,7 @@ import pool from "../config/db.js";
 import { smtpConfigurado, verificarSmtp } from "../config/mailer.js";
 import { getIO } from "../config/socket-instance.js";
 import {
-  registrarEvento, eventosRecientes, metricasHttp, metricasCorreo,
+  registrarEvento, eventosRecientes, metricasHttp, metricasCorreo, metricasAlertasHoy,
   memoriaProceso, infoHost, metricasStorage,
 } from "./telemetria.js";
 
@@ -57,7 +57,8 @@ async function medir(clave, nombre, fn) {
   let resultado;
   try {
     const r = await conTimeout(fn());
-    resultado = { clave, nombre, estado: r?.estado ?? "ok", ms: Date.now() - t0, detalle: r?.detalle ?? "" };
+    // r.ms: latencia de la última verificación real (los chequeos en caché la conservan).
+    resultado = { clave, nombre, estado: r?.estado ?? "ok", ms: r?.ms ?? Date.now() - t0, detalle: r?.detalle ?? "" };
   } catch (err) {
     resultado = { clave, nombre, estado: "error", ms: Date.now() - t0, detalle: err.message || "error" };
   }
@@ -114,8 +115,12 @@ let cacheSmtp = { hasta: 0, valor: null };
 async function chequearCorreo() {
   if (!smtpConfigurado()) return { estado: "desactivado", detalle: "SMTP sin configurar" };
   if (cacheSmtp.hasta > Date.now()) return cacheSmtp.valor;
+  const t0 = Date.now();
   await verificarSmtp();
-  cacheSmtp = { hasta: Date.now() + CACHE_SMTP_MS, valor: { detalle: `${process.env.SMTP_HOST} acepta la cuenta` } };
+  cacheSmtp = {
+    hasta: Date.now() + CACHE_SMTP_MS,
+    valor: { detalle: `${process.env.SMTP_HOST} acepta la cuenta (se revisa cada 60 s)`, ms: Date.now() - t0 },
+  };
   return cacheSmtp.valor;
 }
 
@@ -180,6 +185,11 @@ async function operacion() {
        FROM ticket t
       WHERE t.estatus IN ('Resuelto','No Resuelto')
         AND t.fecha_resuelto >= NOW() - INTERVAL 30 DAY`, [SLA_MIN]
+  );
+
+  const [[ins]] = await pool.query(
+    `SELECT COUNT(*) AS activos, COUNT(CASE WHEN stock = 0 THEN 1 END) AS sin_stock
+       FROM insumo WHERE activo = 1`
   );
 
   const [carga] = await pool.query(
@@ -253,6 +263,10 @@ async function operacion() {
       criticas: Number(sol.criticas),
       entregadas_hoy: Number(sol.entregadas_hoy),
     },
+    insumos: {
+      activos: Number(ins.activos),
+      sin_stock: Number(ins.sin_stock),
+    },
     por_sucursal: porSucursal.map(r => ({ nombre: r.nombre, total: Number(r.total) })),
     por_departamento: porDepto.map(r => ({ nombre: r.nombre, total: Number(r.total) })),
     incidencias_abiertas: incidencias.map(r => ({ ...r, minutos_abierto: Number(r.minutos_abierto) })),
@@ -282,8 +296,11 @@ function usoCpuPct() {
   return Math.round((1 - dIdle / dTotal) * 100);
 }
 
-async function discoInfo() {
-  const st = await fs.promises.statfs(STORAGE);
+// Raíz del proyecto (donde vive server/ y client/): su disco puede ser distinto al de storage/.
+const PROYECTO = path.resolve(__dirname, "../..");
+
+async function discoInfo(ruta = STORAGE) {
+  const st = await fs.promises.statfs(ruta);
   const total = Number(st.blocks) * Number(st.bsize);
   const libre = Number(st.bavail) * Number(st.bsize);
   return {
@@ -306,14 +323,17 @@ function redInfo() {
 async function recursosEquipo() {
   const total = os.totalmem();
   const libre = os.freemem();
+  const cpus = os.cpus();
   return {
     cpu_pct: usoCpuPct(),
-    cpus: os.cpus().length,
+    cpus: cpus.length,
+    cpu_mhz: cpus[0]?.speed || null,
     ram: {
       total_gb: Math.round((total / 1073741824) * 10) / 10,
       usada_pct: Math.round(((total - libre) / total) * 100),
     },
     disco: await discoInfo(),
+    disco_proyecto: await discoInfo(PROYECTO).catch(() => null),
     red: redInfo(),
     uptime_equipo_s: Math.floor(os.uptime()),
     sistema: `${os.type()} ${os.release()}`,
@@ -375,6 +395,7 @@ export async function estadoSistema() {
     },
     http: metricasHttp(),
     correo: metricasCorreo(),
+    alertas_hoy: metricasAlertasHoy(),
     db,
     sockets: infoSockets(),
     storage,

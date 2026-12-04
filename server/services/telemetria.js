@@ -24,6 +24,7 @@ const CACHE_STORAGE_MS = 60 * 1000;
 
 const peticiones = { total: 0, errores4xx: 0, errores5xx: 0, sumaMs: 0 };
 const correo = { dia: hoyLocal(), enviados: 0, fallidos: 0 };
+const alertasDia = { dia: hoyLocal(), errores: 0, advertencias: 0 };
 const eventos = [];
 let cacheStorage = { hasta: 0, valor: null };
 
@@ -36,6 +37,14 @@ function revisarDiaCorreo() {
     correo.dia = hoyLocal();
     correo.enviados = 0;
     correo.fallidos = 0;
+  }
+}
+
+function revisarDiaAlertas() {
+  if (alertasDia.dia !== hoyLocal()) {
+    alertasDia.dia = hoyLocal();
+    alertasDia.errores = 0;
+    alertasDia.advertencias = 0;
   }
 }
 
@@ -58,6 +67,15 @@ export function registrarCorreo(ok) {
 export function registrarEvento(nivel, modulo, mensaje) {
   eventos.push({ fecha: new Date().toISOString(), nivel, modulo, mensaje: String(mensaje).slice(0, 300) });
   if (eventos.length > MAX_EVENTOS) eventos.splice(0, eventos.length - MAX_EVENTOS);
+  revisarDiaAlertas();
+  if (nivel === "ERROR") alertasDia.errores += 1;
+  else if (nivel === "WARN") alertasDia.advertencias += 1;
+}
+
+/** Errores y advertencias registrados hoy (no se limitan al buffer de 50). */
+export function metricasAlertasHoy() {
+  revisarDiaAlertas();
+  return { errores: alertasDia.errores, advertencias: alertasDia.advertencias };
 }
 
 /** Eventos recientes, del más nuevo al más viejo. */
@@ -81,11 +99,16 @@ export function metricasCorreo() {
   return { enviados_hoy: correo.enviados, fallidos_hoy: correo.fallidos };
 }
 
-/** Memoria del proceso Node.js en MB. */
+/** Memoria del proceso Node.js en MB (RSS, heap y memoria externa a V8). */
 export function memoriaProceso() {
   const m = process.memoryUsage();
   const mb = (b) => Math.round((b / 1048576) * 10) / 10;
-  return { rss_mb: mb(m.rss), heap_usado_mb: mb(m.heapUsed), heap_total_mb: mb(m.heapTotal) };
+  return {
+    rss_mb: mb(m.rss),
+    heap_usado_mb: mb(m.heapUsed),
+    heap_total_mb: mb(m.heapTotal),
+    externa_mb: mb(m.external),
+  };
 }
 
 /** Datos del host: sistema, CPU, zona horaria y acceso en la red local. */
@@ -98,6 +121,7 @@ export function infoHost() {
     arquitectura: os.arch(),
     sistema: `${os.type()} ${os.release()}`,
     cpu_modelo: cpus[0]?.model?.trim() || "N/D",
+    cpu_mhz: cpus[0]?.speed || null,
     nucleos: cpus.length,
     // En Windows os.loadavg() siempre devuelve 0: se reporta como no disponible.
     load_average: os.platform() === "win32" ? null : carga.map(v => Math.round(v * 100) / 100),
