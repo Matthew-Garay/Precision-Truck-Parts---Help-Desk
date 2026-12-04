@@ -35,6 +35,8 @@ storage/Evidencias_Tickets/*
 storage/Insumos/*
 storage/Manuales/*
 storage/_tmp_upload/*
+storage/Perfiles/*
+!storage/Perfiles/.gitkeep
 # Mantener estructura de carpetas
 !storage/Evidencias_Tickets/.gitkeep
 !storage/Insumos/.gitkeep

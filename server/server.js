@@ -94,8 +94,9 @@ import jwt               from "jsonwebtoken";
 import path              from "path";
 import pool              from './config/db.js';
 import { RUTA_EVIDENCIAS, verEvidencia } from './middlewares/evidencia-acceso.js';
-import { requireAuth, requireAdmin } from './middlewares/auth-middleware.js';
-import { estadoSistema } from './services/estado-sistema.js';
+import { requireAuth } from './middlewares/auth-middleware.js';
+import monitorRoutes from './routes/monitor-routes.js';
+import { registrarPeticion, registrarEvento } from './services/telemetria.js';
 import { tokenDeCabeceraCookie } from './utils/sesion-cookie.js';
 import { setIO }         from './config/socket-instance.js';
 import { smtpConfigurado } from './config/mailer.js';
@@ -281,6 +282,13 @@ app.use(cookieParser());
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
+// Telemetría: tiempo y código de cada petición /api (para el monitor).
+app.use("/api", (req, res, next) => {
+  const t0 = process.hrtime.bigint();
+  res.on("finish", () => registrarPeticion(res.statusCode, Number(process.hrtime.bigint() - t0) / 1e6));
+  next();
+});
+
 // Servidor de archivos estaticos para /storage.
 // Bloquea el acceso a archivos .json y .env por seguridad.
 // Aplica cabeceras de cache de 7 dias para imagenes y PDFs.
@@ -325,12 +333,6 @@ app.get("/api/empleados/:id/foto", requireAuth, (req, res) => {
 // -- Rutas ----------------------------------------------------
 app.get("/api/ping", (_req, res) => res.json({ status: "ok", message: "Servidor HelpDesk activo" }));
 
-// Endpoint de salud: retorna estado del pool de conexiones, memoria y uptime.
-// Estado de las conexiones (BD, Zoho, correo, tiempo real, almacenamiento) para el monitor.
-app.get("/api/monitor/sistema", requireAdmin, async (_req, res) => {
-  try { res.json(await estadoSistema()); }
-  catch (err) { res.status(500).json({ error: "No se pudo consultar el estado", detalle: err.message }); }
-});
 
 app.get("/api/health", requireAuth, (_req, res) => {
   const poolInfo = pool.pool?.pool ?? {};
@@ -358,6 +360,7 @@ app.use("/api/auth",        authRoutes);
 app.use("/api/tickets",     ticketsRoutes);
 app.use("/api/solicitudes", solicitudesRoutes);
 app.use("/api/manuales",    manualesRoutes);
+app.use("/api/monitor",     monitorRoutes);
 
 // Cualquier ruta /api/* no registrada retorna JSON con 404, nunca HTML.
 app.use("/api", (req, res) => {
@@ -407,6 +410,7 @@ app.use((err, req, res, _next) => {
       .json({ error: ERRORES_ARCHIVO[err.code] || "No se pudo recibir el archivo. Inténtalo de nuevo." });
   }
   console.error("[Error no manejado]", err);
+  registrarEvento("ERROR", "API", `${req.method} ${req.path}: ${err?.message || err}`);
   const status = err.status || err.statusCode || 500;
   const isProd = process.env.NODE_ENV === "production";
   const generico = "Ocurrió un problema en el sistema. Inténtalo de nuevo; si continúa, avisa a Soporte Técnico.";

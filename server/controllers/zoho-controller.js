@@ -32,6 +32,7 @@ import jwt from "jsonwebtoken";
 import { emitirSesion, esHttps } from "../utils/sesion-cookie.js";
 import Empleado from '../services/empleado.js';
 import { sincronizarFotoZoho, urlFoto } from '../services/foto-empleado.js';
+import { registrarEvento } from '../services/telemetria.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 
@@ -261,6 +262,7 @@ export const zohoCallback = async (req, res) => {
  * La pantalla de error está en el frontend, no en el backend.
  */
 const redirigirError = (res, mensaje) => {
+  registrarEvento("WARN", "ZOHO", mensaje);
   const c = zohoCfg();
   // Redirect a la URL canónica del frontend (APP_URL, que apunta al Vite)
   return res.redirect(302, `${c.appUrl}/login?zoho_error=${encodeURIComponent(mensaje)}`);
