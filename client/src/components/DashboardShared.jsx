@@ -894,8 +894,8 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
         {/* -- PERFIL -- */}
         <div className="flex-shrink-0 px-3.5 py-4" style={{ borderBottom: `1px solid ${T.border}` }}>
           <div className="flex flex-col items-center text-center gap-2">
-            <div className="flex-shrink-0 rounded-full"
-              style={{ outline: `2px solid ${T.orange}`, boxShadow: `0 0 0 3px ${isDark ? "rgba(244,121,32,0.15)" : "rgba(244,121,32,0.1)"}`, borderRadius: "50%" }}>
+            <div className="flex-shrink-0"
+              style={{ outline: `2px solid ${T.orange}`, boxShadow: `0 0 0 3px ${isDark ? "rgba(244,121,32,0.15)" : "rgba(244,121,32,0.1)"}`, borderRadius: "14%" }}>
               <FotoPerfil src={fotoUrl} nombre={nombre} size={40} borde={T.surface} fondo={isDark ? "rgba(244,121,32,0.18)" : "rgba(244,121,32,0.10)"} colorTexto={T.orange}>
                 {iniciales ? null : <User size={16} style={{ color: T.textFaint }} />}
               </FotoPerfil>

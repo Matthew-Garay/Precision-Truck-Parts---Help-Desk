@@ -79,10 +79,14 @@ export const sincronizarFotoZoho = async ({ id_empleado, url, accessToken }) => 
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > MAX_BYTES) return null;
 
+    // Fondo blanco (las PNG transparentes no se ven negras) y la imagen completa:
+    // "contain" encaja la foto entera dentro del cuadro, sin recortar.
+    const BLANCO = { r: 255, g: 255, b: 255, alpha: 1 };
     const jpg = await sharp(buf, { limitInputPixels: MAX_PIXELES })
       .rotate()
-      .resize({ width: LADO, height: LADO, fit: "cover", position: "centre" })
-      .jpeg({ quality: 85, mozjpeg: true })
+      .flatten({ background: BLANCO })
+      .resize({ width: LADO, height: LADO, fit: "contain", background: BLANCO })
+      .jpeg({ quality: 88, mozjpeg: true })
       .toBuffer();
 
     fs.mkdirSync(CARPETA_FOTOS, { recursive: true });

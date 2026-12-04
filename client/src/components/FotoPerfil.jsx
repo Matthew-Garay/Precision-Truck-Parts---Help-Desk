@@ -11,6 +11,9 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
+// Marco cuadrado redondeado: así la foto completa cabe sin cortar las esquinas.
+const RADIO = "14%";
+
 export default function FotoPerfil({ src, nombre = "", size = 40, borde = "#fff", fondo = "#f1f5f9", colorTexto = "#64748B", ampliable = true, children }) {
   const [fallo, setFallo]     = useState(false);
   const [ampliada, setAmpliada] = useState(false);
@@ -27,7 +30,7 @@ export default function FotoPerfil({ src, nombre = "", size = 40, borde = "#fff"
 
   const contenido = hayFoto
     ? <img src={src} alt={nombre ? `Foto de ${nombre}` : "Foto de perfil"} onError={() => setFallo(true)}
-        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
     : (children ?? <span style={{ fontSize: size * 0.36, fontWeight: 800, color: colorTexto, letterSpacing: "-0.02em" }}>{iniciales || "?"}</span>);
 
   const clic = hayFoto && ampliable ? (e) => { e?.stopPropagation(); setAmpliada(true); } : undefined;
@@ -41,8 +44,8 @@ export default function FotoPerfil({ src, nombre = "", size = 40, borde = "#fff"
         onClick={clic}
         onKeyDown={clic ? (e) => { if (e.key === "Enter") clic(e); } : undefined}
         style={{
-          width: size, height: size, borderRadius: "50%", overflow: "hidden", flexShrink: 0,
-          background: hayFoto ? "#000" : fondo, border: `2px solid ${borde}`,
+          width: size, height: size, borderRadius: RADIO, overflow: "hidden", flexShrink: 0,
+          background: hayFoto ? "#ffffff" : fondo, border: `2px solid ${borde}`,
           display: "flex", alignItems: "center", justifyContent: "center",
           cursor: clic ? "zoom-in" : "default",
         }}>
@@ -53,9 +56,9 @@ export default function FotoPerfil({ src, nombre = "", size = 40, borde = "#fff"
         <div onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}
           role="dialog" aria-modal="true" aria-label={nombre ? `Foto de ${nombre}` : "Foto de perfil"}
           style={{ position: "fixed", inset: 0, zIndex: 1200, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <div style={{ position: "relative", width: "min(88vw, 480px)", aspectRatio: "1 / 1", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.5)", background: "#000" }}>
+          <div style={{ position: "relative", width: "min(88vw, 480px)", aspectRatio: "1 / 1", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.5)", background: "#ffffff" }}>
             <img src={src} alt={nombre ? `Foto de ${nombre}` : "Foto de perfil"}
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
             <button type="button" onClick={() => setAmpliada(false)} aria-label="Cerrar foto"
               style={{ position: "absolute", top: 10, right: 10, width: 36, height: 36, borderRadius: 10, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
               <X size={18} />
