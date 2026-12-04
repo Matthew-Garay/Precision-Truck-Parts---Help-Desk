@@ -57,6 +57,13 @@ export const rutaFotoExistente = (id_empleado) => {
   return fs.existsSync(p) ? p : null;
 };
 
+/** Borra la foto del empleado del disco (si existe). Nunca lanza error. */
+export const borrarFotoEmpleado = async (id_empleado) => {
+  try {
+    await fs.promises.rm(rutaFoto(id_empleado), { force: true });
+  } catch { /* sin foto o sin permiso: no es motivo para fallar el borrado */ }
+};
+
 /**
  * Descarga la imagen de `url` (con el token de Zoho si hace falta) y la guarda.
  * Devuelve la fecha de sincronización o null si no se pudo.

@@ -78,7 +78,7 @@ import pool     from '../config/db.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
-import { urlFoto } from '../services/foto-empleado.js';
+import { urlFoto, borrarFotoEmpleado } from '../services/foto-empleado.js';
 import { emitirSesion, borrarSesion, tokenDePeticion } from '../utils/sesion-cookie.js';
 
 const errDetalle = (err) => isProd() ? {} : { detalle: err.message };
@@ -348,11 +348,14 @@ export const crearEmpleado = async (req, res) => {
  * eliminarEmpleado
  * DELETE /api/auth/empleados/:id   (solo admin)
  *
- * Borrado LÓGICO: el empleado deja de aparecer en Personal y en las listas,
- * pero su registro y su historial se quedan en la base. Validaciones:
- *   - no puedes eliminarte a ti mismo;
- *   - no se puede eliminar al último administrador activo;
- *   - un empleado ya eliminado responde 404.
+ * Dos modos según los registros que tenga el empleado:
+ *   - sin tickets ni solicitudes de insumos → borrado FÍSICO (se quita la fila,
+ *     su historial de accesos y su foto);
+ *   - con tickets o solicitudes → borrado LÓGICO: deja de aparecer en Personal y
+ *     no puede iniciar sesión, pero su registro y su historial se conservan.
+ * Validaciones: no puedes eliminarte a ti mismo; no se puede eliminar al último
+ * administrador activo; un empleado ya eliminado responde 404.
+ * Responde { ok, id_empleado, modo: "borrado" | "desactivado" }.
  */
 export const eliminarEmpleado = async (req, res) => {
   const idNum = parseInt(req.params.id, 10);
@@ -365,9 +368,23 @@ export const eliminarEmpleado = async (req, res) => {
       return res.status(404).json({ error: "Empleado no encontrado" });
     if (empleado.id_rol === 1 && empleado.estatus === "Activo" && (await Empleado.contarAdminsActivos()) <= 1)
       return res.status(409).json({ error: "No se puede eliminar al último administrador activo" });
+
+    const refs = await Empleado.contarRegistros(idNum);
+    if (refs.tickets + refs.solicitudes === 0) {
+      try {
+        if (await Empleado.eliminarFisico(idNum)) {
+          await borrarFotoEmpleado(idNum);
+          return res.json({ ok: true, id_empleado: idNum, modo: "borrado" });
+        }
+      } catch (err) {
+        // 1451: alguien creó un registro entre el conteo y el borrado → se desactiva.
+        if (err?.errno !== 1451) throw err;
+      }
+    }
+
     const ok = await Empleado.eliminar(idNum, req.usuario?.id_empleado ?? null);
     if (!ok) return res.status(404).json({ error: "Empleado no encontrado" });
-    res.json({ ok: true, id_empleado: idNum });
+    res.json({ ok: true, id_empleado: idNum, modo: "desactivado" });
   } catch (err) {
     console.error("[empleados] Error al eliminar empleado:", err);
     res.status(500).json({ error: "Error del servidor", ...errDetalle(err) });

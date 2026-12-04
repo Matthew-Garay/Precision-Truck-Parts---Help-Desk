@@ -101,8 +101,8 @@ export default function Personal({ T }) {
     cargar();
     setTimeout(() => setModal(null), 1200);
   };
-  // Eliminar = borrado lógico: el empleado se oculta de Personal pero su
-  // registro e historial se quedan en la base de datos.
+  // Eliminar: sin tickets ni solicitudes se borra por completo; si tiene alguno,
+  // se oculta de Personal y conserva su registro e historial (borrado lógico).
   const [aEliminar, setAEliminar] = useState(null);
   const [eliminando, setEliminando] = useState(false);
   const toast = useToast();
@@ -113,7 +113,8 @@ export default function Personal({ T }) {
       const res = await apiFetch(`/api/auth/empleados/${aEliminar.id_empleado}`, { method: "DELETE" });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
-      toast.success("Empleado eliminado");
+      if (d.modo === "desactivado") toast.success("Empleado ocultado: tiene tickets o solicitudes registrados");
+      else toast.success("Empleado eliminado");
       setAEliminar(null);
       cargar();
     } catch (err) {
@@ -192,7 +193,7 @@ export default function Personal({ T }) {
         onClose={() => !eliminando && setAEliminar(null)}
         onConfirm={eliminarEmpleado}
         title="Eliminar empleado"
-        message={aEliminar ? `¿Eliminar a ${[aEliminar.nombre, aEliminar.ap_paterno, aEliminar.ap_materno].filter(Boolean).join(" ")}? Dejará de aparecer en Personal y no podrá iniciar sesión. Su historial (tickets, solicitudes, salidas y accesos) se conserva.` : ""}
+        message={aEliminar ? `¿Eliminar a ${[aEliminar.nombre, aEliminar.ap_paterno, aEliminar.ap_materno].filter(Boolean).join(" ")}? Si no tiene tickets ni solicitudes de insumos se borra por completo. Si los tiene, dejará de aparecer en Personal y no podrá iniciar sesión, y su historial se conserva.` : ""}
       />
       {modalHistorial && (
         <ModalHistorial T={T} isDark={isDark} empleado={modalHistorial} onCerrar={() => setModalHistorial(null)} />
