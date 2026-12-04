@@ -44,6 +44,7 @@
  * @exports enviarCodigoRecuperacion
  */
 import nodemailer        from "nodemailer";
+import { registrarCorreo, registrarEvento } from "../services/telemetria.js";
 import fs                from "fs";
 import path              from "path";
 import { fileURLToPath } from "url";
@@ -279,18 +280,25 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
 
     `</body></html>`;
 
-  await transporter.sendMail({
-    // Sin SMTP_FROM se usa la misma cuenta de salida: es lo que exigen
-    // Zoho y Gmail (el remitente debe coincidir con el usuario autenticado).
-    from:    process.env.SMTP_FROM || process.env.SMTP_USER,
-    to,
-    subject: "=?UTF-8?Q?C=C3=B3digo_de_verificaci=C3=B3n?=",
-    html,
-    attachments: LOGO_PATH ? [{
-      filename: "logo.png",
-      path:     LOGO_PATH,
-      cid:      "logohd",
-    }] : [],
-  });
+  try {
+    await transporter.sendMail({
+      // Sin SMTP_FROM se usa la misma cuenta de salida: es lo que exigen
+      // Zoho y Gmail (el remitente debe coincidir con el usuario autenticado).
+      from:    process.env.SMTP_FROM || process.env.SMTP_USER,
+      to,
+      subject: "=?UTF-8?Q?C=C3=B3digo_de_verificaci=C3=B3n?=",
+      html,
+      attachments: LOGO_PATH ? [{
+        filename: "logo.png",
+        path:     LOGO_PATH,
+        cid:      "logohd",
+      }] : [],
+    });
+    registrarCorreo(true);
+  } catch (err) {
+    registrarCorreo(false);
+    registrarEvento("ERROR", "SMTP", `No se envió el código de verificación: ${err.message}`);
+    throw err;
+  }
 }
 
