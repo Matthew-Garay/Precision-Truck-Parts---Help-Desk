@@ -454,6 +454,9 @@ export default function MonitorHelpDesk() {
                 <Barra T={T} etiqueta={`CPU · ${recursos.cpus} núcleos`} valor={recursos.cpu_pct ?? 0} max={100} color={colorUso(recursos.cpu_pct)} extra={recursos.cpu_pct == null ? " —" : "%"} />
                 <Barra T={T} etiqueta={`RAM · ${recursos.ram.total_gb} GB`} valor={recursos.ram.usada_pct} max={100} color={colorUso(recursos.ram.usada_pct)} extra="%" />
                 <Barra T={T} etiqueta={`Disco · ${recursos.disco.libre_gb} GB libres de ${recursos.disco.total_gb}`} valor={recursos.disco.usado_pct ?? 0} max={100} color={colorUso(recursos.disco.usado_pct)} extra="%" />
+                {recursos.disco_proyecto && (
+                  <Barra T={T} etiqueta={`Disco del proyecto · ${recursos.disco_proyecto.libre_gb} GB libres de ${recursos.disco_proyecto.total_gb}`} valor={recursos.disco_proyecto.usado_pct ?? 0} max={100} color={colorUso(recursos.disco_proyecto.usado_pct)} extra="%" />
+                )}
                 {sistema.servidor && (
                   <Barra T={T} etiqueta={`Node · heap ${sistema.servidor.memoria.heap_usado_mb} / ${sistema.servidor.memoria.heap_total_mb} MB`}
                     valor={Math.round((sistema.servidor.memoria.heap_usado_mb / Math.max(1, sistema.servidor.memoria.heap_total_mb)) * 100)} max={100} color={colorUso(Math.round((sistema.servidor.memoria.heap_usado_mb / Math.max(1, sistema.servidor.memoria.heap_total_mb)) * 100))} extra="%" />
@@ -464,7 +467,8 @@ export default function MonitorHelpDesk() {
                   <Dato T={T} etiqueta="Servidor activo" valor={duracion(sistema.servidor.uptime_s)} />
                   <Dato T={T} etiqueta="Node / entorno" valor={`${sistema.servidor.node} · ${sistema.servidor.entorno}`} />
                   {host && <Dato T={T} etiqueta="Host" valor={host.hostname} />}
-                  {host && <Dato T={T} etiqueta="CPU" valor={host.cpu_modelo} />}
+                  {host && <Dato T={T} etiqueta="CPU" valor={host.cpu_mhz ? `${host.cpu_modelo} · ${host.cpu_mhz} MHz` : host.cpu_modelo} />}
+                  {sistema.servidor?.memoria && <Dato T={T} etiqueta="Memoria del proceso Node" valor={`RSS ${sistema.servidor.memoria.rss_mb} MB · externa ${sistema.servidor.memoria.externa_mb} MB`} />}
                   {host && <Dato T={T} etiqueta="Zona horaria" valor={host.zona_horaria} />}
                   {host && <Dato T={T} etiqueta="Carga promedio" valor={host.load_average ? host.load_average.join(" · ") : "No disponible en Windows"} />}
                   {host && <Dato T={T} etiqueta="URL en red local" valor={host.url_red} />}
@@ -561,9 +565,14 @@ export default function MonitorHelpDesk() {
           </Panel>
 
           <Panel T={T} titulo="Solicitudes de insumos" total={solOrd.length} error={errores.solicitudes && `solicitudes: ${errores.solicitudes}`} vacio="Sin solicitudes pendientes">
-            {solOrd.map(s => (
-              <FilaSolicitud key={s.id_solicitud} T={T} s={s} ahora={ahora} resaltado={Boolean(resaltados[`s${s.id_solicitud}`])} />
-            ))}
+            {op?.insumos && (
+              <Dato T={T} etiqueta="Insumos activos sin stock" valor={`${op.insumos.sin_stock} de ${op.insumos.activos}`} />
+            )}
+            {solOrd.length > 0
+              ? solOrd.map(s => (
+                  <FilaSolicitud key={s.id_solicitud} T={T} s={s} ahora={ahora} resaltado={Boolean(resaltados[`s${s.id_solicitud}`])} />
+                ))
+              : <p style={{ margin: "18px 0", textAlign: "center", fontSize: FS.cuerpo, color: T.textMuted }}>Sin solicitudes pendientes</p>}
           </Panel>
 
           <Panel T={T} titulo="Abiertas por prioridad" total={Object.values(prios).reduce((a, v) => a + v, 0)} error={errores.tickets && `tickets: ${errores.tickets}`} vacio="Sin tickets abiertos">
@@ -596,6 +605,12 @@ export default function MonitorHelpDesk() {
             <Panel T={T} titulo="Bitácora de eventos" total={eventos.length}
               vacio={filtroNivel === "TODOS" ? "Sin eventos registrados desde el último arranque" : `Sin eventos ${filtroNivel} en este momento`}
               style={{ maxHeight: 460 }}>
+              {sistema?.alertas_hoy && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 2 }}>
+                  <Pastilla color={sistema.alertas_hoy.errores > 0 ? ERROR : OK}>Errores hoy: {sistema.alertas_hoy.errores}</Pastilla>
+                  <Pastilla color={sistema.alertas_hoy.advertencias > 0 ? AVISO : OK}>Avisos hoy: {sistema.alertas_hoy.advertencias}</Pastilla>
+                </div>
+              )}
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }} role="group" aria-label="Filtrar por nivel">
                 {["TODOS", "ERROR", "WARN", "INFO"].map(n => (
                   <button key={n} type="button" onClick={() => setFiltroNivel(n)} aria-pressed={filtroNivel === n}

@@ -94,8 +94,8 @@ import jwt               from "jsonwebtoken";
 import path              from "path";
 import pool              from './config/db.js';
 import { RUTA_EVIDENCIAS, verEvidencia } from './middlewares/evidencia-acceso.js';
-import { requireAuth, requireAdmin } from './middlewares/auth-middleware.js';
-import { estadoSistema } from './services/estado-sistema.js';
+import { requireAuth } from './middlewares/auth-middleware.js';
+import monitorRoutes from './routes/monitor-routes.js';
 import { registrarPeticion, registrarEvento } from './services/telemetria.js';
 import { tokenDeCabeceraCookie } from './utils/sesion-cookie.js';
 import { setIO }         from './config/socket-instance.js';
@@ -333,12 +333,6 @@ app.get("/api/empleados/:id/foto", requireAuth, (req, res) => {
 // -- Rutas ----------------------------------------------------
 app.get("/api/ping", (_req, res) => res.json({ status: "ok", message: "Servidor HelpDesk activo" }));
 
-// Endpoint de salud: retorna estado del pool de conexiones, memoria y uptime.
-// Estado de las conexiones (BD, Zoho, correo, tiempo real, almacenamiento) para el monitor.
-app.get("/api/monitor/sistema", requireAuth, requireAdmin, async (_req, res) => {
-  try { res.json(await estadoSistema()); }
-  catch (err) { res.status(500).json({ error: "No se pudo consultar el estado", detalle: err.message }); }
-});
 
 app.get("/api/health", requireAuth, (_req, res) => {
   const poolInfo = pool.pool?.pool ?? {};
@@ -366,6 +360,7 @@ app.use("/api/auth",        authRoutes);
 app.use("/api/tickets",     ticketsRoutes);
 app.use("/api/solicitudes", solicitudesRoutes);
 app.use("/api/manuales",    manualesRoutes);
+app.use("/api/monitor",     monitorRoutes);
 
 // Cualquier ruta /api/* no registrada retorna JSON con 404, nunca HTML.
 app.use("/api", (req, res) => {
