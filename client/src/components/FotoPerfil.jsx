@@ -55,7 +55,7 @@ export default function FotoPerfil({ src, nombre = "", size = 40, borde = "#fff"
       {ampliada && hayFoto && (
         <div onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}
           role="dialog" aria-modal="true" aria-label={nombre ? `Foto de ${nombre}` : "Foto de perfil"}
-          style={{ position: "fixed", inset: 0, zIndex: 1200, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+          style={{ position: "fixed", inset: 0, zIndex: 1200, background: "rgba(15,23,42,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, backdropFilter: "none", WebkitBackdropFilter: "none" }}>
           <div style={{ position: "relative", width: "min(88vw, 480px)", aspectRatio: "1 / 1", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.5)", background: "#ffffff", padding: "6%", boxSizing: "border-box" }}>
             <img src={src} alt={nombre ? `Foto de ${nombre}` : "Foto de perfil"}
               style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />

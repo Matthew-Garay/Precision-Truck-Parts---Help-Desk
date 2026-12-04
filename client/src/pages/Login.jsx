@@ -20,12 +20,21 @@ import API_BASE, { apiFetch } from '../services/api-client.js';
 import { COLORS, BG_IMAGE, INPUT_FOCUS, INPUT_BLUR } from '../utils/design-system.js';
 import { EyeIcon, EyeOffIcon } from '../components/Icons.jsx';
 import { emailCorporativoValido } from '../utils/email.js';
-import { FS } from '../utils/tipografia.js';
 import ModalRecuperar from '../components/Login/ModalRecuperar.jsx';
 import PantallaEntrada from '../components/Login/PantallaEntrada.jsx';
 import { useBloqueoLogin, useCooldown } from '../components/Login/useBloqueoLogin.js';
 import useTemaClaro from '../components/Login/useTemaClaro.js';
 import { BLOQUEO_SEG, MAX_INTENTOS, MSG_SIN_CONEXION } from '../components/Login/mensajes.js';
+
+// Escala propia del login: más grande que la del panel para que se lea bien en teléfono y escritorio.
+const LFS = Object.freeze({
+  etiqueta:   "calc(11px + var(--fs-boost))",
+  secundario: "calc(12px + var(--fs-boost))",
+  cuerpo:     "calc(14px + var(--fs-boost))",
+  enfasis:    "calc(15px + var(--fs-boost))",
+  subtitulo:  "calc(16px + var(--fs-boost))",
+  titulo:     "calc(24px + var(--fs-boost))",
+});
 
 // Solo se aceptan correos corporativos de los dominios permitidos
 const emailValido = v => emailCorporativoValido(v) === null;
@@ -154,20 +163,20 @@ export default function Login({ onLogin }) {
         }
         @media (max-width: 480px) {
           .login-tarjeta    { max-width: calc(100vw - 24px) !important; }
-          .login-titulo     { font-size: calc(20px + var(--fs-boost)) !important; }
-          .login-subtitulo  { font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-titulo     { font-size: calc(26px + var(--fs-boost)) !important; }
+          .login-subtitulo  { font-size: calc(16px + var(--fs-boost)) !important; }
           .login-etiqueta   { font-size: calc(12px + var(--fs-boost)) !important; }
-          .login-label      { font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-label      { font-size: calc(13px + var(--fs-boost)) !important; }
           .login-ayuda      { font-size: calc(13px + var(--fs-boost)) !important; }
-          .login-enlace     { font-size: calc(14px + var(--fs-boost)) !important; }
-          .login-zoho       { font-size: calc(15px + var(--fs-boost)) !important; padding: 12px 16px !important; }
-          .login-card-header { padding: 14px 18px !important; }
-          .login-card-body   { padding: 20px 18px 18px !important; }
-          .login-title-gap   { margin-bottom: 18px !important; }
-          .login-form-gap    { gap: 14px !important; }
-          .login-logo        { height: 30px !important; }
-          .login-input       { padding: 12px 12px 12px 34px !important; font-size: calc(15px + var(--fs-boost)) !important; }
-          .login-btn         { padding: 13px 16px !important; font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-enlace     { font-size: calc(15px + var(--fs-boost)) !important; }
+          .login-zoho       { font-size: calc(16px + var(--fs-boost)) !important; padding: 14px 16px !important; }
+          .login-card-header { padding: 16px 18px !important; }
+          .login-card-body   { padding: 22px 20px 20px !important; }
+          .login-title-gap   { margin-bottom: 20px !important; }
+          .login-form-gap    { gap: 16px !important; }
+          .login-logo        { height: 44px !important; }
+          .login-input       { padding: 14px 12px 14px 36px !important; font-size: calc(16px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 15px 16px !important; font-size: calc(16px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @keyframes fade-in-card  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
@@ -189,7 +198,7 @@ export default function Login({ onLogin }) {
 
           <div className={`login-tarjeta w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
-              maxWidth: "min(370px, 92vw)",
+              maxWidth: "min(440px, 92vw)",
               // className login-tarjeta: en móvil ocupa casi todo el ancho.
               background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
               borderRadius: "16px",
@@ -207,10 +216,10 @@ export default function Login({ onLogin }) {
               }}>
               <img src="/assets/img/log.png" alt="Precision HelpDesk"
                 className="login-logo object-contain flex-shrink-0"
-                style={{ height: "clamp(32px, 6vw, 44px)", maxWidth: "140px" }} />
+                style={{ height: "clamp(40px, 7vw, 52px)", maxWidth: "170px" }} />
               <div style={{ borderLeft: "1px solid #E2E8F0", paddingLeft: "12px" }}>
-                <p className="login-etiqueta" style={{ fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
-                <p className="login-etiqueta" style={{ fontSize: FS.etiqueta, fontWeight: 400, color: "#64748B", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
+                <p className="login-etiqueta" style={{ fontSize: LFS.etiqueta, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#475569", lineHeight: 1 }}>Sistema Interno</p>
+                <p className="login-etiqueta" style={{ fontSize: LFS.etiqueta, fontWeight: 400, color: "#64748B", marginTop: "3px", lineHeight: 1 }}>HelpDesk · Soporte Técnico</p>
               </div>
             </div>
 
@@ -219,10 +228,10 @@ export default function Login({ onLogin }) {
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginBottom: "20px" }}>
-                <h1 className="login-titulo" style={{ color: "#0F172A", fontSize: FS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                <h1 className="login-titulo" style={{ color: "#0F172A", fontSize: LFS.titulo, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                   Iniciar sesión
                 </h1>
-                <p className="login-subtitulo" style={{ color: "#64748B", fontSize: FS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
+                <p className="login-subtitulo" style={{ color: "#64748B", fontSize: LFS.cuerpo, marginTop: "4px", fontWeight: 400, letterSpacing: "0.01em" }}>
                   Ingresa tus credenciales corporativas
                 </p>
               </div>
@@ -233,7 +242,7 @@ export default function Login({ onLogin }) {
                 {/* Email */}
                 <div>
                   <label htmlFor="login-email" className="block login-label"
-                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: LFS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Correo electrónico
                   </label>
                   <div className="relative">
@@ -262,7 +271,7 @@ export default function Login({ onLogin }) {
                         border: `1px solid ${inputEmailBorder}`,
                         borderRadius: "4px",
                         color: "#0F172A",
-                        fontSize: FS.enfasis,
+                        fontSize: LFS.enfasis,
                         padding: "8px 12px 8px 30px",
                         transition: "border-color .2s",
                       }}
@@ -278,7 +287,7 @@ export default function Login({ onLogin }) {
                     )}
                   </div>
                   {emailTouched && !emailOk && email.length > 0 && (
-                    <p id="email-error" role="alert" style={{ color: "#ef4444", fontSize: FS.secundario, marginTop: "4px" }}>
+                    <p id="email-error" role="alert" style={{ color: "#ef4444", fontSize: LFS.secundario, marginTop: "4px" }}>
                       {emailCorporativoValido(email)}
                     </p>
                   )}
@@ -287,7 +296,7 @@ export default function Login({ onLogin }) {
                 {/* Contraseña */}
                 <div>
                   <label htmlFor="login-password" className="block login-label"
-                    style={{ color: "#475569", fontSize: FS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
+                    style={{ color: "#475569", fontSize: LFS.secundario, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", marginBottom: "6px" }}>
                     Contraseña
                   </label>
                   <div className="relative">
@@ -313,7 +322,7 @@ export default function Login({ onLogin }) {
                         border: "1px solid #CBD5E1",
                         borderRadius: "4px",
                         color: "#0F172A",
-                        fontSize: FS.enfasis,
+                        fontSize: LFS.enfasis,
                         padding: "8px 36px 8px 30px",
                       }}
                     />
@@ -329,21 +338,21 @@ export default function Login({ onLogin }) {
                       {showPwd ? <EyeIcon /> : <EyeOffIcon />}
                     </button>
                   </div>
-                  <p id="pwd-hint" className="login-ayuda" style={{ color: "#64748B", fontSize: FS.secundario, marginTop: "4px", textAlign: "right" }}>
+                  <p id="pwd-hint" className="login-ayuda" style={{ color: "#64748B", fontSize: LFS.secundario, marginTop: "4px", textAlign: "right" }}>
                     Mínimo 8 caracteres
                   </p>
                 </div>
 
                 {/* Olvidé contraseña */}
                 <div className="login-forgot flex justify-between items-center" style={{ marginTop: "-6px" }}>
-                  <span className="login-ayuda" style={{ fontSize: FS.secundario, color: "#64748B" }}>
+                  <span className="login-ayuda" style={{ fontSize: LFS.secundario, color: "#64748B" }}>
                     {MAX_INTENTOS - intentos < MAX_INTENTOS && intentos > 0 && intentos < MAX_INTENTOS && !error
                       ? `${MAX_INTENTOS - intentos} intento${MAX_INTENTOS - intentos !== 1 ? "s" : ""} restante${MAX_INTENTOS - intentos !== 1 ? "s" : ""}`
                       : ""}
                   </span>
                   <button type="button" onClick={() => setModalRec(true)}
                     className="login-enlace hover:underline"
-                    style={{ color: COLORS.orange, fontSize: FS.cuerpo, fontWeight: 500 }}>
+                    style={{ color: COLORS.orange, fontSize: LFS.cuerpo, fontWeight: 500 }}>
                     ¿Olvidaste tu contraseña?
                   </button>
                 </div>
@@ -388,7 +397,7 @@ export default function Login({ onLogin }) {
                     background: canSubmit ? COLORS.orange : "#CBD5E1",
                     borderRadius: "4px",
                     boxShadow: canSubmit ? `0 2px 8px rgba(244,121,32,0.35)` : "none",
-                    fontSize: FS.enfasis,
+                    fontSize: LFS.enfasis,
                     padding: "9px 16px",
                     letterSpacing: "0.01em",
                     cursor: canSubmit ? "pointer" : "not-allowed",
@@ -410,7 +419,7 @@ export default function Login({ onLogin }) {
               {/* Divisor "o continúa con" */}
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "16px" }}>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
-                <span className="login-etiqueta" style={{ color: "#64748B", fontSize: FS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                <span className="login-etiqueta" style={{ color: "#64748B", fontSize: LFS.etiqueta, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                   o continúa con
                 </span>
                 <div style={{ flex: 1, height: "1px", background: "#E2E8F0" }} />
@@ -431,7 +440,7 @@ export default function Login({ onLogin }) {
                   border: "1px solid #CBD5E1",
                   background: "#fff",
                   color: "#0F172A",
-                  fontSize: FS.enfasis, fontWeight: 600,
+                  fontSize: LFS.enfasis, fontWeight: 600,
                   cursor: "pointer",
                   transition: "all 0.15s",
                 }}
@@ -448,7 +457,7 @@ export default function Login({ onLogin }) {
 
               {/* Pie */}
               <div style={{ borderTop: "1px solid #E2E8F0", marginTop: "16px", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <p className="select-none login-ayuda" style={{ color: "#64748B", fontSize: FS.etiqueta, fontWeight: 400 }}>
+                <p className="select-none login-ayuda" style={{ color: "#64748B", fontSize: LFS.etiqueta, fontWeight: 400 }}>
                   © 2026 Precision HelpDesk
                 </p>
               </div>

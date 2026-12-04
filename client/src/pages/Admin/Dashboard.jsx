@@ -375,7 +375,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
             </button>
             <button
               type="button"
-              onClick={() => navigate("/monitor")}
+              onClick={() => navigate("/admin/monitor")}
               aria-label="Abrir monitor del help desk"
               title="Monitor del help desk"
               className="flex items-center justify-center w-9 h-9 rounded-xl transition-all"
