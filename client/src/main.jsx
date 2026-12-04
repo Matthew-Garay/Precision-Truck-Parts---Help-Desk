@@ -244,10 +244,13 @@ function App() {
         }} />
       } />
 
+      {/* Monitor en vivo (pantalla de pared/TV): solo administradores. Va antes de /admin/* (sin shell de panel). */}
+      <Route path="/admin/monitor" element={getUsuario()?.rol === 'admin' ? <Suspense fallback={null}><MonitorHelpDesk /></Suspense> : <Navigate to="/login" replace />} />
+      {/* Enlace anterior del monitor: se redirige a la ruta actual. */}
+      <Route path="/monitor" element={<Navigate to="/admin/monitor" replace />} />
+
       {/* Admin - un solo componente persistente para todas las sub-rutas */}
       <Route path="/admin/*" element={<RutaAdmin onLogout={handleLogout} onUsuarioActualizado={handleUsuarioActualizado} usuarioActual={usuarioActual} />} />
-      {/* Monitor en vivo para pantalla de pared/TV: solo administradores */}
-      <Route path="/monitor" element={getUsuario()?.rol === 'admin' ? <Suspense fallback={null}><MonitorHelpDesk /></Suspense> : <Navigate to="/login" replace />} />
 
       {/* Usuario - un solo componente persistente para todas las sub-rutas */}
       <Route path="/usuario/*" element={<RutaUsuario onLogout={handleLogout} onUsuarioActualizado={handleUsuarioActualizado} usuarioActual={usuarioActual} />} />

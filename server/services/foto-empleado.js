@@ -23,7 +23,8 @@ import { cache } from "../config/cache.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const CARPETA_FOTOS = path.resolve(__dirname, "../../storage/Perfiles");
 
-const LADO = 256;
+// 512 px: nítida en la miniatura circular y en la ampliada, incluso en pantallas de alta densidad.
+const LADO = 512;
 // Límite de píxeles de entrada: una imagen enorme puede agotar la memoria del
 // proceso (sharp es nativo y su fallo tumba el servidor entero, no es un error
 // que se pueda atrapar). 25 Mpx cubre cualquier foto de perfil razonable.
@@ -89,11 +90,14 @@ export const sincronizarFotoZoho = async ({ id_empleado, url, accessToken }) => 
     // Fondo blanco (las PNG transparentes no se ven negras) y la imagen completa:
     // "contain" encaja la foto entera dentro del cuadro, sin recortar.
     const BLANCO = { r: 255, g: 255, b: 255, alpha: 1 };
+    const original = await sharp(buf, { limitInputPixels: MAX_PIXELES }).metadata();
+    console.info(`[foto Zoho] id ${id_empleado}: origen ${original.width}x${original.height} px`);
+    // withoutEnlargement: una imagen más chica que LADO no se estira (se estiraría borrosa).
     const jpg = await sharp(buf, { limitInputPixels: MAX_PIXELES })
       .rotate()
       .flatten({ background: BLANCO })
-      .resize({ width: LADO, height: LADO, fit: "contain", background: BLANCO })
-      .jpeg({ quality: 88, mozjpeg: true })
+      .resize({ width: LADO, height: LADO, fit: "contain", background: BLANCO, withoutEnlargement: true })
+      .jpeg({ quality: 92, mozjpeg: true })
       .toBuffer();
 
     fs.mkdirSync(CARPETA_FOTOS, { recursive: true });
