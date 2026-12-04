@@ -73,6 +73,10 @@ import pool from '../config/db.js';
 import { generarFolio } from '../utils/helpers.js';
 import { cache } from '../config/cache.js';
 
+/** SLA: 48 h desde la apertura y aviso 10 min antes del límite de 46.5 h (mismo criterio que scheduled-jobs). */
+const SLA_MINUTOS       = 2880;
+const SLA_AVISO_MINUTOS = 2790;
+
 const CACHE_TTL_METRICAS = 2 * 60 * 1000; // 2 minutos
 const CACHE_TTL_ADMINS   = 5 * 60 * 1000; // 5 minutos
 
@@ -334,6 +338,98 @@ const Ticket = {
     );
     cache.set("ticket:tecnicos", rows, CACHE_TTL_ADMINS);
     return rows;
+  },
+
+  /**
+   * Indicadores del monitor en vivo (solo admin). Mismo criterio de SLA que el
+   * worker de alertas: 48 h desde la apertura (2880 min); aviso a las 46.5 h.
+   */
+  getMonitor: async () => {
+    const SLA = SLA_MINUTOS;
+    const AVISO = SLA_AVISO_MINUTOS;
+    const abiertoMin = "TIMESTAMPDIFF(MINUTE, t.fecha_subido, NOW())";
+
+    const [[resumen]] = await pool.query(
+      `SELECT
+         COUNT(CASE WHEN t.estatus = 'En proceso' AND t.id_tecnico IS NULL THEN 1 END) AS sin_asignar,
+         COUNT(CASE WHEN t.estatus = 'En proceso' AND t.id_tecnico IS NOT NULL THEN 1 END) AS en_progreso,
+         COUNT(CASE WHEN t.estatus = 'En proceso' AND ${abiertoMin} BETWEEN ? AND ? THEN 1 END) AS por_vencer,
+         COUNT(CASE WHEN t.estatus = 'En proceso' AND ${abiertoMin} > ? THEN 1 END) AS vencidos,
+         COUNT(CASE WHEN t.estatus IN ('Resuelto','No Resuelto') AND DATE(t.fecha_resuelto) = CURDATE() THEN 1 END) AS cerrados_hoy,
+         COUNT(CASE WHEN DATE(t.fecha_subido) = CURDATE() THEN 1 END) AS nuevos_hoy
+       FROM ticket t`,
+      [AVISO, SLA, SLA]
+    );
+
+    // Cumplimiento y tiempo de resolución de los últimos 7 días.
+    const [[cierre]] = await pool.query(
+      `SELECT COUNT(*) AS cerrados,
+              COUNT(CASE WHEN TIMESTAMPDIFF(MINUTE, t.fecha_subido, t.fecha_resuelto) <= ? THEN 1 END) AS dentro_sla,
+              AVG(TIMESTAMPDIFF(MINUTE, t.fecha_subido, t.fecha_resuelto)) AS mttr_min
+         FROM ticket t
+        WHERE t.estatus IN ('Resuelto','No Resuelto')
+          AND t.fecha_resuelto >= NOW() - INTERVAL 7 DAY`,
+      [SLA]
+    );
+
+    // Carga por técnico: tickets en proceso asignados a cada uno.
+    const [carga] = await pool.query(
+      `SELECT t.id_tecnico, TRIM(CONCAT(e.nombre, ' ', e.ap_paterno)) AS nombre,
+              COUNT(*) AS activos,
+              COUNT(CASE WHEN ${abiertoMin} > ? THEN 1 END) AS vencidos
+         FROM ticket t
+         JOIN empleado e ON e.id_empleado = t.id_tecnico
+        WHERE t.estatus = 'En proceso'
+        GROUP BY t.id_tecnico, e.nombre, e.ap_paterno
+        ORDER BY activos DESC, nombre ASC`,
+      [SLA]
+    );
+
+    // Incidencias de hoy por categoría (fallas recurrentes).
+    const [categorias] = await pool.query(
+      `SELECT c.nombre_categoria AS nombre, COUNT(*) AS total
+         FROM ticket t
+         JOIN categoria c ON c.id_categoria = t.id_categoria
+        WHERE DATE(t.fecha_subido) = CURDATE()
+        GROUP BY c.id_categoria, c.nombre_categoria
+        ORDER BY total DESC, nombre ASC
+        LIMIT 6`
+    );
+
+    // Tickets en proceso por prioridad.
+    const [prioridad] = await pool.query(
+      `SELECT t.prioridad, COUNT(*) AS total
+         FROM ticket t
+        WHERE t.estatus = 'En proceso'
+        GROUP BY t.prioridad`
+    );
+    const prioridades = { Urgente: 0, Alta: 0, Media: 0, Baja: 0 };
+    for (const p of prioridad) prioridades[p.prioridad] = Number(p.total) || 0;
+
+    const cerrados = Number(cierre.cerrados) || 0;
+    const dentro   = Number(cierre.dentro_sla) || 0;
+    return {
+      resumen: {
+        sin_asignar:  Number(resumen.sin_asignar)  || 0,
+        en_progreso:  Number(resumen.en_progreso)  || 0,
+        por_vencer:   Number(resumen.por_vencer)   || 0,
+        vencidos:     Number(resumen.vencidos)     || 0,
+        cerrados_hoy: Number(resumen.cerrados_hoy) || 0,
+        nuevos_hoy:   Number(resumen.nuevos_hoy)   || 0,
+      },
+      sla: {
+        dias: 7,
+        sla_minutos: SLA,
+        aviso_minutos: AVISO,
+        cerrados,
+        dentro,
+        porcentaje: cerrados > 0 ? Math.round((dentro / cerrados) * 100) : null,
+      },
+      mttr_horas: cierre.mttr_min != null ? Math.round((Number(cierre.mttr_min) / 60) * 10) / 10 : null,
+      carga: carga.map(c => ({ id_tecnico: c.id_tecnico, nombre: c.nombre, activos: Number(c.activos) || 0, vencidos: Number(c.vencidos) || 0 })),
+      categorias_hoy: categorias.map(c => ({ nombre: c.nombre, total: Number(c.total) || 0 })),
+      prioridades,
+    };
   },
 
   getMetricas: async () => {

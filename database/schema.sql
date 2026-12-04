@@ -66,6 +66,7 @@ CREATE TABLE `empleado` (
   `eliminado` tinyint(1) NOT NULL DEFAULT '0',
   `fecha_eliminacion` datetime DEFAULT NULL,
   `id_elimino` int DEFAULT NULL COMMENT 'Administrador que lo eliminó',
+  `foto_actualizada` datetime DEFAULT NULL,
   PRIMARY KEY (`id_empleado`),
   UNIQUE KEY `uq_email` (`email`),
   UNIQUE KEY `uq_num_empleado` (`num_empleado`),

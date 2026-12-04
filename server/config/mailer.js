@@ -161,6 +161,11 @@ const transporter = nodemailer.createTransport({
  * @param {string|number} params.codigo - Codigo de verificacion de 6 digitos
  * @returns {Promise<void>}
  */
+/** Comprueba que el servidor SMTP responde y acepta la cuenta (sin enviar correo). */
+export async function verificarSmtp() {
+  return transporter.verify();
+}
+
 export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
   if (!process.env.SMTP_USER) return;
 

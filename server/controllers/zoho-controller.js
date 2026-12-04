@@ -31,6 +31,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { emitirSesion, esHttps } from "../utils/sesion-cookie.js";
 import Empleado from '../services/empleado.js';
+import { sincronizarFotoZoho, urlFoto } from '../services/foto-empleado.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 
@@ -206,6 +207,13 @@ export const zohoCallback = async (req, res) => {
     if (empleado.estatus?.toLowerCase() !== "activo")
       return redirigirError(res, "Cuenta desactivada, contacta al administrador");
 
+    // 4b) Foto de perfil: el claim `picture` de Zoho. No bloquea el login:
+    // si falla, se conserva la foto anterior (si la hay).
+    if (!claims.picture) console.info("[Zoho] el id_token no trae 'picture'; no se actualiza la foto de", email);
+    const fechaFoto = claims.picture
+      ? await sincronizarFotoZoho({ id_empleado: empleado.id_empleado, url: claims.picture, accessToken: tokens.access_token })
+      : null;
+
     // 5) Mismo JWT interno + historial que el login normal
     await Empleado.cerrarSesionesHuerfanas(empleado.id_empleado);
     const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado);
@@ -229,6 +237,7 @@ export const zohoCallback = async (req, res) => {
       id_sucursal:     empleado.id_sucursal || null,
       sucursal:        empleado.nombre_sucursal || null,
       nombre_sucursal: empleado.nombre_sucursal || null,
+      foto_url:        urlFoto(empleado.id_empleado, fechaFoto || empleado.foto_actualizada),
     };
 
     // 6) La sesión va en la cookie httpOnly; al frontend solo los datos de

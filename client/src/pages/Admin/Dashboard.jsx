@@ -37,7 +37,7 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react"
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Package, FileText, BookOpen, Settings,
-  LogOut, Menu, X, Sun, Moon, ClipboardList, TrendingUp, BarChart3
+  LogOut, Menu, X, Sun, Moon, ClipboardList, TrendingUp, BarChart3, Tv
 } from "lucide-react";
 import { hoyISO } from '../../utils/fechas.js';
 import { apiFetch, API_ROUTES } from '../../services/api-client.js';
@@ -373,6 +373,16 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
             >
               {dark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
+            <button
+              type="button"
+              onClick={() => navigate("/monitor")}
+              aria-label="Abrir monitor del help desk"
+              title="Monitor del help desk"
+              className="flex items-center justify-center w-9 h-9 rounded-xl transition-all"
+              style={{ background: T.surfaceAlt, color: T.textMuted, border: `1px solid ${T.border}` }}
+            >
+              <Tv size={14} />
+            </button>
             <CampanaNotificaciones
               T={T}
               notificaciones={notificaciones}
@@ -421,7 +431,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
 
       {/* Panel derecho solo en xl+ */}
       <PanelDerecho T={T} nombre={nombreCompleto} departamento={departamento} sucursal={sucursal}
-        tickets={tickets}
+        tickets={tickets} fotoUrl={usuario.foto_url}
         etiquetaRol="Activo" />
     </div>
   );

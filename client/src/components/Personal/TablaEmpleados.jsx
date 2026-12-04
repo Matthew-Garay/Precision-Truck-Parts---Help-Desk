@@ -25,7 +25,8 @@ export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/[̀-�
 const LIMIT = 25;
 
 // ── Avatar ────────────────────────────────────────────────────────
-function Avatar({ nombre, size = 48, isDark }) {
+function Avatar({ nombre, size = 48, isDark, fotoUrl = null }) {
+  const [fotoFallo, setFotoFallo] = useState(false);
   const partes = (nombre || "").split(" ").filter(Boolean);
   const iniciales = partes.slice(0, 2).map(p => p[0]?.toUpperCase() || "").join("");
   const colores = [
@@ -38,6 +39,12 @@ function Avatar({ nombre, size = 48, isDark }) {
   const bg = isDark ? dark : light + "22";
   const fg = isDark ? light : light;
 
+  if (fotoUrl && !fotoFallo) {
+    return (
+      <img src={fotoUrl} alt="" onError={() => setFotoFallo(true)}
+        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `2px solid ${fg}44`, flexShrink: 0 }} />
+    );
+  }
   return (
     <div style={{ width: size, height: size, borderRadius: "50%", background: bg, border: `2px solid ${fg}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
       <span style={{ fontSize: size * 0.33, fontWeight: 700, color: fg, letterSpacing: "-0.02em" }}>{iniciales || "?"}</span>
@@ -249,7 +256,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
                   onMouseLeave={e => e.currentTarget.style.background = rowBg}>
                   <td style={tdS}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span className="emp-avatar" style={{ display: "contents" }}><Avatar nombre={nombre} size={30} isDark={isDark} /></span>
+                      <span className="emp-avatar" style={{ display: "contents" }}><Avatar nombre={nombre} size={30} isDark={isDark} fotoUrl={emp.foto_url} /></span>
                       <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                         <span style={{ width: 7, height: 7, borderRadius: "50%", flexShrink: 0, background: activo ? "#22c55e" : "#94a3b8", boxShadow: activo ? "0 0 0 2.5px rgba(34,197,94,0.2)" : "none" }} />
                         <div style={{ minWidth: 0 }}>

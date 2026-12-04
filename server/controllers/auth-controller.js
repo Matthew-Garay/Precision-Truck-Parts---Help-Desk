@@ -78,6 +78,7 @@ import pool     from '../config/db.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
+import { urlFoto } from '../services/foto-empleado.js';
 import { emitirSesion, borrarSesion, tokenDePeticion } from '../utils/sesion-cookie.js';
 
 const errDetalle = (err) => isProd() ? {} : { detalle: err.message };
@@ -163,6 +164,7 @@ export const login = async (req, res) => {
         id_departamento: empleado.id_departamento,
         id_sucursal:     empleado.id_sucursal || null,
         sucursal:        empleado.nombre_sucursal || null,
+        foto_url:        urlFoto(empleado.id_empleado, empleado.foto_actualizada),
       },
     });
   } catch (err) {
@@ -419,6 +421,7 @@ export const actualizarPerfil = async (req, res) => {
         id_sucursal:     actualizado.id_sucursal || null,
         sucursal:        actualizado.nombre_sucursal || null,
         nombre_sucursal: actualizado.nombre_sucursal || null,
+        foto_url:        urlFoto(actualizado.id_empleado, actualizado.foto_actualizada),
       },
     });
   } catch (err) {

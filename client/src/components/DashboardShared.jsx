@@ -49,7 +49,7 @@
  * @exports KanbanBoard
  * @exports PanelDerecho
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { User, Clock, CheckCircle2, Timer, Building2, BarChart2, Package, TrendingUp, Boxes, Layers, TrendingDown, AlertTriangle } from "lucide-react";
 import { RelojFecha, Calendario } from './RelojCalendario.jsx';
 import { useCardStyles } from './Card.jsx';
@@ -673,8 +673,32 @@ const PRIORIDADES = [
   { id: "Baja",    label: "Baja",    color: "#16a34a", bg: "#dcfce7", bgDark: "rgba(22,163,74,0.18)"  },
 ];
 
+// Estatus de solicitudes de insumo que ya no están activas (no aparecen en el tablero).
+const ESTATUS_CERRADOS_KANBAN = new Set(['Resuelto', 'No Resuelto', 'Rechazado', 'Cerrado', 'cerrado', 'Aceptado', 'aceptado']);
+const DURACION_NUEVO_MS = 10000;   // cuánto dura la animación y la etiqueta "Nuevo"
+const MAX_LLEGADAS_ANIMADAS = 5;   // una recarga con más elementos no se anima (no son llegadas)
+const claveKanban = (i) => (i._tipo === 'insumo' ? `sol-${i.id_solicitud}` : `tk-${i.id_ticket}`);
+
+/** Animaciones de llegada del tablero (se inyectan con el componente). */
+const ESTILOS_KANBAN = `
+  @keyframes kanban-llegada { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes kanban-pulso { 0% { box-shadow: 0 0 0 0 rgba(244,121,32,.55); } 100% { box-shadow: 0 0 0 12px rgba(244,121,32,0); } }
+  @keyframes kanban-contador { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+  .kanban-nuevo { animation: kanban-llegada .45s ease-out both, kanban-pulso 1.2s ease-out 4; border-color: #F47920 !important; }
+  .kanban-contador { animation: kanban-contador .6s ease-in-out 3; }
+  .kanban-badge-nuevo { background: #F47920; color: #fff; font-size: calc(8px + var(--fs-boost)); font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; }
+  @media (prefers-reduced-motion: reduce) { .kanban-nuevo, .kanban-contador { animation: none; } }
+`;
+
+function BadgeNuevo() {
+  return <span className="kanban-badge-nuevo">Nuevo</span>;
+}
+
 export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, onVerSolicitud, inline = false }) {
   const isDark = T.isDark;
+  // Claves marcadas como nuevas (true mientras dura la animación) y claves ya vistas.
+  const [nuevos, setNuevos] = useState({});
+  const vistos = useRef(null);
 
   // Mezclar tickets (en proceso) y solicitudes (activas) por prioridad
   const grupos = {};
@@ -684,16 +708,32 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
     .filter(t => t.estatus === 'En proceso' || t.estatus === 'En Proceso')
     .forEach(t => { if (grupos[t.prioridad]) grupos[t.prioridad].push({ ...t, _tipo: 'ticket' }); });
 
-  const ESTATUS_CERRADOS = new Set(['Resuelto', 'No Resuelto', 'Rechazado', 'Cerrado', 'cerrado', 'Aceptado', 'aceptado']);
   solicitudes
-    .filter(s => !ESTATUS_CERRADOS.has(s.estatus))
+    .filter(s => !ESTATUS_CERRADOS_KANBAN.has(s.estatus))
     .forEach(s => { if (grupos[s.prioridad]) grupos[s.prioridad].push({ ...s, _tipo: 'insumo' }); });
+
+  // Detectar llegadas: lo que aparece después de la primera carga se anima.
+  const clavesTexto = PRIORIDADES.flatMap(p => grupos[p.id].map(claveKanban)).join('|');
+  useEffect(() => {
+    const claves = clavesTexto ? clavesTexto.split('|') : [];
+    if (vistos.current === null) { vistos.current = new Set(claves); return; }
+    const llegadas = claves.filter(k => !vistos.current.has(k));
+    claves.forEach(k => vistos.current.add(k));
+    if (llegadas.length === 0 || llegadas.length > MAX_LLEGADAS_ANIMADAS) return;
+    setNuevos(prev => ({ ...prev, ...Object.fromEntries(llegadas.map(k => [k, true])) }));
+    setTimeout(() => setNuevos(prev => {
+      const n = { ...prev };
+      llegadas.forEach(k => { delete n[k]; });
+      return n;
+    }), DURACION_NUEVO_MS);
+  }, [clavesTexto]);
 
   const columnas = PRIORIDADES.map(prioridad => {
     const items     = grupos[prioridad.id];
     const bgCol     = isDark ? '#141720' : T.surface;
     const borderCol = isDark ? 'rgba(255,255,255,0.08)' : T.border;
     const total     = items.length;
+    const hayNuevos = items.some(i => nuevos[claveKanban(i)]);
 
     return (
       <div key={prioridad.id}
@@ -707,7 +747,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
             <span className="w-2 h-2 rounded-full" style={{ background: prioridad.color }} />
             <span className="text-[calc(11px+var(--fs-boost))] font-bold" style={{ color: prioridad.color }}>{prioridad.label}</span>
           </div>
-          <span className="px-1.5 py-0.5 rounded-full text-[calc(9px+var(--fs-boost))] font-bold"
+          <span className={`px-1.5 py-0.5 rounded-full text-[calc(9px+var(--fs-boost))] font-bold${hayNuevos ? ' kanban-contador' : ''}`}
             style={{ background: isDark ? prioridad.bgDark : prioridad.bg, color: prioridad.color }}>
             {total}
           </span>
@@ -731,7 +771,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
               // ── Card de INSUMO ──────────────────────────────────────
               <div key={`sol-${item.id_solicitud}`}
                 onClick={() => onVerSolicitud?.(item)}
-                className={`p-2 rounded-lg flex flex-col gap-1${onVerSolicitud ? ' cursor-pointer transition-all hover:scale-[1.01] active:scale-95' : ''}`}
+                className={`p-2 rounded-lg flex flex-col gap-1${onVerSolicitud ? ' cursor-pointer transition-all hover:scale-[1.01] active:scale-95' : ''}${nuevos[`sol-${item.id_solicitud}`] ? ' kanban-nuevo' : ''}`}
                 style={{ background: cardBg, border: `1px solid ${cardBorder}`,
                   boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 4px rgba(59,130,246,0.08)' }}>
                 <div className="flex items-center justify-between gap-1">
@@ -740,6 +780,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                     <span className="text-[calc(9px+var(--fs-boost))] font-mono font-black" style={{ color: '#3b82f6' }}>
                       #{item.folio_solicitud}
                     </span>
+                    {nuevos[`sol-${item.id_solicitud}`] && <BadgeNuevo />}
                   </div>
                   <span className="flex items-center gap-0.5 px-1 py-0.5 rounded-full text-[calc(9px+var(--fs-boost))] font-black flex-shrink-0"
                     style={{ background: isDark ? 'rgba(59,130,246,0.2)' : '#dbeafe',
@@ -765,7 +806,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
             ) : (
               // ── Card de TICKET ──────────────────────────────────────
               <div key={`tk-${item.id_ticket}`}
-                className="p-2 rounded-lg cursor-pointer transition-all hover:scale-[1.01] active:scale-95 flex flex-col gap-1"
+                className={`p-2 rounded-lg cursor-pointer transition-all hover:scale-[1.01] active:scale-95 flex flex-col gap-1${nuevos[`tk-${item.id_ticket}`] ? ' kanban-nuevo' : ''}`}
                 style={{ background: cardBg, border: `1px solid ${cardBorder}`,
                   boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 4px rgba(0,0,0,0.06)' }}
                 onClick={() => onVerTicket(item)}>
@@ -775,6 +816,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                     <span className="text-[calc(9px+var(--fs-boost))] font-mono font-black" style={{ color: T.orange }}>
                       #{item.folio_ticket}
                     </span>
+                    {nuevos[`tk-${item.id_ticket}`] && <BadgeNuevo />}
                   </div>
                   <img src={isDark ? '/assets/img/logo%20blanco.png' : '/assets/img/logo%20negro.png'}
                     alt="logo" className="h-3 object-contain opacity-50" />
@@ -802,19 +844,26 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
   });
 
   if (inline) return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" style={{ minWidth: 0 }}>
-      {columnas}
-    </div>
+    <>
+      <style>{ESTILOS_KANBAN}</style>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" style={{ minWidth: 0 }}>
+        {columnas}
+      </div>
+    </>
   );
   return (
-    <div className="overflow-x-auto pb-2">
-      <div className="flex gap-3" style={{ minWidth: 'max-content' }}>{columnas}</div>
-    </div>
+    <>
+      <style>{ESTILOS_KANBAN}</style>
+      <div className="overflow-x-auto pb-2">
+        <div className="flex gap-3" style={{ minWidth: 'max-content' }}>{columnas}</div>
+      </div>
+    </>
   );
 }
 
-export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], totalArea = 0, etiquetaRol = "Activo" }) {
+export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], totalArea = 0, etiquetaRol = "Activo", fotoUrl = null }) {
   const isDark    = T.isDark;
+  const [fotoFallo, setFotoFallo] = useState(false);
   const iniciales = (nombre || "").split(" ").filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase() || "").join("");
   const total     = tickets.length;
   const enProceso = tickets.filter(t => t.estatus === "En proceso").length;
@@ -847,9 +896,11 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
           <div className="flex flex-col items-center text-center gap-2">
             <div className="flex-shrink-0 rounded-full overflow-hidden"
               style={{ width: "40px", height: "40px", border: `2px solid ${T.surface}`, outline: `2px solid ${T.orange}`, background: isDark ? "rgba(244,121,32,0.18)" : "rgba(244,121,32,0.10)", boxShadow: `0 0 0 3px ${isDark ? "rgba(244,121,32,0.15)" : "rgba(244,121,32,0.1)"}` }}>
-              <div className="w-full h-full flex items-center justify-center" style={{ fontSize: FS.enfasis, fontWeight: 800, color: T.orange, letterSpacing: "-0.02em" }}>
-                {iniciales || <User size={16} style={{ color: T.textFaint }} />}
-              </div>
+              {fotoUrl && !fotoFallo
+                ? <img src={fotoUrl} alt="" onError={() => setFotoFallo(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                : <div className="w-full h-full flex items-center justify-center" style={{ fontSize: FS.enfasis, fontWeight: 800, color: T.orange, letterSpacing: "-0.02em" }}>
+                    {iniciales || <User size={16} style={{ color: T.textFaint }} />}
+                  </div>}
             </div>
             <div className="w-full min-w-0">
               <p className="text-[calc(10px+var(--fs-boost))] font-bold leading-tight truncate" style={{ color: T.text }} title={nombre || ""}>

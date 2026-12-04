@@ -94,7 +94,8 @@ import jwt               from "jsonwebtoken";
 import path              from "path";
 import pool              from './config/db.js';
 import { RUTA_EVIDENCIAS, verEvidencia } from './middlewares/evidencia-acceso.js';
-import { requireAuth }   from './middlewares/auth-middleware.js';
+import { requireAuth, requireAdmin } from './middlewares/auth-middleware.js';
+import { estadoSistema } from './services/estado-sistema.js';
 import { tokenDeCabeceraCookie } from './utils/sesion-cookie.js';
 import { setIO }         from './config/socket-instance.js';
 import { smtpConfigurado } from './config/mailer.js';
@@ -105,6 +106,7 @@ import ticketsRoutes     from './routes/tickets-routes.js';
 import solicitudesRoutes from './routes/solicitudes-routes.js';
 import manualesRoutes    from './routes/manuales-routes.js';
 import { insumosConStockCritico } from './services/alertas-stock.js';
+import { rutaFotoExistente } from './services/foto-empleado.js';
 
 const REQUIRED_ENV = ["JWT_SECRET", "DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const RUNTIME_REQUIRED = process.env.NODE_ENV === "production"
@@ -292,6 +294,8 @@ app.use((req, res, next) => {
 });
 
 app.use("/storage", (req, res, next) => {
+  // Fotos de perfil: privadas, solo por /api/empleados/:id/foto.
+  if (/^\/Perfiles\//i.test(req.path)) return res.status(404).end();
   const blocked = /(\.json|\.env)$/i;
   if (blocked.test(req.path)) return res.status(403).json({ error: "Acceso no permitido" });
   if (/\.pdf$/i.test(req.path)) {
@@ -306,10 +310,28 @@ app.use("/storage", (req, res, next) => {
   next();
 }, express.static(path.resolve(__dirname, "../storage")));
 
+// Foto de perfil del empleado (viene de Zoho). Solo la propia persona o un admin.
+app.get("/api/empleados/:id/foto", requireAuth, (req, res) => {
+  const id = Number(req.params.id);
+  const esPropia = Number(req.usuario?.id_empleado) === id;
+  if (!esPropia && req.usuario?.id_rol !== 1) return res.status(403).end();
+  const ruta = rutaFotoExistente(id);
+  if (!ruta) return res.status(404).end();
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.sendFile(ruta);
+});
+
 // -- Rutas ----------------------------------------------------
 app.get("/api/ping", (_req, res) => res.json({ status: "ok", message: "Servidor HelpDesk activo" }));
 
 // Endpoint de salud: retorna estado del pool de conexiones, memoria y uptime.
+// Estado de las conexiones (BD, Zoho, correo, tiempo real, almacenamiento) para el monitor.
+app.get("/api/monitor/sistema", requireAdmin, async (_req, res) => {
+  try { res.json(await estadoSistema()); }
+  catch (err) { res.status(500).json({ error: "No se pudo consultar el estado", detalle: err.message }); }
+});
+
 app.get("/api/health", requireAuth, (_req, res) => {
   const poolInfo = pool.pool?.pool ?? {};
   res.json({

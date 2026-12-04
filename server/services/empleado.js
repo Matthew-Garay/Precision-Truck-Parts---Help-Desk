@@ -76,6 +76,7 @@
  */
 import pool from '../config/db.js';
 import { cache } from '../config/cache.js';
+import { urlFoto } from './foto-empleado.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
 
 const TTL_CATALOGO = 10 * 60 * 1000; // 10 minutos — catálogos casi estáticos
@@ -87,7 +88,7 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
               e.email, e.password, e.estatus, e.id_rol, e.id_departamento,
-              e.id_sucursal, e.token_version, e.eliminado,
+              e.id_sucursal, e.token_version, e.eliminado, e.foto_actualizada,
               d.nombre_departamento, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
@@ -103,7 +104,7 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
               e.email, e.estatus, e.id_rol, e.id_departamento,
-              e.id_sucursal, e.id_direccion, e.eliminado,
+              e.id_sucursal, e.id_direccion, e.eliminado, e.foto_actualizada,
               d.nombre_departamento, s.nombre_sucursal, di.nombre_direccion
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
@@ -215,7 +216,7 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
               e.email, e.estatus, e.id_rol, e.id_departamento, e.id_sucursal,
-              e.id_direccion, di.nombre_direccion,
+              e.id_direccion, di.nombre_direccion, e.foto_actualizada,
               d.nombre_departamento, r.nombre_rol, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
@@ -225,8 +226,9 @@ const Empleado = {
        WHERE e.eliminado = 0   -- borrado lógico: los eliminados no se listan
        ORDER BY e.id_empleado ASC`
     );
-    cache.set("empleados:all", rows, TTL_EMPLEADOS);
-    return rows;
+    const lista = rows.map(r => ({ ...r, foto_url: urlFoto(r.id_empleado, r.foto_actualizada) }));
+    cache.set("empleados:all", lista, TTL_EMPLEADOS);
+    return lista;
   },
 
   getDirecciones: async () => {

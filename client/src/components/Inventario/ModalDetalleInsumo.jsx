@@ -23,7 +23,7 @@ import { FS } from '../../utils/tipografia.js';
 import LogoModal from '../LogoModal.jsx';
 import { colorStock } from '../../utils/stock.js';
 import PiezasSerie from './PiezasSerie.jsx';
-import HistorialInsumo from './HistorialInsumo.jsx';
+import MovimientosInsumo from './MovimientosInsumo.jsx';
 const ORANGE = "var(--color-primary)";
 
 const ESTADO_META = {
@@ -72,15 +72,16 @@ function SpecCard({ icon: Icon, label, value, isDark, mono = false }) {
         <Icon size={13} style={{ color: ORANGE }} />
       </div>
       <div style={{ minWidth: 0, flex: 1 }}>
+        {/* Etiqueta pequeña y con contraste AA; el valor es lo que se lee primero. */}
         <p style={{
-          margin: 0, fontSize: FS.subtitulo, fontWeight: 600, textTransform: "uppercase",
-          letterSpacing: "0.08em", color: isDark ? "rgba(255,255,255,0.30)" : "#a0aec0",
+          margin: 0, fontSize: FS.secundario, fontWeight: 700, textTransform: "uppercase",
+          letterSpacing: "0.08em", color: isDark ? "rgba(255,255,255,0.62)" : "#64748B",
         }}>
           {label}
         </p>
         <p style={{
           margin: "2px 0 0",
-          fontSize: mono ? FS.secundario : FS.enfasis, fontWeight: 600,
+          fontSize: mono ? FS.enfasis : FS.subtitulo, fontWeight: 600,
           fontFamily: mono ? "'JetBrains Mono','Courier New',monospace" : "inherit",
           color: isDark ? "#e2e8f0" : "#1a202c",
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
@@ -95,6 +96,7 @@ function SpecCard({ icon: Icon, label, value, isDark, mono = false }) {
 export default function ModalDetalleInsumo({ insumo, onClose, T, ocultarStock = false, gestionarPiezas = false, onCambio }) {
   const [imgError, setImgError] = useState(false);
   const [ampliar, setAmpliar] = useState(false);   // imagen en grande
+  const [verMovimientos, setVerMovimientos] = useState(false);  // entradas y salidas del insumo
   const isDark = T?.isDark ?? false;
 
   useEffect(() => { if (imgError) setAmpliar(false); }, [imgError]);
@@ -322,8 +324,13 @@ export default function ModalDetalleInsumo({ insumo, onClose, T, ocultarStock = 
             {/* Piezas con número de serie (solo administración, en Inventario) */}
             {gestionarPiezas && <PiezasSerie insumo={insumo} T={T} onCambio={onCambio} />}
 
-            {/* Historial: solo en la vista de administración (muestra stock) */}
-            {!ocultarStock && <HistorialInsumo idInsumo={insumo.id_insumo} />}
+            {/* Movimientos (entradas y salidas) en su propia vista: aquí solo se muestra el insumo */}
+            {!ocultarStock && (
+              <button type="button" onClick={() => setVerMovimientos(true)}
+                style={{ marginTop: "12px", width: "100%", padding: "10px 14px", borderRadius: "8px", border: `1px solid ${ORANGE}`, background: "transparent", color: ORANGE, fontWeight: 600, fontSize: FS.enfasis, cursor: "pointer" }}>
+                Ver movimientos
+              </button>
+            )}
 
             {/* ── Descripción ── */}
             <div>
@@ -385,6 +392,10 @@ export default function ModalDetalleInsumo({ insumo, onClose, T, ocultarStock = 
       </div>
 
       {/* ── Imagen en grande ── */}
+      {verMovimientos && (
+        <MovimientosInsumo idInsumo={insumo.id_insumo} nombreInsumo={insumo.nombre} onClose={() => setVerMovimientos(false)} />
+      )}
+
       {ampliar && imgSrc && (
         <div
           role="dialog"
