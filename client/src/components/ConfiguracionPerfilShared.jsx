@@ -43,6 +43,7 @@ import { evaluarPassword, passwordSeguro } from '../utils/password.js';
 import { EyeBtn, usePerfilStyles, generarPDFAccesos } from './PerfilShared.jsx';
 
 import { FS } from '../utils/tipografia.js';
+import FotoPerfil from "./FotoPerfil.jsx";
 import LogoModal from './LogoModal.jsx';
 import { fechaHora, isoLocal } from '../utils/fechas.js';
 export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActualizado, rol = "Usuario" }) {
@@ -69,7 +70,6 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
   const [anioFiltro, setAnioFiltro] = useState("Todos");
   const [msg,        setMsg]        = useState(null);
   const [loading,    setLoading]    = useState(false);
-  const [fotoFallo,  setFotoFallo]  = useState(false);   // si la foto de Zoho no carga, se muestran iniciales
   const [modalReporte, setModalReporte] = useState(false);
   const [rptDesde,     setRptDesde]     = useState("");
   const [rptHasta,     setRptHasta]     = useState("");
@@ -187,11 +187,12 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
           <div className="px-5 py-5 flex items-center gap-4"
             style={{ borderBottom: `1px solid ${isDark ? "rgba(255,255,255,0.07)" : T.border}` }}>
             <div className="flex-shrink-0">
-              <div className="flex items-center justify-center rounded-2xl font-black overflow-hidden"
-                style={{ width: "72px", height: "72px", background: isDark ? "#1e2330" : T.surfaceAlt, border: `2px solid ${isDark ? "rgba(255,255,255,0.08)" : T.border}`, color: isDark ? "rgba(255,255,255,0.7)" : T.textMuted, fontSize: FS.kpi }}>
-                {usuario.foto_url && !fotoFallo
-                  ? <img src={usuario.foto_url} alt="" onError={() => setFotoFallo(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  : (iniciales || <User size={28} style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textFaint }} />)}
+              <div className="flex items-center justify-center">
+                <FotoPerfil src={usuario.foto_url} nombre={nombreCompleto} size={72}
+                  borde={isDark ? "rgba(255,255,255,0.08)" : T.border} fondo={isDark ? "#1e2330" : T.surfaceAlt}
+                  colorTexto={isDark ? "rgba(255,255,255,0.7)" : T.textMuted}>
+                  {iniciales ? null : <User size={28} style={{ color: isDark ? "rgba(255,255,255,0.4)" : T.textFaint }} />}
+                </FotoPerfil>
               </div>
             </div>
             <div className="flex-1 min-w-0">

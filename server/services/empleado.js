@@ -170,6 +170,54 @@ const Empleado = {
     return true;
   },
 
+  /**
+   * contarRegistros(id)
+   * Cuenta los registros que atan al empleado a la operación:
+   *   - tickets: tickets como solicitante o técnico, más su historial de cambios;
+   *   - solicitudes: solicitudes de insumos y salidas de insumos ligadas a ellas;
+   *   - otros: evidencias subidas, observaciones, movimientos de inventario,
+   *     manuales y anulaciones/cambios de salida (la FK los deja sin autor).
+   * Solo `tickets` y `solicitudes` impiden el borrado físico; `otros` es informativo.
+   * El historial de accesos (login) no cuenta: se borra junto con el empleado.
+   */
+  contarRegistros: async (id) => {
+    const [[row]] = await pool.query(
+      `SELECT
+         (SELECT COUNT(*) FROM ticket WHERE id_empleado = ? OR id_tecnico = ?)
+       + (SELECT COUNT(*) FROM ticket_historial WHERE id_empleado = ?)                      AS tickets,
+         (SELECT COUNT(*) FROM solicitud WHERE id_empleado = ?)
+       + (SELECT COUNT(*) FROM salida_interna WHERE id_registro = ? OR id_responsable = ? OR id_solicitante = ?) AS solicitudes,
+         (SELECT COUNT(*) FROM ticket_evidencia WHERE id_subio = ?)
+       + (SELECT COUNT(*) FROM solicitud WHERE observacion_por = ?)
+       + (SELECT COUNT(*) FROM salida_cambio WHERE id_empleado = ?)
+       + (SELECT COUNT(*) FROM salida_anulacion WHERE id_anulo = ?)
+       + (SELECT COUNT(*) FROM movimiento_inventario WHERE id_empleado = ?)
+       + (SELECT COUNT(*) FROM manual WHERE subido_por = ?)                                AS otros`,
+      Array(13).fill(id)
+    );
+    return {
+      tickets: Number(row?.tickets) || 0,
+      solicitudes: Number(row?.solicitudes) || 0,
+      otros: Number(row?.otros) || 0,
+    };
+  },
+
+  /**
+   * eliminarFisico(id, idAdmin)
+   * Borrado FÍSICO: quita la fila (y su historial de accesos por CASCADE).
+   * Solo debe llamarse cuando contarRegistros() devuelve cero. Si otra
+   * operación crea un registro en el ínterin, MySQL rechaza el borrado con
+   * errno 1451 y el llamador debe caer al borrado lógico.
+   * Devuelve false si no existía.
+   */
+  eliminarFisico: async (id) => {
+    const [r] = await pool.query("DELETE FROM empleado WHERE id_empleado = ?", [id]);
+    if (r.affectedRows === 0) return false;
+    olvidarVersionToken(id);
+    cache.delMany(["empleados:all", `empleado:nombre:${id}`, "ticket:tecnicos", "ticket:admins"]);
+    return true;
+  },
+
   /** Administradores activos y no eliminados (para no dejar el sistema sin admin). */
   contarAdminsActivos: async () => {
     const [[row]] = await pool.query(
