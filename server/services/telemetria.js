@@ -22,7 +22,7 @@ const MAX_EVENTOS = 50;
 const MAX_ARCHIVOS_CONTADOS = 20000;
 const CACHE_STORAGE_MS = 60 * 1000;
 
-const peticiones = { total: 0, errores4xx: 0, errores5xx: 0, sumaMs: 0 };
+const peticiones = { total: 0, errores4xx: 0, errores5xx: 0, sumaMs: 0, ultimaMs: null };
 const correo = { dia: hoyLocal(), enviados: 0, fallidos: 0 };
 const alertasDia = { dia: hoyLocal(), errores: 0, advertencias: 0 };
 const eventos = [];
@@ -52,6 +52,7 @@ function revisarDiaAlertas() {
 export function registrarPeticion(status, ms) {
   peticiones.total += 1;
   peticiones.sumaMs += ms;
+  peticiones.ultimaMs = Math.round(ms);
   if (status >= 500) peticiones.errores5xx += 1;
   else if (status >= 400) peticiones.errores4xx += 1;
 }
@@ -90,6 +91,7 @@ export function metricasHttp() {
     errores_4xx: peticiones.errores4xx,
     errores_5xx: peticiones.errores5xx,
     tiempo_promedio_ms: peticiones.total > 0 ? Math.round(peticiones.sumaMs / peticiones.total) : null,
+    ultima_respuesta_ms: peticiones.ultimaMs,
   };
 }
 
@@ -149,7 +151,7 @@ export async function metricasStorage() {
   if (cacheStorage.hasta > Date.now() && cacheStorage.valor) return cacheStorage.valor;
   let escribible = false;
   try {
-    await fs.promises.access(STORAGE, fs.constants.W_OK);
+    await fs.promises.access(STORAGE, fs.constants.R_OK | fs.constants.W_OK);
     escribible = true;
   } catch { /* no escribible */ }
 

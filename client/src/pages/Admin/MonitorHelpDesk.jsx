@@ -31,10 +31,10 @@ const SLA_MIN    = 2880; // 48 h
 const AVISO_MIN  = 2790; // 46.5 h
 const RESALTE_MS = 20 * 1000;
 const INTERVALOS = [
-  { valor: 0,      etiqueta: "Pausado" },
-  { valor: 5000,   etiqueta: "5 s" },
-  { valor: 15000,  etiqueta: "15 s" },
-  { valor: 30000,  etiqueta: "30 s" },
+  { valor: 0,     etiqueta: "Manual" },
+  { valor: 10000, etiqueta: "10 s" },
+  { valor: 30000, etiqueta: "30 s" },
+  { valor: 60000, etiqueta: "60 s" },
 ];
 const EVENTOS_INC = ["ticket:nuevo", "ticket:actualizado", "ticket:en_atencion", "ticket:confirmado", "ticket:cancelado", "ticket:sla_warning"];
 const EVENTOS_SOL = ["solicitud:nueva", "solicitud:actualizada"];
@@ -395,7 +395,7 @@ export default function MonitorHelpDesk() {
           {Object.keys(errores).length > 0 && <Pastilla color={AVISO}>Datos parciales</Pastilla>}
           <span style={{ fontSize: FS.subtitulo, fontWeight: 800, fontVariantNumeric: "tabular-nums", padding: "0 4px" }}>{hora}</span>
           <select aria-label="Actualización automática" value={intervalo} onChange={(e) => setIntervalo(Number(e.target.value))} style={selector}>
-            {INTERVALOS.map(i => <option key={i.valor} value={i.valor}>{i.valor ? `Auto ${i.etiqueta}` : i.etiqueta}</option>)}
+            {INTERVALOS.map(i => <option key={i.valor} value={i.valor}>{i.etiqueta}</option>)}
           </select>
           <button type="button" onClick={cargar} aria-label="Actualizar ahora" title="Actualizar ahora" style={botonIcono}>
             <RefreshCw size={16} style={{ animation: cargandoAhora ? "spin 0.9s linear infinite" : "none" }} />
@@ -512,6 +512,7 @@ export default function MonitorHelpDesk() {
                 <Dato T={T} etiqueta="Errores 4xx" valor={http.errores_4xx} />
                 <Dato T={T} etiqueta="Errores 5xx" valor={http.errores_5xx} />
                 <Dato T={T} etiqueta="Tiempo promedio" valor={http.tiempo_promedio_ms != null ? `${http.tiempo_promedio_ms} ms` : "Sin peticiones aún"} />
+                <Dato T={T} etiqueta="Última respuesta" valor={http.ultima_respuesta_ms != null ? `${http.ultima_respuesta_ms} ms` : "Sin peticiones aún"} />
               </div>
             )}
             {correo && !correo.error && (
@@ -533,7 +534,7 @@ export default function MonitorHelpDesk() {
         {/* Fila 3: operación */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 14, alignItems: "start" }}>
           <div style={{ gridColumn: "span 2", minWidth: 0 }}>
-            <Panel T={T} titulo="Incidencias abiertas" total={incidencias.length} error={opError && `operación: ${opError}`} vacio="Sin incidencias abiertas: todo al día">
+            <Panel T={T} titulo="Incidencias abiertas" total={incidencias.length} error={opError && `operación: ${opError}`} vacio="No hay incidencias abiertas en este momento">
               {incidencias.length > 0 && (
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>

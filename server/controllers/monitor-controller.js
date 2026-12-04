@@ -1,14 +1,14 @@
 /**
  * monitor-controller.js — Entrega el estado del sistema al Monitor HelpDesk.
  *
- * Solo orquesta: la telemetría vive en services/estado-sistema.js y los
+ * Solo orquesta: la telemetría vive en services/monitorService.js y los
  * contadores en services/telemetria.js. Aquí solo se traduce el resultado a
  * una respuesta HTTP y se controlan los errores.
  *
  * @module server/controllers/monitor-controller
  * @exports getEstadoSistema
  */
-import { estadoSistema } from "../services/estado-sistema.js";
+import { estadoSistema } from "../services/monitorService.js";
 
 /**
  * GET /api/monitor/sistema (solo administradores; la autenticación va en la ruta).
