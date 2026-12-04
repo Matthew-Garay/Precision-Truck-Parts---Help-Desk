@@ -71,6 +71,7 @@ const PrintHistorialPage  = lazy(() => import('./pages/print/PrintHistorialPage.
 const PrintEntradasPage   = lazy(() => import('./pages/print/PrintEntradasPage.jsx'))
 const PrintSalidaPage     = lazy(() => import('./pages/print/PrintSalidaPage.jsx'))
 const PrintIndicadoresPage = lazy(() => import('./pages/print/PrintIndicadoresPage.jsx'))
+const MonitorHelpDesk      = lazy(() => import('./pages/Admin/MonitorHelpDesk.jsx'))
 import { ToastProvider } from './components/Feedback.jsx'
 import { ThemeProvider } from './context/theme-provider.jsx'
 import { useTheme } from './context/theme-context.js'
@@ -245,6 +246,8 @@ function App() {
 
       {/* Admin - un solo componente persistente para todas las sub-rutas */}
       <Route path="/admin/*" element={<RutaAdmin onLogout={handleLogout} onUsuarioActualizado={handleUsuarioActualizado} usuarioActual={usuarioActual} />} />
+      {/* Monitor en vivo para pantalla de pared/TV: solo administradores */}
+      <Route path="/monitor" element={getUsuario()?.rol === 'admin' ? <Suspense fallback={null}><MonitorHelpDesk /></Suspense> : <Navigate to="/login" replace />} />
 
       {/* Usuario - un solo componente persistente para todas las sub-rutas */}
       <Route path="/usuario/*" element={<RutaUsuario onLogout={handleLogout} onUsuarioActualizado={handleUsuarioActualizado} usuarioActual={usuarioActual} />} />
