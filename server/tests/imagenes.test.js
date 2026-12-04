@@ -26,7 +26,7 @@ describe("compresión de imágenes", () => {
   before(() => fs.mkdirSync(dir, { recursive: true }));
   after(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows: se borra en la siguiente limpieza de temporales */ } });
 
-  test("una foto grande baja a 1200 px, pesa menos y conserva su formato", async () => {
+  test("una foto grande baja a LADO_MAX px, pesa menos y conserva su formato", async () => {
     const ruta = await fotoGrande("foto.jpg");
     const r = await optimizar(ruta);
     assert.ok(r.despues < r.antes * 0.8, JSON.stringify(r));

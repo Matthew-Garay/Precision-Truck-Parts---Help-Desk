@@ -140,9 +140,13 @@ async function validarYComprimirArchivos(req, res, next) {
         const tmpComprimido = file.path + "_c";
         // Timeout de 30s para evitar que sharp se cuelgue con archivos corruptos
         await Promise.race([
+          // rotate() aplica la orientación EXIF (fotos de celular en vertical);
+          // sin ella sharp la descarta y la foto sale girada.
+          // 2560 px y calidad 88: al ampliarla en pantalla no se ve borrosa.
           sharp(file.path)
-            .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
-            .jpeg({ quality: 75, mozjpeg: true })
+            .rotate()
+            .resize({ width: 2560, height: 2560, fit: "inside", withoutEnlargement: true })
+            .jpeg({ quality: 88, mozjpeg: true })
             .toFile(tmpComprimido),
           new Promise((_, reject) =>
             setTimeout(() => reject(new Error("sharp timeout")), 30_000)

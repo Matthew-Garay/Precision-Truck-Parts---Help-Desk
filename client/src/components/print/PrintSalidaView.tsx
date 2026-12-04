@@ -60,7 +60,11 @@ function fmtFecha(f?: string | null) {
   // MySQL manda "YYYY-MM-DD HH:MM:SS"; la API puede mandar ISO ("...Z")
   const d = new Date(/^\d{4}-\d{2}-\d{2} /.test(s) ? s.replace(" ", "T") : s);
   if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
+  // Fecha y hora de la salida (la hora se captura en el formulario de salida).
+  return d.toLocaleString("es-MX", {
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  });
 }
 
 /** Dato del formato: valor impreso si existe, o línea punteada para escribir a mano */
@@ -120,7 +124,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
         subtitulo="Departamento de Soporte Técnico"
         metaRows={[
           { label: "Folio",    value: folio, mono: true },
-          { label: "Fecha",    value: fmtFecha(payload?.fecha) },
+          { label: "Fecha y hora", value: fmtFecha(payload?.fecha) },
           { label: "Generado", value: fechaGen },
         ]}
       />
@@ -137,7 +141,7 @@ export default function PrintSalidaView({ payload }: { payload: SalidaPayload })
             <Campo label="Puesto" value={payload?.solicitante_puesto} />
             <Campo label="Dirección" value={payload?.solicitante_direccion} />
             <Campo label="Sucursal" value={payload?.solicitante_sucursal} />
-            <Campo label="Fecha" value={fmtFecha(payload?.fecha)} />
+            <Campo label="Fecha y hora" value={fmtFecha(payload?.fecha)} />
             <div style={{ gridColumn: "1 / -1" }}>
               <Campo label="Motivo / observaciones" value={payload?.motivo} />
             </div>

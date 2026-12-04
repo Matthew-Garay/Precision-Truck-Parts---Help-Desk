@@ -4,7 +4,8 @@
  * Lo usan la subida de fotos de insumos (middlewares/upload-insumos.js) y la
  * herramienta server/scripts/optimizar-imagenes.js.
  *
- *   optimizar(ruta)       lado mayor ≤ 1200 px, mismo formato (JPEG/WebP calidad
+ *   optimizar(ruta)       lado mayor ≤ 2400 px (para ver la foto ampliada a pantalla
+ *                         completa sin que se vea borrosa), mismo formato (JPEG/WebP calidad
  *                         90, PNG sin pérdida, AVIF solo si es más grande de lo
  *                         necesario), orientación EXIF aplicada. Reemplaza el
  *                         archivo SOLO si ahorra al menos 20 %.
@@ -19,7 +20,7 @@ import fs from "fs";
 import path from "path";
 import sharp from "sharp";
 
-export const LADO_MAX  = 1200;
+export const LADO_MAX  = 2400;
 export const LADO_MINI = 128;
 
 /** Codifica con el MISMO formato del archivo original. */
