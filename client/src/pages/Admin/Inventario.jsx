@@ -50,7 +50,7 @@ import { getUsuario } from '../../utils/session.js';
 import { useTheme } from '../../context/theme-context.js';
 import { FS } from '../../utils/tipografia.js';
 import LogoModal from '../../components/LogoModal.jsx';
-import { STOCK_BAJO } from '../../utils/stock.js';
+import { STOCK_BAJO, esCategoriaConAlerta } from '../../utils/stock.js';
 import { DataTable, EntradasTable, KpiCard } from '../../components/Inventario/TablasInventario.jsx';
 import { BtnExportar, abrirImpresion } from '../../components/Inventario/ExportarInventario.jsx';
 import { ORANGE, TEAL } from '../../components/Inventario/inventario-ui.js';
@@ -98,7 +98,8 @@ export default function Inventario() {
             const nuevos   = lista.filter(i => !prevIds.has(i.id_insumo));
             const agotados = lista.filter(i => {
               const ant = prevRef.current.find(p => p.id_insumo === i.id_insumo);
-              return ant && ant.stock > 0 && i.stock === 0;
+              // Solo consumibles de impresión y etiquetas (las mismas que las alertas del servidor).
+              return ant && ant.stock > 0 && i.stock === 0 && esCategoriaConAlerta(i.nombre_categoria);
             });
             prevRef._nuevos = nuevos.length;
             prevRef._agotados = agotados.length;
