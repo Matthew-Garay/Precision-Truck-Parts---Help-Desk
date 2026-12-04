@@ -1,5 +1,5 @@
 /**
- * estado-sistema.js — Telemetría completa del sistema para el Monitor HelpDesk.
+  * monitorService.js — Telemetría completa del sistema para el Monitor HelpDesk.
  *
  * Reúne en una sola consulta (solo administradores):
  *   - servicios:  base de datos, Zoho, correo, tiempo real y almacenamiento,
@@ -20,7 +20,7 @@
  *
  * Si una sección falla, responde { error } y el resto sigue disponible.
  *
- * @module server/services/estado-sistema
+ * @module server/services/monitorService
  */
 import fs from "fs";
 import os from "os";
@@ -134,7 +134,7 @@ async function chequearTiempoReal() {
 }
 
 async function chequearAlmacenamiento() {
-  await fs.promises.access(STORAGE, fs.constants.W_OK);
+  await fs.promises.access(STORAGE, fs.constants.R_OK | fs.constants.W_OK);
   return { detalle: "storage/ escribible" };
 }
 

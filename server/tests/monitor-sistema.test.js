@@ -13,7 +13,7 @@ let estado;
 describe("estado del sistema (monitor)", () => {
   before(async () => {
     await prepararBD();
-    const { estadoSistema } = await import("../services/estado-sistema.js");
+    const { estadoSistema } = await import("../services/monitorService.js");
     estado = await estadoSistema();
   });
   after(cerrarBD);
