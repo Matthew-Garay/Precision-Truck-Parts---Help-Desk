@@ -24,6 +24,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const CARPETA_FOTOS = path.resolve(__dirname, "../../storage/Perfiles");
 
 const LADO = 256;
+// Límite de píxeles de entrada: una imagen enorme puede agotar la memoria del
+// proceso (sharp es nativo y su fallo tumba el servidor entero, no es un error
+// que se pueda atrapar). 25 Mpx cubre cualquier foto de perfil razonable.
+const MAX_PIXELES = 25_000_000;
+const TIPOS_OK = /^image\/(jpeg|png|webp|gif)$/i;
 const MAX_BYTES = 3 * 1024 * 1024;   // 3 MB de descarga como máximo
 const TIMEOUT_MS = 8000;
 
@@ -66,14 +71,15 @@ export const sincronizarFotoZoho = async ({ id_empleado, url, accessToken }) => 
     const res = await fetch(url, { headers: cabeceras, signal: ctrl.signal, redirect: "error" });
     if (!res.ok) return null;
     const tipo = res.headers.get("content-type") || "";
-    if (!tipo.startsWith("image/")) return null;
     const len = Number(res.headers.get("content-length") || 0);
+    console.info(`[foto Zoho] id ${id_empleado}: ${tipo || "sin tipo"} · ${len} bytes`);
+    if (!TIPOS_OK.test(tipo)) return null;
     if (len > MAX_BYTES) return null;
 
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > MAX_BYTES) return null;
 
-    const jpg = await sharp(buf)
+    const jpg = await sharp(buf, { limitInputPixels: MAX_PIXELES })
       .rotate()
       .resize({ width: LADO, height: LADO, fit: "cover", position: "centre" })
       .jpeg({ quality: 85, mozjpeg: true })

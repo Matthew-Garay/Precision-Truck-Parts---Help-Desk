@@ -327,7 +327,7 @@ app.get("/api/ping", (_req, res) => res.json({ status: "ok", message: "Servidor 
 
 // Endpoint de salud: retorna estado del pool de conexiones, memoria y uptime.
 // Estado de las conexiones (BD, Zoho, correo, tiempo real, almacenamiento) para el monitor.
-app.get("/api/monitor/sistema", requireAdmin, async (_req, res) => {
+app.get("/api/monitor/sistema", requireAuth, requireAdmin, async (_req, res) => {
   try { res.json(await estadoSistema()); }
   catch (err) { res.status(500).json({ error: "No se pudo consultar el estado", detalle: err.message }); }
 });

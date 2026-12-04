@@ -3,6 +3,7 @@
  * (editar, historial, activar/desactivar, eliminar). Separado de pages/Admin/Personal.jsx.
  */
 import { useState, useEffect, useRef } from "react";
+import FotoPerfil from "../FotoPerfil.jsx";
 import { createPortal } from "react-dom";
 import Paginacion from '../Paginacion.jsx';
 import { FS } from '../../utils/tipografia.js';
@@ -26,9 +27,7 @@ const LIMIT = 25;
 
 // ── Avatar ────────────────────────────────────────────────────────
 function Avatar({ nombre, size = 48, isDark, fotoUrl = null }) {
-  const [fotoFallo, setFotoFallo] = useState(false);
   const partes = (nombre || "").split(" ").filter(Boolean);
-  const iniciales = partes.slice(0, 2).map(p => p[0]?.toUpperCase() || "").join("");
   const colores = [
     ["#3b82f6","#1e3a5f"], ["#8b5cf6","#2e1a5f"], ["#ec4899","#5f1a3a"],
     ["#14b8a6","#0a3d38"], ["#f59e0b","#5f3a00"], ["#ef4444","#5f1a1a"],
@@ -37,19 +36,9 @@ function Avatar({ nombre, size = 48, isDark, fotoUrl = null }) {
   const idx = (partes[0]?.charCodeAt(0) || 0) % colores.length;
   const [light, dark] = colores[idx];
   const bg = isDark ? dark : light + "22";
-  const fg = isDark ? light : light;
+  const fg = light;
 
-  if (fotoUrl && !fotoFallo) {
-    return (
-      <img src={fotoUrl} alt="" onError={() => setFotoFallo(true)}
-        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `2px solid ${fg}44`, flexShrink: 0 }} />
-    );
-  }
-  return (
-    <div style={{ width: size, height: size, borderRadius: "50%", background: bg, border: `2px solid ${fg}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-      <span style={{ fontSize: size * 0.33, fontWeight: 700, color: fg, letterSpacing: "-0.02em" }}>{iniciales || "?"}</span>
-    </div>
-  );
+  return <FotoPerfil src={fotoUrl} nombre={nombre} size={size} borde={`${fg}44`} fondo={bg} colorTexto={fg} />;
 }
 
 // ── Ícono de orden ────────────────────────────────────────────────

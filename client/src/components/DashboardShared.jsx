@@ -50,6 +50,7 @@
  * @exports PanelDerecho
  */
 import { useState, useEffect, useRef } from "react";
+import FotoPerfil from "./FotoPerfil.jsx";
 import { User, Clock, CheckCircle2, Timer, Building2, BarChart2, Package, TrendingUp, Boxes, Layers, TrendingDown, AlertTriangle } from "lucide-react";
 import { RelojFecha, Calendario } from './RelojCalendario.jsx';
 import { useCardStyles } from './Card.jsx';
@@ -863,7 +864,6 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
 
 export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], totalArea = 0, etiquetaRol = "Activo", fotoUrl = null }) {
   const isDark    = T.isDark;
-  const [fotoFallo, setFotoFallo] = useState(false);
   const iniciales = (nombre || "").split(" ").filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase() || "").join("");
   const total     = tickets.length;
   const enProceso = tickets.filter(t => t.estatus === "En proceso").length;
@@ -894,13 +894,11 @@ export function PanelDerecho({ T, nombre, departamento, sucursal, tickets = [], 
         {/* -- PERFIL -- */}
         <div className="flex-shrink-0 px-3.5 py-4" style={{ borderBottom: `1px solid ${T.border}` }}>
           <div className="flex flex-col items-center text-center gap-2">
-            <div className="flex-shrink-0 rounded-full overflow-hidden"
-              style={{ width: "40px", height: "40px", border: `2px solid ${T.surface}`, outline: `2px solid ${T.orange}`, background: isDark ? "rgba(244,121,32,0.18)" : "rgba(244,121,32,0.10)", boxShadow: `0 0 0 3px ${isDark ? "rgba(244,121,32,0.15)" : "rgba(244,121,32,0.1)"}` }}>
-              {fotoUrl && !fotoFallo
-                ? <img src={fotoUrl} alt="" onError={() => setFotoFallo(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                : <div className="w-full h-full flex items-center justify-center" style={{ fontSize: FS.enfasis, fontWeight: 800, color: T.orange, letterSpacing: "-0.02em" }}>
-                    {iniciales || <User size={16} style={{ color: T.textFaint }} />}
-                  </div>}
+            <div className="flex-shrink-0 rounded-full"
+              style={{ outline: `2px solid ${T.orange}`, boxShadow: `0 0 0 3px ${isDark ? "rgba(244,121,32,0.15)" : "rgba(244,121,32,0.1)"}`, borderRadius: "50%" }}>
+              <FotoPerfil src={fotoUrl} nombre={nombre} size={40} borde={T.surface} fondo={isDark ? "rgba(244,121,32,0.18)" : "rgba(244,121,32,0.10)"} colorTexto={T.orange}>
+                {iniciales ? null : <User size={16} style={{ color: T.textFaint }} />}
+              </FotoPerfil>
             </div>
             <div className="w-full min-w-0">
               <p className="text-[calc(10px+var(--fs-boost))] font-bold leading-tight truncate" style={{ color: T.text }} title={nombre || ""}>
