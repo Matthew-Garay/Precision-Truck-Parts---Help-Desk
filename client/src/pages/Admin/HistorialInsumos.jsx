@@ -132,10 +132,12 @@ export default function HistorialInsumos({ T }) {
         else if (f.origen === "soporte") combo = combo.filter(x => x.es_soporte);
         // Top Puestos sobre TODOS los registros filtrados (no solo la página).
         // Las salidas internas aportan el puesto de su solicitante.
+        // Soporte Técnico no es un puesto de la ranking (igual que en Incidencias).
+        const DEPTOS_SOPORTE = ["Soporte Técnico", "Auxiliar de Soporte Técnico"];
         const conteo = {};
         for (const s of combo) {
           const a = s.es_salida ? s.puesto : s.nombre_departamento;
-          if (!a || a === "Salida manual" || a.startsWith("Registró:")) continue;
+          if (!a || a === "Salida manual" || a.startsWith("Registró:") || DEPTOS_SOPORTE.includes(a)) continue;
           conteo[a] = (conteo[a] || 0) + 1;
         }
         setTopAreas(Object.entries(conteo).sort((a, b) => b[1] - a[1]).slice(0, 3));
