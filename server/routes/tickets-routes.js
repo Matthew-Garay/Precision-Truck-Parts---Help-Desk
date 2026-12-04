@@ -43,7 +43,7 @@ import rateLimit       from "express-rate-limit";
 import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/auth-middleware.js';
 import { csrfProtection } from '../middlewares/security.js';
 import { validate, validateQuery, schemaCrearTicket, schemaActualizarTicket, schemaCalificarTicket, schemaEditarTicket, schemaFiltrosTickets } from '../middlewares/validate.js';
-import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales } from '../controllers/tickets-controller.js';
+import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales } from '../controllers/tickets-controller.js';
 import { uploadEvidencias } from '../middlewares/upload-evidencias.js';
 
 const router = Router();
@@ -64,6 +64,7 @@ const ticketLimiter = rateLimit({
 // para evitar que Express intercepte "/metricas", "/admins", etc.
 // como si fueran un id_ticket.
 router.get("/metricas",    requireAdmin, getMetricas);
+router.get("/monitor",     requireAdmin, getMonitor);
 router.get("/admins",     requireAdmin, getAdmins);
 router.get("/reporte",    requireAdmin, getReporte);
 router.get("/rendimiento", requireAdmin, getRendimientoTecnicos);

@@ -438,7 +438,7 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
       </div>
 
       <PanelDerecho T={T} nombre={nombreCompleto} departamento={departamento} sucursal={usuario.sucursal || usuario.nombre_sucursal || "-"}
-        tickets={tickets} etiquetaRol="Usuario activo" />
+        tickets={tickets} fotoUrl={usuario.foto_url} etiquetaRol="Usuario activo" />
     </div>
   );
 }

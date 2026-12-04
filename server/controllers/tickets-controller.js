@@ -567,6 +567,16 @@ export const getReporte = async (req, res) => {
   }
 };
 
+/** GET /api/tickets/monitor — indicadores en vivo para el monitor (solo admin). */
+export const getMonitor = async (req, res) => {
+  try {
+    res.json(await Ticket.getMonitor());
+  } catch (err) {
+    console.error("[getMonitor]", err.message);
+    res.status(500).json({ error: "Error al obtener el monitor" });
+  }
+};
+
 export const getMetricas = async (req, res) => {
   try {
     const data = await Ticket.getMetricas();
