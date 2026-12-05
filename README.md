@@ -40,7 +40,7 @@ El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio ún
 
 El reporte se registra con categoría, prioridad y evidencias. El control de tiempos avisa, pero no cierra: ninguna alerta cambia el estatus del ticket.
 
-<a href="docs/assets/diagramas/00-flujo-ticket.svg"><img src="docs/assets/diagramas/00-flujo-ticket.svg" alt="Flujo 1: ticket desde el reporte hasta la calificación" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/00-flujo-ticket.svg"><img src="docs/assets/diagramas/00-flujo-ticket.svg" alt="Flujo 1: ticket desde el reporte hasta la calificación" title="Clic para ver a tamaño completo" width="40%"></a>
 
 <div align="center">
 
@@ -62,7 +62,7 @@ El reporte se registra con categoría, prioridad y evidencias. El control de tie
 
 El empleado arma su pedido sin consultar existencias. La administración aprueba o no aprueba cada partida y puede ajustar la cantidad. La validación de stock ocurre al aprobar, en la misma transacción que el descuento y su movimiento en kárdex.
 
-<a href="docs/assets/diagramas/01-flujo-solicitud.svg"><img src="docs/assets/diagramas/01-flujo-solicitud.svg" alt="Flujo 2: solicitud de insumos aprobada por partida" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/01-flujo-solicitud.svg"><img src="docs/assets/diagramas/01-flujo-solicitud.svg" alt="Flujo 2: solicitud de insumos aprobada por partida" title="Clic para ver a tamaño completo" width="40%"></a>
 
 </details>
 
@@ -73,7 +73,7 @@ El empleado arma su pedido sin consultar existencias. La administración aprueba
 
 Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio de existencias. Una salida interna no requiere solicitud previa: lleva solicitante, responsable, ruta y justificación. Una salida puede anularse con motivo, y la anulación conserva el registro original.
 
-<a href="docs/assets/diagramas/02-flujo-inventario.svg"><img src="docs/assets/diagramas/02-flujo-inventario.svg" alt="Flujo 3: movimientos de inventario y kárdex" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/02-flujo-inventario.svg"><img src="docs/assets/diagramas/02-flujo-inventario.svg" alt="Flujo 3: movimientos de inventario y kárdex" title="Clic para ver a tamaño completo" width="40%"></a>
 
 </details>
 
@@ -84,7 +84,7 @@ Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio 
 
 La administración y el soporte técnico trabajan desde colas filtradas por estatus, prioridad y categoría. Soporte técnico registra observaciones y ruta; la administración aprueba las partidas. Las alertas en tiempo real llegan a quien debe atenderlas.
 
-<a href="docs/assets/diagramas/03-flujo-control.svg"><img src="docs/assets/diagramas/03-flujo-control.svg" alt="Flujo 4: control de administración y soporte técnico" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/03-flujo-control.svg"><img src="docs/assets/diagramas/03-flujo-control.svg" alt="Flujo 4: control de administración y soporte técnico" title="Clic para ver a tamaño completo" width="40%"></a>
 
 </details>
 
@@ -152,7 +152,7 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 <br>
 
-<a href="docs/assets/diagramas/04-er-personal.svg"><img src="docs/assets/diagramas/04-er-personal.svg" alt="Entidades de personal, acceso y catálogos" title="Clic para ver a tamaño completo" width="75%"></a>
+<a href="docs/assets/diagramas/04-er-personal.svg"><img src="docs/assets/diagramas/04-er-personal.svg" alt="Entidades de personal, acceso y catálogos" title="Clic para ver a tamaño completo" width="60%"></a>
 
 </details>
 
@@ -161,7 +161,7 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 <br>
 
-<a href="docs/assets/diagramas/05-er-tickets.svg"><img src="docs/assets/diagramas/05-er-tickets.svg" alt="Entidades de tickets, manuales y conocimiento" title="Clic para ver a tamaño completo" width="75%"></a>
+<a href="docs/assets/diagramas/05-er-tickets.svg"><img src="docs/assets/diagramas/05-er-tickets.svg" alt="Entidades de tickets, manuales y conocimiento" title="Clic para ver a tamaño completo" width="60%"></a>
 
 </details>
 
@@ -170,7 +170,7 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 <br>
 
-<a href="docs/assets/diagramas/06-er-inventario.svg"><img src="docs/assets/diagramas/06-er-inventario.svg" alt="Entidades de inventario y movimientos" title="Clic para ver a tamaño completo" width="75%"></a>
+<a href="docs/assets/diagramas/06-er-inventario.svg"><img src="docs/assets/diagramas/06-er-inventario.svg" alt="Entidades de inventario y movimientos" title="Clic para ver a tamaño completo" width="60%"></a>
 
 </details>
 
@@ -179,7 +179,7 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 <br>
 
-<a href="docs/assets/diagramas/07-er-solicitudes.svg"><img src="docs/assets/diagramas/07-er-solicitudes.svg" alt="Entidades de solicitudes y salidas internas" title="Clic para ver a tamaño completo" width="75%"></a>
+<a href="docs/assets/diagramas/07-er-solicitudes.svg"><img src="docs/assets/diagramas/07-er-solicitudes.svg" alt="Entidades de solicitudes y salidas internas" title="Clic para ver a tamaño completo" width="60%"></a>
 
 </details>
 
@@ -209,7 +209,7 @@ El servidor se comunica con la API de identidad de Zoho mediante **OpenID Connec
 
 <br>
 
-<a href="docs/assets/diagramas/08-secuencia-zoho.svg"><img src="docs/assets/diagramas/08-secuencia-zoho.svg" alt="Secuencia del inicio de sesión con Zoho" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/08-secuencia-zoho.svg"><img src="docs/assets/diagramas/08-secuencia-zoho.svg" alt="Secuencia del inicio de sesión con Zoho" title="Clic para ver a tamaño completo" width="40%"></a>
 
 <sub>El flujo verifica el estado de cada solicitud para impedir su falsificación. Los parámetros técnicos de la integración se omiten deliberadamente.</sub>
 
@@ -262,7 +262,7 @@ Conteo de reglas `@media` por valor de ancho en el código del cliente:
 
 Las capas defensivas son independientes: ninguna depende de que otra funcione. Esta sección describe su propósito y funcionamiento conceptual; no incluye parámetros ni configuraciones.
 
-<a href="docs/assets/diagramas/09-seguridad.svg"><img src="docs/assets/diagramas/09-seguridad.svg" alt="Capas de seguridad" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/09-seguridad.svg"><img src="docs/assets/diagramas/09-seguridad.svg" alt="Capas de seguridad" title="Clic para ver a tamaño completo" width="40%"></a>
 
 | Capa | Propósito | Mecanismo a nivel conceptual |
 |---|---|---|
@@ -298,7 +298,7 @@ Las capas defensivas son independientes: ninguna depende de que otra funcione. E
 
 El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente es una aplicación de página única que consume una API REST en JSON y un canal de tiempo real. El servidor aplica el patrón **Modelo-Vista-Controlador** en su capa de negocio.
 
-<a href="docs/assets/diagramas/10-arquitectura.svg"><img src="docs/assets/diagramas/10-arquitectura.svg" alt="Arquitectura cliente-servidor" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/10-arquitectura.svg"><img src="docs/assets/diagramas/10-arquitectura.svg" alt="Arquitectura cliente-servidor" title="Clic para ver a tamaño completo" width="40%"></a>
 
 ### Cómo se aplicó MVC
 
@@ -316,7 +316,7 @@ El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente e
 
 <br>
 
-<a href="docs/assets/diagramas/11-capas.svg"><img src="docs/assets/diagramas/11-capas.svg" alt="Capas del patrón MVC" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/11-capas.svg"><img src="docs/assets/diagramas/11-capas.svg" alt="Capas del patrón MVC" title="Clic para ver a tamaño completo" width="40%"></a>
 
 </details>
 
@@ -343,65 +343,13 @@ El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente e
 
 </details>
 
-<details>
-<summary><strong>Árbol detallado</strong></summary>
-
-<br>
-
-```text
-PrecisionTrucks_HelpDesk/
-├── client/                              Capa de presentación (vista)
-│   ├── public/assets/img/               Logotipos e imágenes estáticas
-│   └── src/
-│       ├── pages/                       29 páginas
-│       │   ├── Admin/                   Vistas de administración
-│       │   ├── Usuario/                 Vistas del usuario final
-│       │   └── print/                   Hojas de impresión
-│       ├── components/                  68 componentes JSX y TSX
-│       │   ├── Inventario/              Kárdex, existencias y movimientos
-│       │   ├── Insumos/                 Solicitudes por partida
-│       │   ├── Ticket/                  Detalle, historial y calificación
-│       │   ├── Monitor/                 Monitor del sistema
-│       │   ├── Conocimiento/            Base de conocimiento y visor PDF
-│       │   ├── Login/                   Acceso y recuperación
-│       │   ├── Personal/                Gestión de empleados
-│       │   ├── Reporte/                 Reportes y vistas previas
-│       │   └── print/                   Plantillas de impresión
-│       ├── context/                     Tema claro y oscuro, avisos
-│       ├── hooks/                       Canal de tiempo real, refresco y notificaciones
-│       ├── services/                    Cliente HTTP con manejo uniforme de sesión
-│       ├── utils/                       Escala tipográfica, tokens, fechas y sanitización
-│       └── assets/                      Hojas de estilos del sistema de diseño
-├── server/                              Capa de aplicación (controlador y modelo)
-│   ├── server.js                        Composición: seguridad, rutas, canal y tareas
-│   ├── routes/                          7 módulos de rutas y guardas de acceso
-│   ├── controllers/                     12 controladores de orquestación
-│   ├── services/                        15 servicios de acceso a datos y de dominio
-│   ├── middlewares/                     8 middlewares: sesión, roles, validación, archivos
-│   ├── workers/                         Tareas programadas y estado de alertas
-│   ├── config/                          Conexión, correo, caché y canal de tiempo real
-│   ├── utils/                           Sesión, imágenes, texto de PDF, registro y utilidades
-│   ├── scripts/                         Herramientas de operación y pruebas de carga
-│   └── tests/                           Pruebas de integración y de reglas de negocio
-├── database/                            Persistencia
-│   ├── esquema-normalizado.sql          Esquema de referencia normalizado
-│   ├── datos-iniciales.sql              Catálogos base, incluido el de roles
-│   └── migraciones/                     15 migraciones versionadas
-├── docs/                                Documentación técnica
-│   ├── assets/                          Recursos gráficos animados con variante clara y oscura
-│   └── (seis documentos técnicos)       Ver índice de documentación
-└── .github/workflows/                   Integración continua: análisis estático, pruebas y compilación
-```
-
-</details>
-
 ---
 
 ## Recorrido del proyecto
 
 Las fechas provienen del historial de commits del repositorio. Cada hito es el commit que introduce o consolida la capacidad indicada.
 
-<a href="docs/assets/diagramas/12-linea-tiempo.svg"><img src="docs/assets/diagramas/12-linea-tiempo.svg" alt="Línea de tiempo de hitos del proyecto" title="Clic para ver a tamaño completo" width="50%"></a>
+<a href="docs/assets/diagramas/12-linea-tiempo.svg"><img src="docs/assets/diagramas/12-linea-tiempo.svg" alt="Línea de tiempo de hitos del proyecto" title="Clic para ver a tamaño completo" width="40%"></a>
 
 <sub>Cifras del historial: **230 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
 
