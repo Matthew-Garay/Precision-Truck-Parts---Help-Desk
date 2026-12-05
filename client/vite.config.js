@@ -32,7 +32,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 const BACKEND_URL = process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 3001}`
-const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5173', 10)
+// 5174 y no 5173: el 5173 es del servidor de producción (scripts/iniciar-sistema.ps1).
+const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5174', 10)
 // Vite escucha en 0.0.0.0 (todas las interfaces) para que `npm run all`
 // arranque siempre aunque Windows cambie la IP por DHCP.
 // VITE_HOST fija la IP en la que escucha el frontend (p. ej. la IP fija de la PC).
