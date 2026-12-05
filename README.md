@@ -376,7 +376,7 @@ Cada barra es una fase de trabajo con las fechas de sus commits; los rombos son 
 
 <a href="docs/assets/diagramas/12-recorrido-gantt.svg"><img src="docs/assets/diagramas/12-recorrido-gantt.svg" alt="Gantt del recorrido del proyecto por fases" title="Clic para ver a tamaño completo" width="60%"></a>
 
-<sub>Cifras del historial: **233 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
+<sub>Cifras del historial: **235 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
 
 ---
 
