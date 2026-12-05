@@ -143,7 +143,6 @@ export const ESTILOS_MONITOR = `
 @media (min-width:1280px){.mon-kpis{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .mon-infra{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 @media (min-width:900px){.mon-infra{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1400px){.mon-infra{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mon-op{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 @media (min-width:900px){
   .mon-op{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -157,6 +156,8 @@ export const ESTILOS_MONITOR = `
   .mon-op-tercio{grid-column:span 3}
 }
 .mon-completo{grid-column:1 / -1}
+.mon-tele{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 24px}
+@media (min-width:1100px){.mon-tele{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mon-tabla-wrap{overflow-x:auto}
 .mon-texto{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mon-giro{animation:mon-giro .9s linear infinite}

@@ -1,44 +1,57 @@
 /**
- * MonitorRecursos.jsx — Recursos del equipo, host y proceso Node.js.
+ * MonitorRecursos.jsx — Recursos del equipo, almacenamiento, host y proceso Node.js.
  *
- * Barras de CPU, RAM, disco de storage/, disco del proyecto y heap de Node
- * con semáforo de uso; datos del host (sistema, CPU y MHz, zona horaria,
- * carga y URL en red); y las interfaces de red activas.
+ * Barras de CPU, RAM, disco y heap de Node con semáforo de uso; filas de
+ * almacenamiento (archivos y peso de storage/); datos del host (sistema, CPU
+ * y MHz, zona horaria, carga y URL en red). Si el storage y el proyecto están
+ * en el mismo disco, se muestra una sola barra de disco en vez de repetir la
+ * misma cifra. Las interfaces de red están en Conexiones del sistema.
  *
  * @module client/components/Monitor/MonitorRecursos
  * @exports MonitorRecursos (default)
  */
 import { Cpu } from "lucide-react";
 import { Panel, Barra, Dato } from "./MonitorPrimitivos.jsx";
-import { AZUL, colorUso, duracion } from "./monitor-utils.js";
+import { colorUso, duracion } from "./monitor-utils.js";
 
-export default function MonitorRecursos({ T, sistema }) {
+/** True si dos mediciones de disco describen la misma unidad (mismo total y libre). */
+const mismoDisco = (a, b) => Boolean(a && b && a.total_gb === b.total_gb && a.libre_gb === b.libre_gb);
+
+export default function MonitorRecursos({ T, sistema, className = "" }) {
   const recursos = sistema?.recursos;
   const host = sistema?.host;
   const servidor = sistema?.servidor;
+  const storage = sistema?.storage;
   const error = recursos?.error;
   const heapPct = servidor?.memoria
     ? Math.round((servidor.memoria.heap_usado_mb / Math.max(1, servidor.memoria.heap_total_mb)) * 100)
     : null;
+  const discoUnico = mismoDisco(recursos?.disco, recursos?.disco_proyecto);
 
   return (
     <Panel
       T={T}
       titulo="Recursos del equipo"
       icono={<Cpu size={15} />}
-      acento={AZUL}
       error={error}
       hayDatos={Boolean(recursos && !error)}
       vacio="Esperando la primera medición del equipo"
+      className={className}
     >
       {recursos && !error && (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <Barra T={T} etiqueta={`CPU · ${recursos.cpus} núcleos${recursos.cpu_mhz ? ` · ${recursos.cpu_mhz} MHz` : ""}`}
             valor={recursos.cpu_pct ?? 0} max={100} color={colorUso(recursos.cpu_pct)} extra={recursos.cpu_pct == null ? " —" : "%"} />
-          <Barra T={T} etiqueta={`RAM · ${recursos.ram.total_gb} GB`} valor={recursos.ram.usada_pct} max={100} color={colorUso(recursos.ram.usada_pct)} extra="%" />
-          <Barra T={T} etiqueta={`Disco de storage · ${recursos.disco.libre_gb} GB libres de ${recursos.disco.total_gb}`}
-            valor={recursos.disco.usado_pct ?? 0} max={100} color={colorUso(recursos.disco.usado_pct)} extra="%" />
-          {recursos.disco_proyecto && (
+          {recursos.ram && <Barra T={T} etiqueta={`RAM · ${recursos.ram.total_gb} GB`} valor={recursos.ram.usada_pct} max={100} color={colorUso(recursos.ram.usada_pct)} extra="%" />}
+          {recursos.disco && discoUnico && (
+            <Barra T={T} etiqueta={`Disco del proyecto · ${recursos.disco.libre_gb} GB libres de ${recursos.disco.total_gb}`}
+              valor={recursos.disco.usado_pct ?? 0} max={100} color={colorUso(recursos.disco.usado_pct)} extra="%" />
+          )}
+          {recursos.disco && !discoUnico && (
+            <Barra T={T} etiqueta={`Disco de storage · ${recursos.disco.libre_gb} GB libres de ${recursos.disco.total_gb}`}
+              valor={recursos.disco.usado_pct ?? 0} max={100} color={colorUso(recursos.disco.usado_pct)} extra="%" />
+          )}
+          {recursos.disco_proyecto && !discoUnico && (
             <Barra T={T} etiqueta={`Disco del proyecto · ${recursos.disco_proyecto.libre_gb} GB libres de ${recursos.disco_proyecto.total_gb}`}
               valor={recursos.disco_proyecto.usado_pct ?? 0} max={100} color={colorUso(recursos.disco_proyecto.usado_pct)} extra="%" />
           )}
@@ -48,6 +61,8 @@ export default function MonitorRecursos({ T, sistema }) {
           )}
 
           <div style={{ display: "flex", flexDirection: "column" }}>
+            {storage && !storage.error && <Dato T={T} etiqueta="Archivos en storage/" valor={`${storage.archivos.toLocaleString("es-MX")}${storage.truncado ? "+" : ""} · ${storage.peso_mb} MB`} />}
+            {storage && !storage.error && <Dato T={T} etiqueta="Escritura en storage/" valor={storage.escribible ? "Permitida" : "Sin permiso"} />}
             <Dato T={T} etiqueta="Sistema" valor={recursos.sistema} />
             <Dato T={T} etiqueta="Equipo encendido" valor={duracion(recursos.uptime_equipo_s)} />
             {servidor && <Dato T={T} etiqueta="Servidor activo" valor={duracion(servidor.uptime_s)} />}
@@ -59,19 +74,6 @@ export default function MonitorRecursos({ T, sistema }) {
             {host && <Dato T={T} etiqueta="Carga promedio" valor={host.load_average ? host.load_average.join(" · ") : "No disponible en Windows"} />}
             {host && <Dato T={T} etiqueta="URL en red local" valor={host.url_red} />}
           </div>
-
-          {recursos.red.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: T.textMuted, textTransform: "uppercase", letterSpacing: "0.08em" }}>Interfaces de red</span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {recursos.red.map(i => (
-                  <span key={i.nombre} style={{ fontSize: 12, fontWeight: 600, color: T.text, background: T.surfaceAlt, border: `1px solid ${T.border}`, borderRadius: 8, padding: "4px 8px", maxWidth: "100%", overflowWrap: "anywhere" }}>
-                    {i.nombre}{i.ipv4 ? ` · ${i.ipv4}` : ""}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </Panel>

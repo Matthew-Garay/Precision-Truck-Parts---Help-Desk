@@ -22,7 +22,6 @@ export default function MonitorBitacora({ T, eventos, alertas, filtro, onFiltro,
       T={T}
       titulo="Bitácora de eventos"
       icono={<ScrollText size={15} />}
-      acento={NEUTRO}
       total={lista.length}
       hayDatos={lista.length > 0}
       vacio={filtro === "TODOS" ? "Sin eventos registrados desde el último arranque" : `Sin eventos ${filtro} por ahora`}

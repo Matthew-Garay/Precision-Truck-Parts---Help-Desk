@@ -6,11 +6,12 @@
  * EstadoVacio (mensaje corto cuando no hay registros; nunca un bloque vacío).
  *
  * @module client/components/Monitor/MonitorPrimitivos
- * @exports Pastilla, Indicador, Panel, Barra, Dato, EstadoVacio
+ * @exports Pastilla, Indicador, Rotulo, Panel, Barra, Dato, EstadoVacio
  */
 import { Inbox } from "lucide-react";
 import Card from "../Card.jsx";
 import { FS } from "../../utils/tipografia.js";
+import { ERROR } from "./monitor-utils.js";
 
 /** Pastilla de estado con punto de color. */
 export function Pastilla({ color, children }) {
@@ -35,7 +36,7 @@ export function Indicador({ T, titulo, valor, color, sub, alerta }) {
           <span>{titulo}</span>
         </p>
         <p style={{ margin: "6px 0 0", fontSize: FS.kpi, fontWeight: 800, lineHeight: 1.05, color: alerta ? color : T.text, fontVariantNumeric: "tabular-nums" }}>{valor}</p>
-        {sub && <p className="mon-texto" style={{ margin: "5px 0 0", fontSize: FS.secundario, color: T.textMuted }} title={sub}>{sub}</p>}
+        {sub && <p style={{ margin: "5px 0 0", fontSize: FS.secundario, lineHeight: 1.35, color: T.textMuted, overflowWrap: "anywhere" }}>{sub}</p>}
       </div>
     </Card>
   );
@@ -51,19 +52,27 @@ export function EstadoVacio({ T, texto }) {
   );
 }
 
+/** Subtítulo de una sección dentro de un panel: rótulo en mayúsculas, sin color de acento. */
+export function Rotulo({ T, children }) {
+  return (
+    <span style={{ fontSize: FS.secundario, fontWeight: 800, color: T.textMuted, textTransform: "uppercase", letterSpacing: "0.08em" }}>{children}</span>
+  );
+}
+
 /**
- * Contenedor con cabecera, contador y contenido.
- * Si `hayDatos` es false muestra `vacio` en formato compacto; si hay `error`, el aviso.
+ * Contenedor con cabecera, contador y contenido. El contador va como cifra
+ * neutra (no como pastilla de color). Si `hayDatos` es false muestra `vacio`
+ * en formato compacto; si hay `error`, el aviso.
  */
-export function Panel({ T, titulo, icono, acento, total, vacio, error, hayDatos = true, children, className = "", style }) {
+export function Panel({ T, titulo, icono, total, vacio, error, hayDatos = true, children, className = "", style }) {
   return (
     <Card T={T} className={className} style={{ display: "flex", flexDirection: "column", minWidth: 0, ...style }}>
-      <Card.Header T={T} title={titulo} icon={icono} accent={acento} actions={total != null && (
-        <span style={{ background: T.orange, color: "#fff", fontWeight: 800, fontSize: FS.enfasis, padding: "1px 10px", borderRadius: 999 }}>{total}</span>
+      <Card.Header T={T} title={titulo} icon={icono} actions={total != null && (
+        <span style={{ fontSize: FS.secundario, fontWeight: 700, color: T.textMuted, fontVariantNumeric: "tabular-nums", background: T.surfaceAlt, border: `1px solid ${T.border}`, padding: "1px 8px", borderRadius: 6 }}>{total}</span>
       )} />
       <div style={{ flex: 1, minHeight: 0, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
         {error
-          ? <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 10, fontSize: FS.cuerpo, color: "#dc2626", background: "#dc26261a" }}>No disponible: {error}</p>
+          ? <p role="alert" style={{ margin: 0, padding: "10px 12px", borderRadius: 10, fontSize: FS.cuerpo, color: ERROR, background: `${ERROR}1a` }}>No disponible: {error}</p>
           : hayDatos ? children : <EstadoVacio T={T} texto={vacio} />}
       </div>
     </Card>
