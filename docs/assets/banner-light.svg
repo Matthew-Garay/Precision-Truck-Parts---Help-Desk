@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-labelledby="t d">
+  <title id="t">Precision HelpDesk</title>
+  <desc id="d">Encabezado animado con el nombre del sistema y su propósito: mesa de ayuda y gestión de inventario de TI.</desc>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="barra" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F47920"/>
+      <stop offset="1" stop-color="#2563EB"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="recorte">
+      <rect x="40" y="132" width="0" height="34">
+        <animate attributeName="width" from="0" to="620" begin="0.6s" dur="2.6s" fill="freeze"/>
+      </rect>
+    </clipPath>
+  </defs>
+  <style>
+    .titulo { font: 700 46px "Segoe UI", Arial, sans-serif; fill: #0F172A; }
+    .sub { font: 500 24px "Segoe UI", Arial, sans-serif; fill: #334155; }
+    .pie { font: 400 15px "Segoe UI", Arial, sans-serif; fill: #475569; }
+    .punto { animation: pulso 2.4s ease-in-out infinite; transform-origin: center; }
+    .punto-b { animation-delay: 0.8s; }
+    .punto-c { animation-delay: 1.6s; }
+    @keyframes pulso { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .punto { animation: none; } }
+  </style>
+  <rect x="4" y="4" width="952" height="212" rx="18" fill="url(#fondo)" stroke="#CBD5E1"/>
+  <rect x="40" y="36" width="880" height="5" rx="2.5" fill="url(#barra)"/>
+  <text class="titulo" x="40" y="104">Precision HelpDesk</text>
+  <g clip-path="url(#recorte)">
+    <text class="sub" x="40" y="160">Mesa de ayuda y gestión de inventario de TI</text>
+  </g>
+  <text class="pie" x="40" y="192">Tickets con SLA · Insumos y kárdex · Manuales técnicos · Tiempo real</text>
+  <circle class="punto" cx="880" cy="104" r="7" fill="#F47920"/>
+  <circle class="punto punto-b" cx="880" cy="132" r="5" fill="#2563EB"/>
+  <circle class="punto punto-c" cx="880" cy="158" r="4" fill="#16A34A"/>
+</svg>

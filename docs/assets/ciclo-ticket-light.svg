@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="170" viewBox="0 0 960 170" role="img" aria-labelledby="t d">
+  <title id="t">Estatus de un ticket</title>
+  <desc id="d">Un ticket se registra en proceso y termina en resuelto, no resuelto o cancelado. Tras resolverse puede calificarse. Un punto recorre la ruta hacia la calificación.</desc>
+  <style>
+    .caja-inicio { fill: #DBEAFE; stroke: #1D4ED8; stroke-width: 2; }
+    .caja-ok { fill: #DCFCE7; stroke: #15803D; stroke-width: 2; }
+    .caja-mal { fill: #FEE2E2; stroke: #B91C1C; stroke-width: 2; }
+    .caja-neutra { fill: #F1F5F9; stroke: #64748B; stroke-width: 2; }
+    .texto { font: 600 16px "Segoe UI", Arial, sans-serif; fill: #0F172A; text-anchor: middle; }
+    .ruta { fill: none; stroke: #64748B; stroke-width: 2; stroke-dasharray: 6 5; }
+    .ruta-activa { fill: none; stroke: #1D4ED8; stroke-width: 2.5; }
+  </style>
+  <path class="ruta-activa" d="M150 85 L560 85"/>
+  <path class="ruta" d="M420 85 C 470 40, 500 40, 560 40"/>
+  <path class="ruta" d="M420 85 C 470 130, 500 130, 560 130"/>
+  <path class="ruta-activa" d="M690 85 L720 85"/>
+  <rect class="caja-inicio" x="20" y="60" width="130" height="50" rx="10"/>
+  <text class="texto" x="85" y="91">En proceso</text>
+  <rect class="caja-ok" x="560" y="60" width="130" height="50" rx="10"/>
+  <text class="texto" x="625" y="91">Resuelto</text>
+  <rect class="caja-mal" x="560" y="10" width="130" height="40" rx="10"/>
+  <text class="texto" x="625" y="35">No resuelto</text>
+  <rect class="caja-neutra" x="560" y="120" width="130" height="40" rx="10"/>
+  <text class="texto" x="625" y="145">Cancelado</text>
+  <rect class="caja-ok" x="720" y="60" width="200" height="50" rx="10"/>
+  <text class="texto" x="820" y="91">Calificación</text>
+  <circle r="8" fill="#F47920">
+    <animateMotion dur="5s" repeatCount="indefinite" path="M150 85 L560 85 L690 85 L820 85"/>
+  </circle>
+</svg>
