@@ -39,7 +39,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "knip": "^6.43.0",
-    "puppeteer-core": "^24.43.1"
+    "puppeteer-core": "^26.0.0"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
