@@ -28,12 +28,12 @@ import { BLOQUEO_SEG, MAX_INTENTOS, MSG_SIN_CONEXION } from '../components/Login
 
 // Escala propia del login: más grande que la del panel para que se lea bien en teléfono y escritorio.
 const LFS = Object.freeze({
-  etiqueta:   "calc(11px + var(--fs-boost))",
-  secundario: "calc(12px + var(--fs-boost))",
-  cuerpo:     "calc(14px + var(--fs-boost))",
-  enfasis:    "calc(15px + var(--fs-boost))",
-  subtitulo:  "calc(16px + var(--fs-boost))",
-  titulo:     "calc(24px + var(--fs-boost))",
+  etiqueta:   "calc(9px + var(--fs-boost))",
+  secundario: "calc(9px + var(--fs-boost))",
+  cuerpo:     "calc(11px + var(--fs-boost))",
+  enfasis:    "calc(12px + var(--fs-boost))",
+  subtitulo:  "calc(13px + var(--fs-boost))",
+  titulo:     "calc(19px + var(--fs-boost))",
 });
 
 // Solo se aceptan correos corporativos de los dominios permitidos
