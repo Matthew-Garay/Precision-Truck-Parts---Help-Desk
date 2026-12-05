@@ -198,7 +198,7 @@ export default function Login({ onLogin }) {
 
           <div className={`login-tarjeta w-full relative ${shakeCard ? "login-card-shake" : "login-card-wrap"}`}
             style={{
-              maxWidth: "min(440px, 92vw)",
+              maxWidth: "min(380px, 92vw)",
               // className login-tarjeta: en móvil ocupa casi todo el ancho.
               background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
               borderRadius: "16px",
@@ -224,7 +224,7 @@ export default function Login({ onLogin }) {
             </div>
 
             {/* Cuerpo del formulario */}
-            <div className="login-card-body" style={{ padding: "24px 24px 20px" }}>
+            <div className="login-card-body" style={{ padding: "20px 22px 18px" }}>
 
               {/* Título */}
               <div className="login-title-gap" style={{ marginBottom: "20px" }}>
