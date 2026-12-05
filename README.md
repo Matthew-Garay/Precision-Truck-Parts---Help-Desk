@@ -173,5 +173,5 @@ Documentación técnica detallada:
 ---
 
 <div align="center">
-  <sub>PRECISION TRUCK PARTS, PARTS AND ACCESORIES, S.A. DE C.V.</sub>
+  <sub>PRECISION TRUCK PARTS, PARTS AND ACCESSORIES, S.A. DE C.V.</sub>
 </div>
