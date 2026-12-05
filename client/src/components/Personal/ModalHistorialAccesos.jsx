@@ -99,7 +99,7 @@ export function ModalHistorial({ T, isDark, empleado, onCerrar }) {
             <p style={{ margin: "2px 0 0", fontSize: FS.secundario, color: tk.textMuted }}>{nombre}</p>
           </div>
           <LogoModal style={{ marginLeft: "auto", marginRight: 8, alignSelf: "center" }} />
-          <button onClick={onCerrar} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: tk.textMuted }}>
+          <button type="button" aria-label="Cerrar historial de accesos" onClick={onCerrar} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: tk.textMuted }}>
             <X width="20" height="20" />
           </button>
         </div>

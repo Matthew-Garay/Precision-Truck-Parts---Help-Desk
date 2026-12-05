@@ -14,13 +14,8 @@
  *    sala "admins" por Socket.io. Usa el Set slaAlertados para no emitir la
  *    misma alerta mas de una vez por ticket dentro de su ciclo de vida.
  *
- * 2. Cierre automatico de tickets vencidos (cada hora)
- *    Busca tickets en proceso que superaron las 48 horas sin resolverse y
- *    los cierra automaticamente como "No Resuelto" via Ticket.cerrarVencidos().
- *    Notifica al empleado dueno y a los admins por Socket.io.
- *    Emite "tickets:vencidos" a los admins con el total cerrado.
- *    Se ejecuta DESPUES del worker SLA para que la alerta se emita antes
- *    de que el ticket sea marcado como cerrado.
+ * 2. (Retirado) Ya no se cierran tickets solos a las 48 h: se marcaban como
+ *    "No Resuelto" sin que nadie los viera. Quedan los avisos 1 y 5.
  *
  * 3. Limpieza de sesiones huerfanas (cada hora)
  *    Cierra registros de historial_acceso que tienen mas de 12 horas sin
@@ -43,13 +38,11 @@
  *
  * @module server/workers/scheduled-jobs
  * @requires ../config/db.js
- * @requires ../services/ticket.js
  * @requires ./alert-state.js
  * @exports getStockEnviadoHoy
  * @exports iniciarWorkers
  */
 import pool   from '../config/db.js';
-import Ticket from '../services/ticket.js';
 import { crearSetsPersistentes } from './alert-state.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
 
@@ -62,7 +55,7 @@ export function iniciarWorkers(io) {
   _stockEnviadoHoy = stockEnviadoHoy;
 
   // Guard de solapamiento: evita que una ejecución lenta se superponga con la siguiente
-  let corriendo = { sla: false, vencidos: false, sesiones: false, sinAtender: false, stock: false };
+  let corriendo = { sla: false, sesiones: false, sinAtender: false, stock: false };
 
   // -- Alertas SLA: tickets próximos a vencer (~46.5h) ------------
   const ivSLA = setInterval(async () => {
@@ -114,37 +107,6 @@ export function iniciarWorkers(io) {
     }
   }, 30 * 60 * 1000);
   ivSLA.unref();
-
-  // -- Cierre automático de tickets vencidos (+2 días) ----------
-  // Se ejecuta DESPUÉS del worker SLA para que la alerta siempre
-  // se emita antes de que el ticket sea marcado como cerrado.
-  const ivVencidos = setInterval(async () => {
-    if (corriendo.vencidos) return;
-    corriendo.vencidos = true;
-    try {
-      const vencidos = await Ticket.cerrarVencidos();
-      if (vencidos.length === 0) return;
-      // Solo notificar al empleado dueño (ticket:actualizado es evento de usuario)
-      vencidos.forEach(t => {
-        const payload = {
-          id_ticket:      t.id_ticket,
-          folio_ticket:   t.folio_ticket,
-          titulo:         t.titulo,
-          estatus:        "No Resuelto",
-          fecha_resuelto: new Date().toISOString(),
-          resuelto_por:   null,
-        };
-        io.to(`empleado_${t.id_empleado}`).emit("ticket:actualizado", payload);
-      });
-      // Notificar a admins con el evento correcto de admin
-      io.to("admins").emit("tickets:vencidos", { total: vencidos.length });
-    } catch (err) {
-      console.error("Error cerrando tickets vencidos:", err.message);
-    } finally {
-      corriendo.vencidos = false;
-    }
-  }, 60 * 60 * 1000);
-  ivVencidos.unref();
 
   // -- Limpieza periódica de sesiones huérfanas ----------------
   const ivSesiones = setInterval(async () => {

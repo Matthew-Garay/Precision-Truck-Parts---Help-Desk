@@ -68,8 +68,6 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
   const [imgs,        setImgs]        = useState([]);
   const [visor,       setVisor]       = useState(null);
   const [comentario,  setComentario]  = useState(ticket.comentarios || "");
-  const [tvId,        setTvId]        = useState("");
-  const [tvPass,      setTvPass]      = useState("");
   const [estatus,     setEstatus]     = useState(ticket.estatus);
   const [guardando,   setGuardando]   = useState(false);
   const [guardado,    setGuardado]    = useState(false);
@@ -148,13 +146,13 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
   const folioTxt = ticketLocal.folio_ticket ? ` (folio ${ticketLocal.folio_ticket})` : "";
   const explicacion = esAdmin ? null
     : estatus === "En proceso" && !tieneTecnico
-      ? "Tu reporte ya llegó a Soporte Técnico y está en espera de que un técnico lo tome. Te llegará una notificación cuando eso pase. Mientras tanto puedes editarlo o agregar más fotos. Si en 2 días nadie lo atiende, el sistema lo cierra como «No resuelto»."
+      ? "Tu reporte ya llegó a Soporte Técnico y está en espera de que un técnico lo tome. Te llegará una notificación cuando eso pase. Mientras tanto puedes editarlo o agregar más fotos. Si pasa un día sin técnico, Soporte Técnico recibe un aviso para atenderlo."
     : estatus === "En proceso"
       ? `${nombreTecnicoActual || "Un técnico"} está atendiendo tu reporte. Si necesita algo de ti te contactará; mantente al pendiente de tus notificaciones.`
     : estatus === "Resuelto"
       ? `Soporte Técnico marcó tu reporte como resuelto. Si el problema sigue, crea un reporte nuevo y menciona este${folioTxt}. No olvides calificar la atención: nos ayuda a mejorar.`
     : estatus === "No Resuelto"
-      ? `Este reporte se cerró sin solución (por ejemplo, porque no se atendió a tiempo). Si el problema sigue, crea un reporte nuevo y menciona este${folioTxt}.`
+      ? `Soporte Técnico cerró este reporte sin solución. Si el problema sigue, crea un reporte nuevo y menciona este${folioTxt}.`
     : estatus === "Cancelado"
       ? "Cancelaste este reporte, así que Soporte Técnico ya no lo atenderá. Si lo necesitas de nuevo, crea un reporte nuevo."
     : null;
@@ -508,45 +506,6 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
           {/* -- COLUMNA IZQUIERDA -- */}
           <div className="lg:col-span-3 space-y-4 sm:space-y-5">
 
-            {/* TeamViewer — solo admin, siempre primero */}
-            {esAdmin && (
-              <div
-                style={card}
-                onMouseEnter={e => Object.assign(e.currentTarget.style, cardHover)}
-                onMouseLeave={e => Object.assign(e.currentTarget.style, { boxShadow: card.boxShadow })}>
-                <div className="px-4 py-3 flex items-center gap-2.5" style={hdr}>
-                  <div className="w-1 h-4 rounded-full flex-shrink-0" style={{ background: "#3b82f6" }} />
-                <p className="font-semibold uppercase tracking-[0.12em]" style={{ fontSize: FS.secundario, color: T.textFaint }}>Acceso remoto (TeamViewer)</p>
-                </div>
-                <div className="px-4 py-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[{ label: "ID de TeamViewer", value: tvId, setter: setTvId, placeholder: "Ej. 123 456 789" },
-                    { label: "Contraseña",        value: tvPass, setter: setTvPass, placeholder: "Contraseña de sesión" }]
-                    .map(({ label, value, setter, placeholder }) => (
-                      <div key={label}>
-                        <p className="font-bold uppercase tracking-widest mb-1.5" style={{ fontSize: FS.secundario, color: T.textMuted }}>
-                          {label} <span style={{ color: "#ef4444" }}>*</span>
-                        </p>
-                        <input
-                          value={value}
-                          onChange={e => setter(e.target.value)}
-                          placeholder={placeholder}
-                          disabled={cerrado}
-                          style={{
-                            width: "100%", fontSize: FS.enfasis, padding: "9px 12px",
-                            borderRadius: "10px", outline: "none",
-                            background: cerrado ? (isDark?"rgba(255,255,255,0.02)":"#f4f4f4") : (isDark?"rgba(255,255,255,0.05)":"#fafafa"),
-                            border: `1.5px solid ${isDark?"rgba(255,255,255,0.1)":"#e2e8f0"}`,
-                            color: T.text, cursor: cerrado ? "not-allowed" : "text",
-                            opacity: cerrado ? 0.6 : 1, transition: "border-color .15s, box-shadow .15s",
-                          }}
-                          onFocus={e => { if(!cerrado){ e.target.style.borderColor="#3b82f6"; e.target.style.boxShadow="0 0 0 3px rgba(59,130,246,0.12)"; }}}
-                          onBlur={e  => { e.target.style.borderColor=isDark?"rgba(255,255,255,0.1)":"#e2e8f0"; e.target.style.boxShadow="none"; }}
-                        />
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
 
             {/* Descripción */}
             <div

@@ -3,7 +3,7 @@
  *
  * Cubre: crear ticket (folio ST-AAAAMM-NNNN), permisos de dueño/admin,
  * asignar técnico, resolver, no reabrir, historial de cambios, calificar,
- * cancelar, edición del usuario y cierre automático de tickets vencidos.
+ * cancelar, edición del usuario y que ningún ticket se cierre solo.
  */
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -179,18 +179,13 @@ describe("tickets (mesa de ayuda)", () => {
     assert.equal(otra.statusCode, 409);
   });
 
-  // ── Cierre automático ────────────────────────────────────────────────────
-  test("cierre automático: solo tickets sin técnico con más de 2 días", async () => {
-    const viejo     = (await nuevo("Viejo sin técnico")).body.id_ticket;
-    const asignado  = (await nuevo("Viejo con técnico")).body.id_ticket;
-    const reciente  = (await nuevo("Reciente")).body.id_ticket;
-    await pool.query("UPDATE ticket SET fecha_subido = DATE_SUB(NOW(), INTERVAL 3 DAY) WHERE id_ticket IN (?, ?)", [viejo, asignado]);
-    await pool.query("UPDATE ticket SET id_tecnico = 1 WHERE id_ticket = ?", [asignado]);
-
-    const cerrados = await Ticket.cerrarVencidos();
-    assert.deepEqual(cerrados.map(t => t.id_ticket), [viejo]);
-    assert.equal((await ticket(viejo)).estatus, "No Resuelto");
-    assert.equal((await ticket(asignado)).estatus, "En proceso");
-    assert.equal((await ticket(reciente)).estatus, "En proceso");
+  // ── Sin cierre automático ────────────────────────────────────────────────
+  // Antes un ticket sin técnico se cerraba solo como "No Resuelto" a las 48 h
+  // (aunque fuera fin de semana). Ahora solo se avisa a los admins.
+  test("un ticket viejo sin técnico sigue abierto: no hay cierre automático", async () => {
+    const viejo = (await nuevo("Viejo sin técnico")).body.id_ticket;
+    await pool.query("UPDATE ticket SET fecha_subido = DATE_SUB(NOW(), INTERVAL 5 DAY) WHERE id_ticket = ?", [viejo]);
+    assert.equal(Ticket.cerrarVencidos, undefined);
+    assert.equal((await ticket(viejo)).estatus, "En proceso");
   });
 });

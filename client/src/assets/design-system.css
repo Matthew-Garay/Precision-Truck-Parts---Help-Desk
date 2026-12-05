@@ -18,10 +18,11 @@
 
 @theme {
   /* ── Acento único — Naranja corporativo Precision HelpDesk ─── */
-  --color-primary:          #F97316;
-  --color-primary-dark:     #D97706;
+  /* Mismos valores que T.orange / T.orangeDark de theme-tokens.js */
+  --color-primary:          #F47920;
+  --color-primary-dark:     #D4610A;
   --color-primary-light:    #FFF7ED;
-  --color-primary-muted:    rgba(249,115,22,0.12);
+  --color-primary-muted:    rgba(244,121,32,0.12);
 
   /* ── Estructura (sidebar, headers) ────────────────────── */
   --color-brand-navy:       #0F172A;
@@ -89,16 +90,16 @@
   --touch-target: 44px;
 }
 
-/* ── Tamaños de letra en teléfono ────────────────────────────────
-   Escritorio: los tamaños definidos por el equipo (9–16 px).
-   Teléfono (≤ 640 px): todo texto sube 2 px (--fs-boost) para que no se vea
-   diminuto ni saturado. Cada tamaño se escribe como calc(Npx + var(--fs-boost)). */
+/* ── Tamaño de letra ─────────────────────────────────────────────
+   Cada tamaño se escribe como calc(Npx + var(--fs-boost)) sobre la escala
+   base 9–16 px. Con +2 px el texto común queda en 11–13 px: a 9–10 px las
+   tablas y tarjetas costaban trabajo de leer. */
 :root {
-  --fs-boost: 0px;
+  --fs-boost: 2px;
 }
 @media (max-width: 640px) {
   :root {
-    --fs-boost: 1px;
+    --fs-boost: 2px;
   }
 }
 
@@ -732,9 +733,9 @@ body {
   --panel-r-w:      clamp(200px, 16vw, 250px);
   --header-h:       clamp(58px, 7vh, 72px);
   --sidebar-logo-h: clamp(36px, 4vw, 56px);
-  --fs-nav:         11px;   /* cuerpo (antes fluido 10–12px) */
-  --fs-body:        11px;   /* cuerpo */
-  --fs-label:       9px;    /* etiqueta (antes bajaba a 8px) */
+  --fs-nav:         calc(11px + var(--fs-boost));   /* cuerpo */
+  --fs-body:        calc(11px + var(--fs-boost));   /* cuerpo */
+  --fs-label:       calc(9px + var(--fs-boost));    /* etiqueta */
   --icon-nav:       clamp(13px, 1.1vw, 16px);
   --content-px:     clamp(8px, 1vw, 16px);
   --content-pt:     clamp(6px, 0.8vh, 12px);
@@ -1734,9 +1735,11 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
 
 /* ── Accesibilidad y áreas táctiles (auditoría UI) ───────────────────────── */
 
-/* Foco visible con el acento del sistema, solo al navegar con teclado. */
-:where(button, a, [role="button"], input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
+/* Foco visible con el acento del sistema, solo al navegar con teclado.
+   !important: muchos componentes ponen outline:none en línea (o la clase
+   focus:outline-none) y eso dejaba el foco invisible. Con el mouse no aplica. */
+:where(button, a, [role="button"], input, select, textarea, [tabindex], [contenteditable="true"]):focus-visible {
+  outline: 2px solid var(--color-primary) !important;
   outline-offset: 2px;
 }
 

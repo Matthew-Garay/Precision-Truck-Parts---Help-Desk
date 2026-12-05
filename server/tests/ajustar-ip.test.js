@@ -17,11 +17,13 @@ describe("IP de la PC", () => {
     const env = {
       APP_URL: "http://192.168.0.115:5173", CORS_ORIGIN: "http://192.168.0.115:5173",
       ZOHO_REDIRECT_URIS: "http://192.168.0.115:3001/cb,http://192.168.0.115:5173/cb,http://localhost:3001/cb",
+      HOST: "192.168.0.115",
       OTRA: "http://192.168.0.115",
     };
     assert.deepEqual(ajustarIp(env, ["192.168.0.128"]), { anterior: "192.168.0.115", nueva: "192.168.0.128" });
     assert.equal(env.APP_URL, "http://192.168.0.128:5173");
     assert.equal(env.ZOHO_REDIRECT_URIS, "http://192.168.0.128:3001/cb,http://192.168.0.128:5173/cb,http://localhost:3001/cb");
+    assert.equal(env.HOST, "192.168.0.128", "HOST también: con la IP vieja el servidor no podía arrancar");
     assert.equal(env.OTRA, "http://192.168.0.115", "solo las variables de direcciones del sistema");
   });
   test("lee las IPv4 de la PC sin la de loopback", () => {

@@ -43,7 +43,7 @@ import rateLimit       from "express-rate-limit";
 import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/auth-middleware.js';
 import { csrfProtection } from '../middlewares/security.js';
 import { validate, validateQuery, schemaCrearTicket, schemaActualizarTicket, schemaCalificarTicket, schemaEditarTicket, schemaFiltrosTickets } from '../middlewares/validate.js';
-import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales } from '../controllers/tickets-controller.js';
+import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales, getResumenEmpleado } from '../controllers/tickets-controller.js';
 import { uploadEvidencias } from '../middlewares/upload-evidencias.js';
 
 const router = Router();
@@ -75,6 +75,7 @@ router.patch("/:id_ticket", requireAdmin, validate(schemaActualizarTicket), actu
 // ── Rutas con paths fijos — deben ir ANTES de /:id_ticket ────
 router.get("/folio/:folio", getTicketByFolio);  // PrintTicketPage / Puppeteer
 router.get("/empleado/:id_empleado", requireOwnerOrAdmin(), getTicketsByEmpleado);
+router.get("/empleado/:id_empleado/resumen", requireOwnerOrAdmin(), getResumenEmpleado);
 router.post("/", ticketLimiter, ...uploadEvidencias.array("evidencias", 8), validate(schemaCrearTicket), crearTicket);
 
 // ── Sub-rutas de un ticket — deben ir ANTES de /:id_ticket ───

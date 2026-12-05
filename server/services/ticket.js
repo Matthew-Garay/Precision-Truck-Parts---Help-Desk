@@ -40,12 +40,6 @@
  *     Lanza Error 409 si el ticket ya fue calificado previamente.
  *     Lanza Error 400 si el ticket no esta en estatus "Resuelto".
  *
- *   cerrarVencidos()
- *     Busca todos los tickets en estado "En proceso" que llevan mas de 2 dias
- *     sin fecha de resolucion y los cierra como "No Resuelto".
- *     Retorna el arreglo de tickets cerrados con datos del empleado para que
- *     el worker pueda enviar notificaciones.
- *
  *   getMetricas()
  *     Retorna tres conjuntos de datos para el dashboard administrativo:
  *       - promedio_horas: tiempo promedio de resolucion de tickets resueltos
@@ -132,6 +126,27 @@ const Ticket = {
       [id_ticket]
     );
     return rows[0] || null;
+  },
+
+  /** Totales del historial de un empleado (todos sus tickets, sin paginar). */
+  getResumenEmpleado: async (id_empleado) => {
+    const [[r]] = await pool.query(
+      `SELECT COUNT(*) AS total,
+              COUNT(CASE WHEN estatus = 'Resuelto'    THEN 1 END) AS resueltos,
+              COUNT(CASE WHEN estatus = 'En proceso'  THEN 1 END) AS activos,
+              COUNT(CASE WHEN estatus = 'No Resuelto' THEN 1 END) AS no_resueltos,
+              COUNT(calificacion) AS calificados,
+              AVG(calificacion)   AS promedio
+         FROM ticket WHERE id_empleado = ?`, [id_empleado]);
+    const [cats] = await pool.query(
+      `SELECT DISTINCT c.nombre_categoria AS nombre
+         FROM ticket t JOIN categoria c ON c.id_categoria = t.id_categoria
+        WHERE t.id_empleado = ? ORDER BY c.nombre_categoria`, [id_empleado]);
+    return {
+      total: Number(r.total), resueltos: Number(r.resueltos), activos: Number(r.activos), no_resueltos: Number(r.no_resueltos),
+      calificaciones: { cantidad: Number(r.calificados), promedio: r.promedio == null ? null : Math.round(Number(r.promedio) * 10) / 10 },
+      categorias: cats.map(c => c.nombre),
+    };
   },
 
   getByEmpleado: async (id_empleado, { limit = 50, offset = 0, estatus, prioridad, categoria, q } = {}) => {
@@ -282,32 +297,6 @@ const Ticket = {
       [calificacion, id_ticket]
     );
     return result.affectedRows > 0;
-  },
-
-  cerrarVencidos: async () => {
-    // Solo cierra tickets SIN técnico asignado: si ya tiene técnico se le dio
-    // seguimiento y el SLA corre desde la asignación, no desde la creación.
-    const [tickets] = await pool.query(
-      `SELECT t.id_ticket, t.folio_ticket, t.titulo, t.id_empleado,
-              CONCAT(e.nombre,' ',e.ap_paterno) AS nombre_empleado,
-              e.email AS email_empleado
-       FROM ticket t
-       JOIN empleado e ON t.id_empleado = e.id_empleado
-       WHERE t.estatus = 'En proceso'
-       AND t.id_tecnico IS NULL
-       AND t.fecha_subido <= DATE_SUB(NOW(), INTERVAL 2 DAY)
-       AND t.fecha_resuelto IS NULL`
-    );
-    if (tickets.length === 0) return [];
-    const ids = tickets.map(t => t.id_ticket);
-    await pool.query(
-      `UPDATE ticket
-       SET estatus = 'No Resuelto', fecha_resuelto = NOW()
-       WHERE id_ticket IN (?)`,
-      [ids]
-    );
-    cache.del("metricas:dashboard");
-    return tickets;
   },
 
   cancelar: async (id_ticket, id_empleado) => {

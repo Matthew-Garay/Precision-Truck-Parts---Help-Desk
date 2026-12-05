@@ -283,6 +283,20 @@ export const getImagenesTicket = async (req, res) => {
   }
 };
 
+/** GET /api/tickets/empleado/:id_empleado/resumen — totales del historial (dueño o admin). */
+export const getResumenEmpleado = async (req, res) => {
+  const idParam = parseInt(req.params.id_empleado, 10);
+  if (isNaN(idParam)) return res.status(400).json({ error: "ID inválido" });
+  if (req.usuario.id_rol !== 1 && req.usuario.id_empleado !== idParam)
+    return res.status(403).json({ error: "Acceso no autorizado" });
+  try {
+    res.json(await Ticket.getResumenEmpleado(idParam));
+  } catch (err) {
+    console.error("[getResumenEmpleado]", err.message);
+    res.status(500).json({ error: "Error al obtener el resumen" });
+  }
+};
+
 export const getTicketsByEmpleado = async (req, res) => {
   try {
     const idParam = parseInt(req.params.id_empleado, 10);

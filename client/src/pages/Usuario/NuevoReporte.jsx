@@ -32,7 +32,9 @@ import { AyudaTooltip, Divider, PRIORIDAD_ICON, ToolBtn } from '../../components
 
 const MAX_IMGS = 8;
 const MAX_PALABRAS = 500;
-const EMPTY = { titulo:"", descripcion:"", palabras:0, prioridad:"", categoria:"", evidencias:[], tvId:"", tvPass:"" };
+const EMPTY = { titulo:"", descripcion:"", palabras:0, prioridad:"", categoria:"", evidencias:[], tvId:"" };
+// La contraseña de TeamViewer no se pide: quedaba guardada para siempre en el ticket.
+const escaparHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const contarPalabras = t => t.trim() ? t.trim().split(/\s+/).length : 0;
 
 const AYUDA = {
@@ -55,7 +57,6 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
   const [enviando,   setEnviando]   = useState(false);
   const [modalLimpiar, setModalLimpiar] = useState(false);
   const [tvVisible,    setTvVisible]    = useState(false);
-  const [,             setPaso]         = useState(1);
   const fileRef  = useRef();
   const editorRef = useRef(null);
   const location  = useLocation();
@@ -72,11 +73,11 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
 
   useEffect(() => {
     apiFetch(`/api/categorias?tipo=ticket`)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(data => setCategorias(
         Array.isArray(data) ? data.map(c => ({ id: c.id_categoria, valor: c.nombre_categoria, label: c.nombre_categoria })) : []
       ))
-      .catch(() => setCategorias([]));
+      .catch(() => setErrores(e => ({ ...e, categoria: "No se pudieron cargar las categorías. Recarga la página." })));
   }, []);
 
   const isDark = T.isDark;
@@ -95,7 +96,6 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
     setErrores({});
     setModalLimpiar(false);
     setTvVisible(false);
-    setPaso(1);
     if (editorRef.current) editorRef.current.innerHTML = "";
   };
 
@@ -168,7 +168,7 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
     if (!textoPlano)          e.descripcion = "La descripción es requerida";
     if (!form.prioridad)      e.prioridad   = "Selecciona una prioridad";
     if (!form.categoria)      e.categoria   = "Selecciona una categoría";
-    if (Object.keys(e).length) { setErrores(e); setPaso(Object.keys(e).some(k => k !== "descripcion") ? 1 : 2); return; }
+    if (Object.keys(e).length) { setErrores(e); return; }
 
     const catObj = categorias.find(c => c.valor === form.categoria);
     if (!catObj) { setErrores(e => ({ ...e, categoria: "Categoría no válida" })); return; }
@@ -182,8 +182,8 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
       formData.append("id_empleado",  usuario.id_empleado);
       formData.append("id_categoria", catObj.id);
       // TeamViewer: se agrega como bloque al final de la descripción solo si fue ingresado
-      if (form.tvId || form.tvPass) {
-        const tvBloque = `<hr/><p><strong>Acceso remoto (TeamViewer)</strong></p><p><strong>ID:</strong> ${form.tvId || "-"}</p><p><strong>Contraseña:</strong> ${form.tvPass || "-"}</p>`;
+      if (form.tvId.trim()) {
+        const tvBloque = `<hr/><p><strong>Acceso remoto (TeamViewer)</strong></p><p><strong>ID:</strong> ${escaparHtml(form.tvId.trim())}</p>`;
         formData.set("descripcion", (form.descripcion || "") + tvBloque);
       }
 
@@ -490,35 +490,35 @@ const card = {
               {/* TeamViewer – colapsable */}
               <div className="mt-1">
                 <label className="flex items-center gap-2 cursor-pointer select-none w-fit">
-                  <div
-                    onClick={() => { setTvVisible(v => !v); if (tvVisible) { set("tvId",""); set("tvPass",""); } }}
-                    className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0 transition-all"
-                    style={{
-                      background: tvVisible ? "#FF6600" : "transparent",
-                      border: `2px solid ${tvVisible ? "#FF6600" : isDark ? "rgba(255,255,255,0.3)" : "#d1d5db"}`,
-                    }}>
-                    {tvVisible && <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                  </div>
+                  <input
+                    type="checkbox"
+                    checked={tvVisible}
+                    onChange={e => { setTvVisible(e.target.checked); if (!e.target.checked) set("tvId", ""); }}
+                    className="w-4 h-4 flex-shrink-0 cursor-pointer"
+                    style={{ accentColor: T.orange }}
+                  />
                   <span className="text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color: dividerText }}>
                     ¿Necesitas asistencia remota (TeamViewer)?
                   </span>
                 </label>
                 {tvVisible && (
                   <div className="flex flex-col gap-1.5 mt-2">
+                    <label htmlFor="nr-tv-id" className="text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color: dividerText }}>
+                      ID de TeamViewer
+                    </label>
                     <input
+                      id="nr-tv-id"
                       value={form.tvId}
                       onChange={e => set("tvId", e.target.value)}
-                      placeholder="TeamViewer ID"
+                      placeholder="Ej. 123 456 789"
+                      inputMode="numeric"
+                      autoComplete="off"
                       style={{ ...inputStyle }}
                       onFocus={onFocus} onBlur={onBlur}
                     />
-                    <input
-                      value={form.tvPass}
-                      onChange={e => set("tvPass", e.target.value)}
-                      placeholder="Contraseña"
-                      style={{ ...inputStyle }}
-                      onFocus={onFocus} onBlur={onBlur}
-                    />
+                    <p className="text-[calc(10px+var(--fs-boost))]" style={{ color: dividerText }}>
+                      No escribas tu contraseña aquí: el técnico te la pedirá al conectarse.
+                    </p>
                   </div>
                 )}
               </div>
@@ -716,7 +716,7 @@ const card = {
                 </button>
                 <button type="button" onClick={handleSubir} disabled={enviando}
                   className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2 rounded-sm text-[calc(12px+var(--fs-boost))] font-semibold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{ background: "#FF6600" }}>
+                  style={{ background: T.orange }}>
                   {enviando ? (
                     <>
                       <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none">

@@ -540,7 +540,8 @@ export function Tooltip({ T, content, children, position = "top", delay = 350 })
 // ================================================================
 //  INLINE ALERT
 // ================================================================
-export function InlineAlert({ T, type = "info", message, title, onClose }) {
+/** `accion` opcional: { etiqueta, onClick } muestra un botón (p. ej. "Reintentar"). */
+export function InlineAlert({ T, type = "info", message, title, onClose, accion }) {
   const cfg  = TOAST_CFG[type] ?? TOAST_CFG.info;
   const Icon = cfg.Icon;
   const isDark = T?.isDark ?? false;
@@ -569,6 +570,19 @@ export function InlineAlert({ T, type = "info", message, title, onClose }) {
           {message}
         </p>
       </div>
+      {accion && (
+        <button
+          type="button"
+          onClick={accion.onClick}
+          style={{
+            flexShrink: 0, alignSelf: "center", padding: "5px 12px", borderRadius: "6px",
+            border: `1px solid ${cfg.accent}`, background: "transparent", color: tx,
+            fontSize: FS.cuerpo, fontWeight: 700, cursor: "pointer",
+          }}
+        >
+          {accion.etiqueta}
+        </button>
+      )}
       {onClose && (
         <button
           onClick={onClose}

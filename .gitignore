@@ -153,3 +153,6 @@ test-env.js
 # ── Capturas y registros de pruebas del navegador (no son código) ──
 .playwright-mcp/
 barra-unificada.png
+
+# Bocetos locales del asistente de diseño
+.superpowers/
