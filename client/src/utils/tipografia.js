@@ -16,8 +16,8 @@
  *   titulo       16   título de página
  *   kpi          18   cifras grandes de indicadores (KPI, reloj, stock destacado)
  *
- * Los valores son variables CSS (assets/design-system.css): en escritorio son
- * los de la tabla y en teléfono (≤ 640 px) suben 2 px por nivel.
+ * Los valores son variables CSS (assets/design-system.css): cada token suma
+ * --fs-boost (1 px, igual en escritorio y en teléfono) a los px de la tabla.
  * En estilos en línea:  style={{ fontSize: FS.cuerpo }}
  * En clases Tailwind:   className={FS_TAILWIND.cuerpo}
  *

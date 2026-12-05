@@ -92,14 +92,14 @@
 
 /* ── Tamaño de letra ─────────────────────────────────────────────
    Cada tamaño se escribe como calc(Npx + var(--fs-boost)) sobre la escala
-   base 9–16 px. Con +2 px el texto común queda en 11–13 px: a 9–10 px las
-   tablas y tarjetas costaban trabajo de leer. */
+   base 9–16 px. Con +1 px el texto común queda en 12–14 px en escritorio y
+   teléfono. Subir este valor agranda todo el sistema a la vez. */
 :root {
-  --fs-boost: 2px;
+  --fs-boost: 1px;
 }
 @media (max-width: 640px) {
   :root {
-    --fs-boost: 2px;
+    --fs-boost: 1px;
   }
 }
 
