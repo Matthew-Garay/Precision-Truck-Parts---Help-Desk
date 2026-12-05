@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TD
+    A["Reporte<br/>categoría y prioridad"]:::accion --> B["Asignación a técnico"]:::accion
+    B --> C{"Control de tiempos"}:::decision
+    C -- "Sin técnico 24 h" --> D["Aviso a administración"]:::alerta
+    C -- "Cerca de 48 h" --> E["Alerta preventiva"]:::alerta
+    C -- "En plazo" --> F["Atención y diagnóstico"]:::accion
+    D --> F
+    E --> F
+    F --> G["Resolución y cierre manual"]:::accion
+    G --> H["Notificación y calificación"]:::exito
+
+    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
+    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A

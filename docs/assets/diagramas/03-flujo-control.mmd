@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TD
+    A["Panel de administración<br/>y soporte técnico"]:::accion --> B["Cola de tickets"]:::accion
+    A --> C["Solicitudes de insumos"]:::accion
+    A --> D["Indicadores"]:::accion
+    A --> M["Monitor<br/>solo administración"]:::decision
+    B --> E["Atención y resolución"]:::exito
+    C --> F["Aprobación de partidas<br/>y ruta de soporte"]:::accion
+    D --> G["Alertas en tiempo real<br/>SLA, sin atender, stock crítico"]:::alerta
+    G --> E
+
+    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
+    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A

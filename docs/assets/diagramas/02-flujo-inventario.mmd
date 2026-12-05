@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TD
+    A["Movimiento<br/>entrada, salida o ajuste"]:::accion --> B{"Tipo"}:::decision
+    B -- "Entrada" --> C["Suma existencias"]:::accion
+    B -- "Salida" --> D["Valida stock disponible"]:::accion
+    B -- "Ajuste" --> E["Registra la diferencia"]:::accion
+    D --> F["Descuento con bloqueo de fila"]:::exito
+    C --> G["Kárdex con saldo anterior y nuevo"]:::exito
+    E --> G
+    F --> G
+    G --> H["Alerta de stock crítico<br/>si cae bajo el umbral"]:::alerta
+
+    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
+    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A

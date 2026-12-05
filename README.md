@@ -29,6 +29,8 @@ Las áreas de TI atienden incidencias y surten insumos con herramientas dispersa
 
 ## Operación y flujos clave
 
+<sub>Los diagramas se muestran reducidos. Haz clic en cada uno para verlo a tamaño completo.</sub>
+
 El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio único**, cada solicitud se resuelve **por partida**, cada movimiento de inventario queda **registrado con sus saldos** y cada cambio de estatus se **difunde en tiempo real** a quien debe enterarse.
 
 <details open>
@@ -38,24 +40,7 @@ El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio ún
 
 El reporte se registra con categoría, prioridad y evidencias. El control de tiempos avisa, pero no cierra: ninguna alerta cambia el estatus del ticket.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TD
-    A["Reporte<br/>categoría y prioridad"]:::accion --> B["Asignación a técnico"]:::accion
-    B --> C{"Control de tiempos"}:::decision
-    C -- "Sin técnico 24 h" --> D["Aviso a administración"]:::alerta
-    C -- "Cerca de 48 h" --> E["Alerta preventiva"]:::alerta
-    C -- "En plazo" --> F["Atención y diagnóstico"]:::accion
-    D --> F
-    E --> F
-    F --> G["Resolución y cierre manual"]:::accion
-    G --> H["Notificación y calificación"]:::exito
-
-    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
-```
+<a href="docs/assets/diagramas/00-flujo-ticket.svg"><img src="docs/assets/diagramas/00-flujo-ticket.svg" alt="Flujo 1: ticket desde el reporte hasta la calificación" title="Clic para ver a tamaño completo" width="50%"></a>
 
 <div align="center">
 
@@ -77,23 +62,7 @@ flowchart TD
 
 El empleado arma su pedido sin consultar existencias. La administración aprueba o no aprueba cada partida y puede ajustar la cantidad. La validación de stock ocurre al aprobar, en la misma transacción que el descuento y su movimiento en kárdex.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TD
-    A["Solicitud<br/>sin consulta previa de existencias"]:::accion --> B["Revisión por partida"]:::accion
-    B --> C{"Resolución"}:::decision
-    C -- "No aprobada o rechazada" --> D["Estatus actualizado"]:::alerta
-    C -- "Aprobada" --> E["Validación de stock<br/>y ruta entre sucursales"]:::accion
-    E --> F["Movimiento en kárdex<br/>y descuento"]:::exito
-    F --> G["Aviso al solicitante"]:::evento
-    D --> G
-
-    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-    classDef evento fill:#E0F2FE,stroke:#0369A1,color:#0F172A
-    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
-```
+<a href="docs/assets/diagramas/01-flujo-solicitud.svg"><img src="docs/assets/diagramas/01-flujo-solicitud.svg" alt="Flujo 2: solicitud de insumos aprobada por partida" title="Clic para ver a tamaño completo" width="50%"></a>
 
 </details>
 
@@ -104,24 +73,7 @@ flowchart TD
 
 Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio de existencias. Una salida interna no requiere solicitud previa: lleva solicitante, responsable, ruta y justificación. Una salida puede anularse con motivo, y la anulación conserva el registro original.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TD
-    A["Movimiento<br/>entrada, salida o ajuste"]:::accion --> B{"Tipo"}:::decision
-    B -- "Entrada" --> C["Suma existencias"]:::accion
-    B -- "Salida" --> D["Valida stock disponible"]:::accion
-    B -- "Ajuste" --> E["Registra la diferencia"]:::accion
-    D --> F["Descuento con bloqueo de fila"]:::exito
-    C --> G["Kárdex con saldo anterior y nuevo"]:::exito
-    E --> G
-    F --> G
-    G --> H["Alerta de stock crítico<br/>si cae bajo el umbral"]:::alerta
-
-    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
-```
+<a href="docs/assets/diagramas/02-flujo-inventario.svg"><img src="docs/assets/diagramas/02-flujo-inventario.svg" alt="Flujo 3: movimientos de inventario y kárdex" title="Clic para ver a tamaño completo" width="50%"></a>
 
 </details>
 
@@ -132,23 +84,7 @@ flowchart TD
 
 La administración y el soporte técnico trabajan desde colas filtradas por estatus, prioridad y categoría. Soporte técnico registra observaciones y ruta; la administración aprueba las partidas. Las alertas en tiempo real llegan a quien debe atenderlas.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TD
-    A["Panel de administración<br/>y soporte técnico"]:::accion --> B["Cola de tickets"]:::accion
-    A --> C["Solicitudes de insumos"]:::accion
-    A --> D["Indicadores"]:::accion
-    A --> M["Monitor<br/>solo administración"]:::decision
-    B --> E["Atención y resolución"]:::exito
-    C --> F["Aprobación de partidas<br/>y ruta de soporte"]:::accion
-    D --> G["Alertas en tiempo real<br/>SLA, sin atender, stock crítico"]:::alerta
-    G --> E
-
-    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
-```
+<a href="docs/assets/diagramas/03-flujo-control.svg"><img src="docs/assets/diagramas/03-flujo-control.svg" alt="Flujo 4: control de administración y soporte técnico" title="Clic para ver a tamaño completo" width="50%"></a>
 
 </details>
 
@@ -207,6 +143,8 @@ Vista exclusiva de administración con el estado de las conexiones, la telemetr�
 
 ### Modelo de datos
 
+<sub>Haz clic en cada diagrama para verlo a tamaño completo.</sub>
+
 El modelo tiene 22 entidades principales. Se muestran por dominio para que cada diagrama sea legible; una misma entidad puede aparecer en más de uno como referencia.
 
 <details>
@@ -214,15 +152,7 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 <br>
 
-```mermaid
-erDiagram
-    ROL ||--o{ EMPLEADO : asigna
-    DEPARTAMENTO ||--o{ EMPLEADO : agrupa
-    SUCURSAL ||--o{ EMPLEADO : ubica
-    DIRECCION ||--o{ EMPLEADO : registra
-    EMPLEADO ||--o{ HISTORIAL_ACCESO : genera
-    CATEGORIA ||--o{ CATEGORIA_AMBITO : define
-```
+<a href="docs/assets/diagramas/04-er-personal.svg"><img src="docs/assets/diagramas/04-er-personal.svg" alt="Entidades de personal, acceso y catálogos" title="Clic para ver a tamaño completo" width="75%"></a>
 
 </details>
 
@@ -231,18 +161,7 @@ erDiagram
 
 <br>
 
-```mermaid
-erDiagram
-    EMPLEADO ||--o{ TICKET : levanta
-    EMPLEADO ||--o{ TICKET : atiende
-    CATEGORIA ||--o{ TICKET : clasifica
-    TICKET ||--o{ TICKET_HISTORIAL : audita
-    TICKET ||--o{ TICKET_EVIDENCIA : adjunta
-    CATEGORIA ||--o{ MANUAL : clasifica
-    CATEGORIA ||--o{ ARTICULO_CONOCIMIENTO : clasifica
-    ARTICULO_CONOCIMIENTO ||--o{ ARTICULO_VOTO : recibe
-    EMPLEADO ||--o{ ARTICULO_VOTO : emite
-```
+<a href="docs/assets/diagramas/05-er-tickets.svg"><img src="docs/assets/diagramas/05-er-tickets.svg" alt="Entidades de tickets, manuales y conocimiento" title="Clic para ver a tamaño completo" width="75%"></a>
 
 </details>
 
@@ -251,16 +170,7 @@ erDiagram
 
 <br>
 
-```mermaid
-erDiagram
-    CATEGORIA ||--o{ INSUMO : clasifica
-    INSUMO ||--o{ UNIDAD_INSUMO : individualiza
-    INSUMO ||--o{ SOLICITUD_INSUMO : se_pide
-    INSUMO ||--o{ MOVIMIENTO_INVENTARIO : registra
-    SUCURSAL ||--o{ MOVIMIENTO_INVENTARIO : ubica
-    SOLICITUD ||--o{ MOVIMIENTO_INVENTARIO : origina
-    SALIDA_INTERNA ||--o{ MOVIMIENTO_INVENTARIO : origina
-```
+<a href="docs/assets/diagramas/06-er-inventario.svg"><img src="docs/assets/diagramas/06-er-inventario.svg" alt="Entidades de inventario y movimientos" title="Clic para ver a tamaño completo" width="75%"></a>
 
 </details>
 
@@ -269,16 +179,7 @@ erDiagram
 
 <br>
 
-```mermaid
-erDiagram
-    EMPLEADO ||--o{ SOLICITUD : realiza
-    SUCURSAL ||--o{ SOLICITUD : origen_destino
-    SOLICITUD ||--|{ SOLICITUD_INSUMO : contiene
-    EMPLEADO ||--o{ SALIDA_INTERNA : solicita
-    SUCURSAL ||--o{ SALIDA_INTERNA : ruta
-    SALIDA_INTERNA ||--o{ SALIDA_ANULACION : puede_anularse
-    SALIDA_INTERNA ||--o{ SALIDA_CAMBIO : corrige
-```
+<a href="docs/assets/diagramas/07-er-solicitudes.svg"><img src="docs/assets/diagramas/07-er-solicitudes.svg" alt="Entidades de solicitudes y salidas internas" title="Clic para ver a tamaño completo" width="75%"></a>
 
 </details>
 
@@ -308,26 +209,7 @@ El servidor se comunica con la API de identidad de Zoho mediante **OpenID Connec
 
 <br>
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Usuario
-    participant C as Cliente
-    participant S as Servidor
-    participant Z as Zoho
-    participant D as Base de datos
-    U->>C: Inicia sesión con Zoho
-    C->>S: Solicita inicio federado
-    S->>Z: Redirige al proveedor
-    Z-->>S: Identidad verificada
-    S->>D: Busca empleado activo
-    alt Registrado y activo
-        D-->>S: Registro encontrado
-        S-->>C: Sesión iniciada
-    else No registrado o inactivo
-        S-->>C: Acceso denegado
-    end
-```
+<a href="docs/assets/diagramas/08-secuencia-zoho.svg"><img src="docs/assets/diagramas/08-secuencia-zoho.svg" alt="Secuencia del inicio de sesión con Zoho" title="Clic para ver a tamaño completo" width="50%"></a>
 
 <sub>El flujo verifica el estado de cada solicitud para impedir su falsificación. Los parámetros técnicos de la integración se omiten deliberadamente.</sub>
 
@@ -380,13 +262,7 @@ Conteo de reglas `@media` por valor de ancho en el código del cliente:
 
 Las capas defensivas son independientes: ninguna depende de que otra funcione. Esta sección describe su propósito y funcionamiento conceptual; no incluye parámetros ni configuraciones.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart LR
-    L1["1 · Perímetro"]:::capa --> L2["2 · Identidad"]:::capa --> L3["3 · Autorización"]:::capa --> L4["4 · Entrada"]:::capa --> L5["5 · Lógica y datos"]:::capa --> L6["6 · Evidencia"]:::capa
-
-    classDef capa fill:#EFF6FF,stroke:#1D4ED8,color:#0F172A
-```
+<a href="docs/assets/diagramas/09-seguridad.svg"><img src="docs/assets/diagramas/09-seguridad.svg" alt="Capas de seguridad" title="Clic para ver a tamaño completo" width="50%"></a>
 
 | Capa | Propósito | Mecanismo a nivel conceptual |
 |---|---|---|
@@ -422,26 +298,7 @@ flowchart LR
 
 El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente es una aplicación de página única que consume una API REST en JSON y un canal de tiempo real. El servidor aplica el patrón **Modelo-Vista-Controlador** en su capa de negocio.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TB
-    SPA["Cliente · React 18 · Vite 6"]:::vista
-    subgraph Servidor["Servidor · Node.js 22 · Express 5"]
-        MW["Middlewares<br/>seguridad · roles · validación"]:::transversal --> RT["Rutas y guardas"]:::control --> CT["Controladores<br/>orquestación y transacciones"]:::control --> SV["Servicios y modelo<br/>acceso a datos"]:::modelo
-        CT --> IO["Tiempo real<br/>Socket.IO"]:::transversal
-        WK["Tareas programadas"]:::transversal --> SV
-    end
-    DB[("MySQL 8")]:::datos
-    SPA -- "HTTPS · JSON" --> MW
-    SPA <-- "WebSocket autenticado" --> IO
-    SV --> DB
-
-    classDef vista fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef control fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef modelo fill:#DCFCE7,stroke:#15803D,color:#0F172A
-    classDef transversal fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
-    classDef datos fill:#E0F2FE,stroke:#0369A1,color:#0F172A
-```
+<a href="docs/assets/diagramas/10-arquitectura.svg"><img src="docs/assets/diagramas/10-arquitectura.svg" alt="Arquitectura cliente-servidor" title="Clic para ver a tamaño completo" width="50%"></a>
 
 ### Cómo se aplicó MVC
 
@@ -459,18 +316,7 @@ flowchart TB
 
 <br>
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
-flowchart TB
-    P["Presentación<br/>páginas por rol · componentes por dominio · contextos y servicios HTTP"]:::vista
-    Ap["Aplicación<br/>middlewares transversales · rutas · controladores"]:::control
-    D["Dominio y datos<br/>servicios · consultas parametrizadas · MySQL 8"]:::modelo
-    P --> Ap --> D
-
-    classDef vista fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef control fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef modelo fill:#DCFCE7,stroke:#15803D,color:#0F172A
-```
+<a href="docs/assets/diagramas/11-capas.svg"><img src="docs/assets/diagramas/11-capas.svg" alt="Capas del patrón MVC" title="Clic para ver a tamaño completo" width="50%"></a>
 
 </details>
 
@@ -555,26 +401,7 @@ PrecisionTrucks_HelpDesk/
 
 Las fechas provienen del historial de commits del repositorio. Cada hito es el commit que introduce o consolida la capacidad indicada.
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 420}}}%%
-flowchart TD
-    H1["29 abr · Incidencias y modo oscuro"]:::fund --> H2["30 abr · Manuales técnicos"]:::fund
-    H2 --> H3["18 may · CSRF y control de archivos"]:::seg
-    H3 --> H4["8 jul · Visor PDF, impresión y caché"]:::cons
-    H4 --> H5["22 jul · Documentación técnica"]:::cons
-    H5 --> H6["7 oct · Inicio de sesión con Zoho"]:::ident
-    H6 --> H7["18 nov · Integridad de BD e indicadores"]:::inv
-    H7 --> H8["23 nov · Conocimiento con búsqueda en PDF"]:::inv
-    H8 --> H9["4 dic · Monitor en vivo"]:::op
-    H9 --> H10["5 dic · Documentación técnica completa"]:::op
-
-    classDef fund fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
-    classDef seg fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
-    classDef cons fill:#FEF3C7,stroke:#B45309,color:#0F172A
-    classDef ident fill:#E0F2FE,stroke:#0369A1,color:#0F172A
-    classDef inv fill:#DCFCE7,stroke:#15803D,color:#0F172A
-    classDef op fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-```
+<a href="docs/assets/diagramas/12-linea-tiempo.svg"><img src="docs/assets/diagramas/12-linea-tiempo.svg" alt="Línea de tiempo de hitos del proyecto" title="Clic para ver a tamaño completo" width="50%"></a>
 
 <sub>Cifras del historial: **230 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
 

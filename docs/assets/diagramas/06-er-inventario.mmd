@@ -1,0 +1,8 @@
+erDiagram
+    CATEGORIA ||--o{ INSUMO : clasifica
+    INSUMO ||--o{ UNIDAD_INSUMO : individualiza
+    INSUMO ||--o{ SOLICITUD_INSUMO : se_pide
+    INSUMO ||--o{ MOVIMIENTO_INVENTARIO : registra
+    SUCURSAL ||--o{ MOVIMIENTO_INVENTARIO : ubica
+    SOLICITUD ||--o{ MOVIMIENTO_INVENTARIO : origina
+    SALIDA_INTERNA ||--o{ MOVIMIENTO_INVENTARIO : origina

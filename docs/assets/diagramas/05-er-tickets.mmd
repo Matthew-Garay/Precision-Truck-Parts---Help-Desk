@@ -1,0 +1,10 @@
+erDiagram
+    EMPLEADO ||--o{ TICKET : levanta
+    EMPLEADO ||--o{ TICKET : atiende
+    CATEGORIA ||--o{ TICKET : clasifica
+    TICKET ||--o{ TICKET_HISTORIAL : audita
+    TICKET ||--o{ TICKET_EVIDENCIA : adjunta
+    CATEGORIA ||--o{ MANUAL : clasifica
+    CATEGORIA ||--o{ ARTICULO_CONOCIMIENTO : clasifica
+    ARTICULO_CONOCIMIENTO ||--o{ ARTICULO_VOTO : recibe
+    EMPLEADO ||--o{ ARTICULO_VOTO : emite

@@ -1,0 +1,18 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TB
+    SPA["Cliente · React 18 · Vite 6"]:::vista
+    subgraph Servidor["Servidor · Node.js 22 · Express 5"]
+        MW["Middlewares<br/>seguridad · roles · validación"]:::transversal --> RT["Rutas y guardas"]:::control --> CT["Controladores<br/>orquestación y transacciones"]:::control --> SV["Servicios y modelo<br/>acceso a datos"]:::modelo
+        CT --> IO["Tiempo real<br/>Socket.IO"]:::transversal
+        WK["Tareas programadas"]:::transversal --> SV
+    end
+    DB[("MySQL 8")]:::datos
+    SPA -- "HTTPS · JSON" --> MW
+    SPA <-- "WebSocket autenticado" --> IO
+    SV --> DB
+
+    classDef vista fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef control fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef modelo fill:#DCFCE7,stroke:#15803D,color:#0F172A
+    classDef transversal fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
+    classDef datos fill:#E0F2FE,stroke:#0369A1,color:#0F172A

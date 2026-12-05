@@ -1,0 +1,8 @@
+erDiagram
+    EMPLEADO ||--o{ SOLICITUD : realiza
+    SUCURSAL ||--o{ SOLICITUD : origen_destino
+    SOLICITUD ||--|{ SOLICITUD_INSUMO : contiene
+    EMPLEADO ||--o{ SALIDA_INTERNA : solicita
+    SUCURSAL ||--o{ SALIDA_INTERNA : ruta
+    SALIDA_INTERNA ||--o{ SALIDA_ANULACION : puede_anularse
+    SALIDA_INTERNA ||--o{ SALIDA_CAMBIO : corrige

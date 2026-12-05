@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant C as Cliente
+    participant S as Servidor
+    participant Z as Zoho
+    participant D as Base de datos
+    U->>C: Inicia sesión con Zoho
+    C->>S: Solicita inicio federado
+    S->>Z: Redirige al proveedor
+    Z-->>S: Identidad verificada
+    S->>D: Busca empleado activo
+    alt Registrado y activo
+        D-->>S: Registro encontrado
+        S-->>C: Sesión iniciada
+    else No registrado o inactivo
+        S-->>C: Acceso denegado
+    end

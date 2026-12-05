@@ -1,0 +1,10 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TB
+    P["Presentación<br/>páginas por rol · componentes por dominio · contextos y servicios HTTP"]:::vista
+    Ap["Aplicación<br/>middlewares transversales · rutas · controladores"]:::control
+    D["Dominio y datos<br/>servicios · consultas parametrizadas · MySQL 8"]:::modelo
+    P --> Ap --> D
+
+    classDef vista fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef control fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef modelo fill:#DCFCE7,stroke:#15803D,color:#0F172A

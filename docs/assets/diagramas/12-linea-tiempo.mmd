@@ -1,0 +1,18 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 420}}}%%
+flowchart TD
+    H1["29 abr · Incidencias y modo oscuro"]:::fund --> H2["30 abr · Manuales técnicos"]:::fund
+    H2 --> H3["18 may · CSRF y control de archivos"]:::seg
+    H3 --> H4["8 jul · Visor PDF, impresión y caché"]:::cons
+    H4 --> H5["22 jul · Documentación técnica"]:::cons
+    H5 --> H6["7 oct · Inicio de sesión con Zoho"]:::ident
+    H6 --> H7["18 nov · Integridad de BD e indicadores"]:::inv
+    H7 --> H8["23 nov · Conocimiento con búsqueda en PDF"]:::inv
+    H8 --> H9["4 dic · Monitor en vivo"]:::op
+    H9 --> H10["5 dic · Documentación técnica completa"]:::op
+
+    classDef fund fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef seg fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
+    classDef cons fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef ident fill:#E0F2FE,stroke:#0369A1,color:#0F172A
+    classDef inv fill:#DCFCE7,stroke:#15803D,color:#0F172A
+    classDef op fill:#FEE2E2,stroke:#B91C1C,color:#0F172A

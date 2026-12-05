@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TD
+    A["Solicitud<br/>sin consulta previa de existencias"]:::accion --> B["Revisión por partida"]:::accion
+    B --> C{"Resolución"}:::decision
+    C -- "No aprobada o rechazada" --> D["Estatus actualizado"]:::alerta
+    C -- "Aprobada" --> E["Validación de stock<br/>y ruta entre sucursales"]:::accion
+    E --> F["Movimiento en kárdex<br/>y descuento"]:::exito
+    F --> G["Aviso al solicitante"]:::evento
+    D --> G
+
+    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
+    classDef evento fill:#E0F2FE,stroke:#0369A1,color:#0F172A
+    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
