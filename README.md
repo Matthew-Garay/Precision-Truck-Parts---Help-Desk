@@ -372,11 +372,11 @@ Cliente-servidor desacoplado: una aplicación de página única consume una API 
 
 ## Recorrido del proyecto
 
-Las fechas provienen del historial de commits del repositorio. Cada hito es el commit que introduce o consolida la capacidad indicada.
+Cada barra es una fase de trabajo con las fechas de sus commits; los rombos son hitos verificados en el historial.
 
-<a href="docs/assets/diagramas/12-linea-tiempo.svg"><img src="docs/assets/diagramas/12-linea-tiempo.svg" alt="Línea de tiempo de hitos del proyecto" title="Clic para ver a tamaño completo" width="40%"></a>
+<a href="docs/assets/diagramas/12-recorrido-gantt.svg"><img src="docs/assets/diagramas/12-recorrido-gantt.svg" alt="Gantt del recorrido del proyecto por fases" title="Clic para ver a tamaño completo" width="60%"></a>
 
-<sub>Cifras del historial: **230 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
+<sub>Cifras del historial: **233 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
 
 ---
 

@@ -1,0 +1,23 @@
+%%{init: {"theme": "base", "gantt": {"todayMarker": "off", "barHeight": 22, "barGap": 6, "fontSize": 13}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "doneTaskBkgColor": "#1D4ED8", "doneTaskBorderColor": "#1E3A8A", "taskBkgColor": "#1D4ED8", "taskBorderColor": "#1E3A8A", "taskTextColor": "#FFFFFF", "taskTextOutsideColor": "#0F172A", "taskTextDarkColor": "#0F172A", "activeTaskBkgColor": "#15803D", "activeTaskBorderColor": "#14532D", "critBkgColor": "#B91C1C", "critBorderColor": "#7F1D1D", "sectionBkgColor": "#EFF6FF", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#EFF6FF", "gridColor": "#CBD5E1", "titleColor": "#0F172A", "textColor": "#0F172A", "milestoneBkgColor": "#F59E0B", "milestoneBorderColor": "#B45309"}}}%%
+gantt
+    title Recorrido del proyecto por fases
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    todayMarker off
+    section Fundación
+    Incidencias y modo oscuro          :done, a1, 2026-04-29, 1d
+    Módulo de manuales técnicos        :done, a2, 2026-04-30, 1d
+    Protección CSRF y rutas de archivo :done, a3, 2026-05-18, 1d
+    section Consolidación
+    Impresión, visor PDF y caché       :done, b1, 2026-06-02, 2026-08-10
+    section Identidad e inventario
+    Inventario y firmas de solicitud   :done, c1, 2026-10-03, 2026-10-28
+    Inicio de sesión con Zoho          :milestone, c2, 2026-10-07, 0d
+    section Indicadores y conocimiento
+    Integridad de datos e indicadores  :done, d1, 2026-11-10, 2026-11-21
+    Base de conocimiento               :milestone, d2, 2026-11-23, 0d
+    section Reportes e impresión
+    Hojas, reportes y formatos         :done, e1, 2026-11-30, 2026-12-03
+    section Operación
+    Monitor en vivo                    :milestone, f1, 2026-12-04, 0d
+    Documentación técnica completa     :done, f2, 2026-12-05, 1d
