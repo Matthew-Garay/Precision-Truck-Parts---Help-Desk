@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-labelledby="t d">
+  <title id="t">Módulos del sistema</title>
+  <desc id="d">Un núcleo central conecta cinco módulos: tickets y SLA, inventario, manuales, tiempo real y monitor.</desc>
+  <style>
+    .fuente { font-family: "Segoe UI", Arial, sans-serif; }
+    .hub { font: 700 22px "Segoe UI", Arial, sans-serif; fill: #FFFFFF; text-anchor: middle; }
+    .titulo { font: 700 17px "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+    .linea { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #334155; text-anchor: middle; }
+    .pie { font: 600 12px "Segoe UI", Arial, sans-serif; fill: #64748B; text-anchor: middle; }
+    .conector { fill: none; stroke: #94A3B8; stroke-width: 2; }
+  </style>
+  <rect width="960" height="330" fill="#FFFFFF"/>
+  <rect x="290" y="18" width="380" height="52" rx="14" fill="#0F172A"/>
+  <text class="hub" x="480" y="51">Precision HelpDesk</text>
+  <path class="conector" d="M480 70 L480 100 M116 100 L844 100 M116 100 L116 112 M298 100 L298 112 M480 100 L480 112 M662 100 L662 112 M844 100 L844 112"/>
+
+  <g>
+    <rect x="32" y="112" width="168" height="200" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="32" y="112" width="168" height="10" rx="4" fill="#1D4ED8"/>
+    <text class="titulo" x="116" y="158" fill="#1D4ED8">Tickets y SLA</text>
+    <text class="linea" x="116" y="192">Folio único y alertas</text>
+    <text class="linea" x="116" y="212">Evidencias e historial</text>
+    <text class="pie" x="116" y="290">Empleado · técnico · admin</text>
+  </g>
+  <g>
+    <rect x="214" y="112" width="168" height="200" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="214" y="112" width="168" height="10" rx="4" fill="#15803D"/>
+    <text class="titulo" x="298" y="158" fill="#15803D">Inventario</text>
+    <text class="linea" x="298" y="192">Solicitudes por partida</text>
+    <text class="linea" x="298" y="212">Kárdex con saldos</text>
+    <text class="pie" x="298" y="290">Administración · soporte</text>
+  </g>
+  <g>
+    <rect x="396" y="112" width="168" height="200" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="396" y="112" width="168" height="10" rx="4" fill="#B45309"/>
+    <text class="titulo" x="480" y="158" fill="#B45309">Manuales</text>
+    <text class="linea" x="480" y="192">PDF por categoría</text>
+    <text class="linea" x="480" y="212">Búsqueda y conocimiento</text>
+    <text class="pie" x="480" y="290">Todos los roles</text>
+  </g>
+  <g>
+    <rect x="578" y="112" width="168" height="200" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="578" y="112" width="168" height="10" rx="4" fill="#0E7490"/>
+    <text class="titulo" x="662" y="158" fill="#0E7490">Tiempo real</text>
+    <text class="linea" x="662" y="192">Salas por usuario</text>
+    <text class="linea" x="662" y="212">Cambios sin recargar</text>
+    <text class="pie" x="662" y="290">Todos los roles</text>
+  </g>
+  <g>
+    <rect x="760" y="112" width="168" height="200" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="760" y="112" width="168" height="10" rx="4" fill="#6D28D9"/>
+    <text class="titulo" x="844" y="158" fill="#6D28D9">Monitor</text>
+    <text class="linea" x="844" y="192">Conexiones y telemetría</text>
+    <text class="linea" x="844" y="212">Alertas del día</text>
+    <text class="pie" x="844" y="290">Solo administración</text>
+  </g>
+</svg>

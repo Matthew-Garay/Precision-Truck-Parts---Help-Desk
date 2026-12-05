@@ -38,7 +38,7 @@ El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio ún
 
 <br>
 
-El reporte se registra con categoría, prioridad y evidencias. El control de tiempos avisa, pero no cierra: ninguna alerta cambia el estatus del ticket.
+El control de tiempos avisa, pero no cierra el ticket.
 
 <a href="docs/assets/diagramas/00-flujo-ticket.svg"><img src="docs/assets/diagramas/00-flujo-ticket.svg" alt="Flujo 1: ticket desde el reporte hasta la calificación" title="Clic para ver a tamaño completo" width="40%"></a>
 
@@ -60,7 +60,7 @@ El reporte se registra con categoría, prioridad y evidencias. El control de tie
 
 <br>
 
-El empleado arma su pedido sin consultar existencias. La administración aprueba o no aprueba cada partida y puede ajustar la cantidad. La validación de stock ocurre al aprobar, en la misma transacción que el descuento y su movimiento en kárdex.
+La validación de stock ocurre al aprobar, en la misma transacción que el descuento.
 
 <a href="docs/assets/diagramas/01-flujo-solicitud.svg"><img src="docs/assets/diagramas/01-flujo-solicitud.svg" alt="Flujo 2: solicitud de insumos aprobada por partida" title="Clic para ver a tamaño completo" width="40%"></a>
 
@@ -71,7 +71,7 @@ El empleado arma su pedido sin consultar existencias. La administración aprueba
 
 <br>
 
-Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio de existencias. Una salida interna no requiere solicitud previa: lleva solicitante, responsable, ruta y justificación. Una salida puede anularse con motivo, y la anulación conserva el registro original.
+Cada movimiento se escribe en la misma transacción que el cambio de existencias.
 
 <a href="docs/assets/diagramas/02-flujo-inventario.svg"><img src="docs/assets/diagramas/02-flujo-inventario.svg" alt="Flujo 3: movimientos de inventario y kárdex" title="Clic para ver a tamaño completo" width="40%"></a>
 
@@ -82,7 +82,7 @@ Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio 
 
 <br>
 
-La administración y el soporte técnico trabajan desde colas filtradas por estatus, prioridad y categoría. Soporte técnico registra observaciones y ruta; la administración aprueba las partidas. Las alertas en tiempo real llegan a quien debe atenderlas.
+Soporte técnico registra observaciones y ruta; la administración aprueba las partidas.
 
 <a href="docs/assets/diagramas/03-flujo-control.svg"><img src="docs/assets/diagramas/03-flujo-control.svg" alt="Flujo 4: control de administración y soporte técnico" title="Clic para ver a tamaño completo" width="40%"></a>
 
@@ -97,15 +97,19 @@ La administración y el soporte técnico trabajan desde colas filtradas por esta
 
 ## Módulos funcionales
 
-Todos los módulos comparten la misma sesión, el mismo control de roles y el mismo canal de tiempo real.
+<div align="center">
+
+<a href="docs/assets/ilustraciones/modulos.svg"><img src="docs/assets/ilustraciones/modulos.svg" alt="Módulos del sistema: tickets y SLA, inventario, manuales, tiempo real y monitor" width="90%"></a>
+
+</div>
 
 ### Tickets y SLA
 
-Los folios tienen formato anual y mensual, y se generan con bloqueo transaccional para impedir duplicados. Las evidencias se validan por su firma binaria y los nombres en disco los genera el servidor. El historial registra cada cambio por campo, con actor y fecha; la notificación informa en el momento, pero el historial es la fuente de verdad. Mientras el ticket está abierto, el empleado puede editar su prioridad y su categoría.
+Folio único, evidencias validadas e historial por campo.
 
 ### Solicitudes e inventario
 
-Los insumos pueden llevar fotografía. Un insumo con movimientos o solicitudes pendientes se inhabilita; no se elimina. Las solicitudes se aprueban por partida, con posibilidad de ajustar cantidades. Soporte técnico registra observaciones y ruta, pero no aprueba partidas. Las rutas indican origen y destino entre sucursales.
+Aprobación por partida y kárdex con saldos. No permite existencias negativas.
 
 <details>
 <summary><strong>Reglas de consistencia del kárdex</strong></summary>
@@ -119,13 +123,13 @@ Los insumos pueden llevar fotografía. Un insumo con movimientos o solicitudes p
 
 </details>
 
-### Manuales y base de conocimiento
+### Manuales y conocimiento
 
-Los manuales técnicos son PDF organizados por categoría, con búsqueda por texto. Su gestión es exclusiva de administración. La base de conocimiento publica artículos de texto, con búsqueda dentro de los PDF y votos de los empleados.
+PDF por categoría con búsqueda por texto, y base de conocimiento con artículos.
 
 ### Tiempo real y notificaciones
 
-El canal se abre con Socket.IO. Cada conexión se autentica con la sesión del usuario; si la sesión no es válida, el canal rechaza la conexión. Cada cliente entra a una sala personal y los administradores a una sala propia. Ningún evento se difunde a todos los clientes.
+Socket.IO con salas por usuario. Ningún evento se difunde a todos los clientes.
 
 <details>
 <summary><strong>Catálogo de eventos (11)</strong></summary>
@@ -139,13 +143,11 @@ El canal se abre con Socket.IO. Cada conexión se autentica con la sesión del u
 
 ### Monitor del sistema
 
-Vista exclusiva de administración con el estado de las conexiones, la telemetría real del servidor, los recursos, los insumos y las alertas del día.
+Conexiones, telemetría del servidor y alertas del día. Solo administración.
 
 ### Modelo de datos
 
-<sub>Haz clic en cada diagrama para verlo a tamaño completo.</sub>
-
-El modelo tiene 22 entidades principales. Se muestran por dominio para que cada diagrama sea legible; una misma entidad puede aparecer en más de uno como referencia.
+<sub>22 entidades principales, por dominio. Haz clic en cada diagrama para verlo a tamaño completo.</sub>
 
 <details>
 <summary><strong>Personal, acceso y catálogos</strong></summary>
@@ -183,35 +185,33 @@ El modelo tiene 22 entidades principales. Se muestran por dominio para que cada 
 
 </details>
 
-<sub>Los diagramas muestran las entidades principales y sus cardinalidades. Omiten columnas de credenciales y de control de sesión.</sub>
-
 ---
 
 ## Integración con Zoho
 
 <div align="center">
 
-<img src="client/public/assets/img/zoho-logo.svg" alt="Zoho" height="44">
+<img src="client/public/assets/img/zoho-logo.svg" alt="Zoho" height="40">
 
 </div>
 
 <br>
 
-El servidor se comunica con la API de identidad de Zoho mediante **OpenID Connect**. Con esa integración el sistema cubre tres funciones: inicio de sesión federado, fotografía de perfil y correo. Su uso es opcional y no sustituye el inicio de sesión local.
+El sistema usa la API de identidad de Zoho con OpenID Connect. Es opcional y no sustituye el inicio de sesión local.
 
-- **Inicio de sesión federado.** El servidor redirige al proveedor, valida la respuesta y busca al empleado en la base de datos. Solo accede quien ya está registrado y activo; una cuenta de Zoho sin registro no crea empleados.
-- **Fotografía de perfil.** Se toma de la identidad solo si la imagen proviene del dominio de Zoho, y se normaliza antes de guardarse.
-- **Correo.** El código de recuperación de contraseña se envía por SMTP, compatible con cuentas de Zoho. El correo se reserva a esa función.
-- **Monitoreo.** El monitor de administración muestra el estado de la integración.
+- **Inicio federado:** solo accede quien ya está registrado y activo.
+- **Foto de perfil:** se toma de Zoho solo si proviene de su dominio.
+- **Correo:** el código de recuperación, por SMTP compatible con Zoho.
+- **Monitoreo:** el monitor muestra el estado de la integración.
 
 <details>
 <summary><strong>Secuencia del inicio de sesión</strong></summary>
 
 <br>
 
-<a href="docs/assets/diagramas/08-secuencia-zoho.svg"><img src="docs/assets/diagramas/08-secuencia-zoho.svg" alt="Secuencia del inicio de sesión con Zoho" title="Clic para ver a tamaño completo" width="40%"></a>
+<a href="docs/assets/diagramas/08-secuencia-zoho.svg"><img src="docs/assets/diagramas/08-secuencia-zoho.svg" alt="Secuencia del inicio de sesión con Zoho" title="Clic para ver a tamaño completo" width="50%"></a>
 
-<sub>El flujo verifica el estado de cada solicitud para impedir su falsificación. Los parámetros técnicos de la integración se omiten deliberadamente.</sub>
+<sub>El flujo verifica el estado de cada solicitud para impedir su falsificación.</sub>
 
 </details>
 
@@ -219,7 +219,18 @@ El servidor se comunica con la API de identidad de Zoho mediante **OpenID Connec
 
 ## Diseño responsivo y experiencia de usuario
 
-El diseño combina una **base fluida** con **ajustes por ancho de pantalla**. La hoja de estilos no sigue un enfoque estrictamente *mobile-first*: contiene reglas generales y reglas para pantallas angostas, y en algunos componentes predominan las segundas.
+<div align="center">
+
+<a href="docs/assets/ilustraciones/responsivo.svg"><img src="docs/assets/ilustraciones/responsivo.svg" alt="Diseño responsivo en teléfono, tableta y escritorio" width="70%"></a>
+
+</div>
+
+Base fluida con ajustes por ancho de pantalla. No es estrictamente *mobile-first*.
+
+<details>
+<summary><strong>Criterios aplicados en el código</strong></summary>
+
+<br>
 
 | Aspecto | Criterio aplicado en el código |
 |---|---|
@@ -229,6 +240,8 @@ El diseño combina una **base fluida** con **ajustes por ancho de pantalla**. La
 | **Tipografía** | Escala de siete niveles semánticos. Los metadatos usan niveles menores; las hojas de impresión quedan fuera de la escala. |
 | **Área táctil** | En pantallas de hasta 767 px, los botones de acción tienen un área mínima de 44 × 44 px (WCAG 2.5.5). |
 | **Tema claro y oscuro** | Tokens de color compartidos y preferencia persistente entre sesiones. |
+
+</details>
 
 <details>
 <summary><strong>Puntos de ruptura declarados en las hojas de estilos</strong></summary>
@@ -260,9 +273,14 @@ Conteo de reglas `@media` por valor de ancho en el código del cliente:
 
 ## Seguridad y auditoría informática
 
-Las capas defensivas son independientes: ninguna depende de que otra funcione. Esta sección describe su propósito y funcionamiento conceptual; no incluye parámetros ni configuraciones.
+Seis capas independientes: ninguna depende de que otra funcione. Esta sección describe el propósito de cada una, sin parámetros ni configuraciones.
 
-<a href="docs/assets/diagramas/09-seguridad.svg"><img src="docs/assets/diagramas/09-seguridad.svg" alt="Capas de seguridad" title="Clic para ver a tamaño completo" width="40%"></a>
+<a href="docs/assets/diagramas/09-seguridad.svg"><img src="docs/assets/diagramas/09-seguridad.svg" alt="Capas de seguridad: perímetro, identidad, autorización, entrada, lógica y datos, evidencia" title="Clic para ver a tamaño completo" width="70%"></a>
+
+<details>
+<summary><strong>Detalle por capa</strong></summary>
+
+<br>
 
 | Capa | Propósito | Mecanismo a nivel conceptual |
 |---|---|---|
@@ -275,6 +293,8 @@ Las capas defensivas son independientes: ninguna depende de que otra funcione. E
 | **Archivos** | Admitir solo tipos permitidos | Verificación por firma binaria y eliminación de los archivos que no coinciden. Rutas validadas contra el directorio permitido. |
 | **Integridad transaccional** | Mantener consistencia | Operaciones con varios registros en transacciones con bloqueo y reversión completa ante fallo. |
 | **Trazabilidad** | Reconstruir hechos | Bitácora de inicios y cierres de sesión, historial por ticket con actor y movimientos de inventario con saldos. La telemetría es visible solo para administración. |
+
+</details>
 
 <details>
 <summary><strong>Principios de operación en producción</strong></summary>
@@ -296,11 +316,14 @@ Las capas defensivas son independientes: ninguna depende de que otra funcione. E
 
 ## Arquitectura del sistema
 
-El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente es una aplicación de página única que consume una API REST en JSON y un canal de tiempo real. El servidor aplica el patrón **Modelo-Vista-Controlador** en su capa de negocio.
+Cliente-servidor desacoplado: una aplicación de página única consume una API REST y un canal de tiempo real. El servidor aplica MVC en su capa de negocio.
 
-<a href="docs/assets/diagramas/10-arquitectura.svg"><img src="docs/assets/diagramas/10-arquitectura.svg" alt="Arquitectura cliente-servidor" title="Clic para ver a tamaño completo" width="40%"></a>
+<a href="docs/assets/diagramas/10-arquitectura.svg"><img src="docs/assets/diagramas/10-arquitectura.svg" alt="Arquitectura cliente-servidor con MVC en el servidor" title="Clic para ver a tamaño completo" width="60%"></a>
 
-### Cómo se aplicó MVC
+<details>
+<summary><strong>Cómo se aplicó MVC</strong></summary>
+
+<br>
 
 | Capa | Rol en el patrón | Responsabilidad concreta |
 |---|---|---|
@@ -310,6 +333,8 @@ El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente e
 | **Servicios y modelo** (servidor) | Modelo | Concentran el acceso a datos con consultas parametrizadas, cálculos del kárdex y reglas de consistencia. |
 | **Middlewares** | Transversal | Cabeceras, protección de mutaciones, límites de tasa, validación por esquema y verificación de archivos. |
 | **Trabajos programados** | Transversal | Control de SLA, limpieza de sesiones huérfanas, alertas de stock y de tickets sin atender. |
+
+</details>
 
 <details>
 <summary><strong>Diagrama de capas</strong></summary>
@@ -416,12 +441,12 @@ Las fechas provienen del historial de commits del repositorio. Cada hito es el c
 
 | Documento | Contenido |
 |---|---|
-| [Arquitectura y requisitos](docs/ARQUITECTURA_Y_REQUISITOS.md) | Problema operativo, alcance, roles y matriz de accesos, requisitos funcionales y no funcionales, tiempo real y tareas programadas. |
-| [Contrato de API](docs/CONTRATO_API.md) | Convenciones de respuesta, autenticación y niveles de acceso, catálogo de endpoints por dominio y limitación de frecuencia. |
-| [Modelo y base de datos](docs/MODELO_Y_BASE_DE_DATOS.md) | Motor y estandarización, normalización, integridad referencial, diccionario de datos, diagrama entidad-relación y hallazgos. |
-| [Servidor y operación](docs/SERVIDOR_Y_OPERACION.md) | Arquitectura de ejecución, configuración, rendimiento, respaldos, pruebas, migraciones y monitoreo. |
-| [Seguridad y auditoría](docs/SEGURIDAD_Y_AUDITORIA.md) | Defensa en profundidad, identidad y control de acceso, protección de la API, evidencia de trazabilidad, riesgos aceptados y hallazgos. |
-| [Diseño UX/UI](docs/DISENO_UX_UI.md) | Identidad visual y sistema de color, temas, navegación por rol, patrones de interfaz, responsividad, accesibilidad y validación de calidad. |
+| [Arquitectura y requisitos](docs/ARQUITECTURA_Y_REQUISITOS.md) | Alcance, roles y requisitos |
+| [Contrato de API](docs/CONTRATO_API.md) | Endpoints, autenticación y límites |
+| [Modelo y base de datos](docs/MODELO_Y_BASE_DE_DATOS.md) | Diccionario, normalización y relaciones |
+| [Servidor y operación](docs/SERVIDOR_Y_OPERACION.md) | Ejecución, respaldos y monitoreo |
+| [Seguridad y auditoría](docs/SEGURIDAD_Y_AUDITORIA.md) | Defensa en profundidad y trazabilidad |
+| [Diseño UX/UI](docs/DISENO_UX_UI.md) | Color, temas, navegación y accesibilidad |
 
 ---
 
