@@ -30,11 +30,13 @@ export default function MonitorCabecera({
           alt="Precision HelpDesk"
           style={{ height: 44, width: "auto", objectFit: "contain", flexShrink: 0 }}
         />
-        <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: FS.titulo, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.1 }}>Monitor HelpDesk</h1>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 3 }}>
-            <span style={{ fontSize: FS.etiqueta, fontWeight: 700, color: T.orange, background: `${T.orange}1f`, padding: "2px 8px", borderRadius: 6, letterSpacing: "0.04em" }}>CENTRO DE OPERACIONES · LAN</span>
-            <span style={{ fontSize: FS.secundario, color: T.textMuted, textTransform: "capitalize" }}>{fechaTxt}</span>
+        <div style={{ minWidth: 0, display: "flex", alignItems: "center", gap: 10 }}>
+          <span aria-hidden="true" style={{ width: 3, height: 30, borderRadius: 2, flexShrink: 0, background: `linear-gradient(180deg, ${T.orange}, #ffb347)` }} />
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ margin: 0, fontSize: FS.subtitulo, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.2, color: T.text }}>Monitor HelpDesk</h1>
+            <p style={{ margin: "2px 0 0", fontSize: FS.secundario, color: T.textMuted }}>
+              Centro de operaciones · {fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1)}
+            </p>
           </div>
         </div>
         {sistema && <Pastilla color={salud.color}>Sistema {salud.nivel}</Pastilla>}

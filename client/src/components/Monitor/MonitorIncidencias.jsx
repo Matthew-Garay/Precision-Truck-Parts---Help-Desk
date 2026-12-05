@@ -38,7 +38,6 @@ export default function MonitorIncidencias({ T, incidencias, error, resaltados, 
       T={T}
       titulo="Incidencias abiertas"
       icono={<AlertOctagon size={15} />}
-      acento={T.orange}
       total={lista.length}
       error={error}
       hayDatos={lista.length > 0}

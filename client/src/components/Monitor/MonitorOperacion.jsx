@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 import { Users, Package, Gauge, UserRound, Building2, Layers } from "lucide-react";
 import { Panel, Barra, Pastilla, EstadoVacio } from "./MonitorPrimitivos.jsx";
 import MonitorIncidencias from "./MonitorIncidencias.jsx";
-import { AZUL, ERROR, OK, AVISO, hace, prioridadDe } from "./monitor-utils.js";
+import { AZUL, ERROR, OK, hace, prioridadDe } from "./monitor-utils.js";
 import { FS } from "../../utils/tipografia.js";
 
 /** Carga relativa por técnico: tickets en proceso y resueltos hoy. */
@@ -22,7 +22,7 @@ function CargaTecnicos({ T, carga, error }) {
   const lista = carga ?? [];
   const max = Math.max(1, ...lista.map(c => c.activos));
   return (
-    <Panel T={T} titulo="Carga por técnico" icono={<Users size={15} />} acento={AZUL} total={lista.length}
+    <Panel T={T} titulo="Carga por técnico" icono={<Users size={15} />} total={lista.length}
       error={error} hayDatos={lista.length > 0} className="mon-op-medio"
       vacio="Sin tickets asignados a técnicos">
       {lista.map(c => (
@@ -65,7 +65,7 @@ function PanelSolicitudes({ T, solicitudes, insumos, error, resaltados, ahora })
   const sinStock = insumos?.sin_stock ?? 0;
   const activos = insumos?.activos ?? 0;
   return (
-    <Panel T={T} titulo="Solicitudes de insumos" icono={<Package size={15} />} acento={AVISO} total={lista.length}
+    <Panel T={T} titulo="Solicitudes de insumos" icono={<Package size={15} />} total={lista.length}
       error={error} className="mon-op-medio">
       {insumos && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "8px 12px", borderRadius: 10, background: sinStock > 0 ? `${ERROR}12` : T.surfaceAlt, border: `1px solid ${sinStock > 0 ? `${ERROR}55` : T.border}` }}>
@@ -88,7 +88,7 @@ function PanelSolicitudes({ T, solicitudes, insumos, error, resaltados, ahora })
 function PanelConectados({ T, conectados, ahora }) {
   const lista = conectados ?? [];
   return (
-    <Panel T={T} titulo="Conectados ahora" icono={<UserRound size={15} />} acento={OK} total={lista.length}
+    <Panel T={T} titulo="Conectados ahora" icono={<UserRound size={15} />} total={lista.length}
       hayDatos={lista.length > 0} className="mon-op-medio"
       vacio="Nadie con sesión abierta en las últimas 12 h">
       {lista.map((c, i) => (
@@ -110,7 +110,7 @@ function PanelPrioridad({ T, prioridades, error }) {
   const total = Object.values(valores).reduce((a, v) => a + v, 0);
   const max = Math.max(1, ...Object.values(valores));
   return (
-    <Panel T={T} titulo="Abiertas por prioridad" icono={<Gauge size={15} />} acento={ERROR} total={total}
+    <Panel T={T} titulo="Abiertas por prioridad" icono={<Gauge size={15} />} total={total}
       error={error} hayDatos={total > 0} className="mon-op-medio"
       vacio="Sin tickets abiertos">
       {["Urgente", "Alta", "Media", "Baja"].map(k => (
@@ -125,7 +125,7 @@ function PanelDistribucion({ T, titulo, icono, lista, color, vacio, error, class
   const datos = lista ?? [];
   const max = Math.max(1, ...datos.map(c => c.total));
   return (
-    <Panel T={T} titulo={titulo} icono={icono} acento={color} total={datos.length} error={error}
+    <Panel T={T} titulo={titulo} icono={icono} total={datos.length} error={error}
       hayDatos={datos.length > 0} className={className} vacio={vacio}>
       {datos.map(c => <Barra key={c.nombre} T={T} etiqueta={c.nombre} valor={c.total} max={max} color={color} />)}
     </Panel>

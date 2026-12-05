@@ -152,7 +152,7 @@ export default function MonitorHelpDesk() {
         <div className="mon-infra">
           <MonitorConexiones T={T} sistema={sistema} />
           <MonitorRecursos T={T} sistema={sistema} />
-          <MonitorTelemetria T={T} sistema={sistema} />
+          <MonitorTelemetria T={T} sistema={sistema} className="mon-completo" />
         </div>
 
         <MonitorOperacion

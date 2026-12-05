@@ -1,16 +1,17 @@
 /**
- * MonitorConexiones.jsx — Panel de conexiones del sistema con latencia real.
+ * MonitorConexiones.jsx — Conexiones del sistema con latencia real, e interfaces de red.
  *
  * Base de datos, Zoho, correo (SMTP), Socket.IO y almacenamiento. Cada fila
  * muestra el estado (operativo, con falla o desactivado) y la latencia en ms,
- * medidas en el servidor.
+ * medidas en el servidor. Debajo, las interfaces de red activas del equipo.
  *
  * @module client/components/Monitor/MonitorConexiones
  * @exports MonitorConexiones (default)
  */
 import { Plug } from "lucide-react";
-import { Panel, Pastilla } from "./MonitorPrimitivos.jsx";
-import { AZUL, ERROR, NEUTRO, OK, AVISO, colorLatencia } from "./monitor-utils.js";
+import { Panel, Pastilla, Rotulo } from "./MonitorPrimitivos.jsx";
+import { ERROR, NEUTRO, OK, colorLatencia } from "./monitor-utils.js";
+import { FS } from "../../utils/tipografia.js";
 
 /** Fila de un servicio: nombre, detalle, estado y latencia. */
 function FilaServicio({ T, s }) {
@@ -19,7 +20,7 @@ function FilaServicio({ T, s }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: "4px 12px", alignItems: "center", padding: "10px 12px", borderRadius: 10, background: T.surfaceAlt, borderLeft: `4px solid ${color}` }}>
       <div style={{ minWidth: 0 }}>
-        <p className="mon-texto" style={{ margin: 0, fontSize: "calc(14px + var(--fs-boost))", fontWeight: 700, color: T.text }} title={s.nombre}>{s.nombre}</p>
+        <p style={{ margin: 0, fontSize: "calc(14px + var(--fs-boost))", fontWeight: 700, color: T.text }}>{s.nombre}</p>
         <p style={{ margin: "2px 0 0", fontSize: "calc(12px + var(--fs-boost))", lineHeight: 1.35, overflowWrap: "anywhere", color: s.estado === "error" ? ERROR : T.textMuted }}>{s.detalle}</p>
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
@@ -30,21 +31,33 @@ function FilaServicio({ T, s }) {
   );
 }
 
-export default function MonitorConexiones({ T, sistema }) {
+export default function MonitorConexiones({ T, sistema, className = "" }) {
   const servicios = sistema?.servicios ?? [];
+  const red = sistema?.recursos?.red ?? [];
   const activos = servicios.filter(s => s.estado === "ok").length;
-  const color = servicios.some(s => s.estado === "error") ? AVISO : AZUL;
   return (
     <Panel
       T={T}
       titulo="Conexiones del sistema"
       icono={<Plug size={15} />}
-      acento={color}
       total={servicios.length ? `${activos}/${servicios.length}` : null}
       hayDatos={servicios.length > 0}
       vacio="Esperando la primera medición del servidor"
+      className={className}
     >
       {servicios.map(s => <FilaServicio key={s.clave} T={T} s={s} />)}
+      {red.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
+          <Rotulo T={T}>Interfaces de red</Rotulo>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {red.map(i => (
+              <span key={i.nombre} style={{ fontSize: FS.secundario, fontWeight: 600, color: T.text, background: T.surfaceAlt, border: `1px solid ${T.border}`, borderRadius: 8, padding: "4px 8px", maxWidth: "100%", overflowWrap: "anywhere" }}>
+                {i.nombre}{i.ipv4 ? ` · ${i.ipv4}` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </Panel>
   );
 }

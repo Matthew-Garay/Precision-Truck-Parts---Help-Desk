@@ -9,7 +9,7 @@
  * @exports MonitorKpis (default)
  */
 import { Indicador } from "./MonitorPrimitivos.jsx";
-import { AVISO, AZUL, ERROR, MORADO, OK, colorCumplimiento } from "./monitor-utils.js";
+import { AVISO, AVISO_MIN, AZUL, ERROR, MORADO, OK, SLA_MIN, colorCumplimiento } from "./monitor-utils.js";
 
 export default function MonitorKpis({ T, mon, op }) {
   const r = mon?.resumen;
@@ -26,7 +26,7 @@ export default function MonitorKpis({ T, mon, op }) {
         color={AZUL} sub="Con técnico asignado" />
       <Indicador T={T} titulo="Por vencer SLA" valor={r?.por_vencer ?? "—"}
         color={r?.por_vencer > 0 ? AVISO : OK} alerta={r?.por_vencer > 0}
-        sub="Entre 46.5 h y 48 h" />
+        sub={`Entre ${AVISO_MIN / 60} h y ${SLA_MIN / 60} h`} />
       <Indicador T={T} titulo="SLA vencido" valor={r?.vencidos ?? "—"}
         color={r?.vencidos > 0 ? ERROR : OK} alerta={r?.vencidos > 0}
         sub="Más de 48 h abiertos" />
@@ -38,9 +38,9 @@ export default function MonitorKpis({ T, mon, op }) {
         valor={sla?.porcentaje != null ? `${sla.porcentaje}%` : "—"}
         color={colorCumplimiento(sla?.porcentaje)}
         sub={sla ? `${sla.dentro} de ${sla.cerrados} · MTTR ${mon?.mttr_horas != null ? `${mon.mttr_horas} h` : "—"}` : "Sin cierres en 7 días"} />
-      <Indicador T={T} titulo="Insumos pendientes" valor={sol?.pendientes ?? "—"}
+      <Indicador T={T} titulo="Solicitudes de insumos" valor={sol?.pendientes ?? "—"}
         color={sol?.criticas > 0 ? ERROR : AZUL} alerta={sol?.criticas > 0}
-        sub={sol ? `${sol.criticas} críticas · ${sinStock ?? 0} sin stock` : "Solicitudes de insumos"} />
+        sub={sol ? `${sol.criticas} críticas · ${sinStock ?? 0} productos sin stock` : "Pendientes de entrega"} />
     </div>
   );
 }
