@@ -1,10 +1,5 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="Precision HelpDesk: mesa de ayuda y gestión de inventario de TI" src="docs/assets/banner-light.svg" width="100%">
-</picture>
-
 <img src="client/public/assets/img/PTP%20by%20Refividrio.png" alt="PTP by Refividrio" width="260">
 
 # Precision HelpDesk
@@ -22,118 +17,76 @@
 <img alt="Zod" src="https://img.shields.io/badge/Zod-4-3E67B1?style=for-the-badge">
 <img alt="Zoho" src="https://img.shields.io/badge/Zoho-OpenID_Connect-E42527?style=for-the-badge">
 
-<br><br>
-
-<img alt="96 rutas de API" src="https://img.shields.io/badge/rutas_de_API-96-1D4ED8?style=flat-square">
-<img alt="11 eventos de tiempo real" src="https://img.shields.io/badge/eventos_en_tiempo_real-11-0E7490?style=flat-square">
-<img alt="23 tablas" src="https://img.shields.io/badge/tablas-23-15803D?style=flat-square">
-<img alt="68 componentes" src="https://img.shields.io/badge/componentes_JSX%2FTSX-68-7C3AED?style=flat-square">
-<img alt="29 páginas" src="https://img.shields.io/badge/p%C3%A1ginas-29-B45309?style=flat-square">
-<img alt="44 pruebas de cliente" src="https://img.shields.io/badge/pruebas_de_cliente-44-166534?style=flat-square">
-<img alt="228 commits" src="https://img.shields.io/badge/commits-228-334155?style=flat-square">
-
-<br><br>
-
-<sub>Software propietario de uso institucional. Esta documentación se publica con fines de ingeniería de software, auditoría informática y evaluación académica. No se autoriza su redistribución ni su uso comercial sin autorización expresa de la titular.</sub>
-
 </div>
-
----
-
-## Índice
-
-| Sección | Contenido |
-|---|---|
-| [Resumen ejecutivo](#resumen-ejecutivo) | Problema, usuarios y capacidades |
-| [Operación y flujos](#operación-y-flujos-clave) | Modelo operativo y tres flujos con diagrama |
-| [Módulos funcionales](#módulos-funcionales) | Tiempo real, inventario, tickets y manuales |
-| [Integración con Zoho](#integración-con-zoho) | Identidad federada, fotografía y correo |
-| [Diseño responsivo](#diseño-responsivo-y-experiencia-de-usuario) | Cuadrículas, tablas, tipografía y temas |
-| [Seguridad y auditoría](#seguridad-y-auditoría-informática) | Capas defensivas y trazabilidad |
-| [Arquitectura](#arquitectura-del-sistema) | Cliente-servidor y MVC aplicado |
-| [Estructura del repositorio](#estructura-del-repositorio) | Carpetas, módulos y responsabilidades |
-| [Recorrido del proyecto](#recorrido-del-proyecto) | Hitos verificados en el historial |
-| [Métricas del código](#métricas-del-código) | Líneas por lenguaje y rutas por dominio |
-| [Documentación técnica](#índice-de-documentación-técnica) | Índice de los documentos de docs |
-| [Contacto](#contacto) | Canales de contacto |
 
 ---
 
 ## Resumen ejecutivo
 
-Las áreas de TI atienden incidencias y surten insumos con herramientas dispersas, lo que dificulta medir tiempos de atención, conocer el stock disponible y reconstruir quién hizo qué. Precision HelpDesk unifica ese trabajo en una sola aplicación con tres propósitos: **atender tickets dentro de un acuerdo de nivel de servicio**, **controlar existencias con kárdex auditable** y **consultar manuales técnicos** desde cualquier dispositivo.
-
-| Capacidad | Usuario que la usa | Resultado |
-|---|---|---|
-| Tickets con folio y SLA | Empleado, técnico y administración | Seguimiento del tiempo de atención y alertas oportunas |
-| Solicitudes por partida | Empleado y administración | Aprobación individual con ruta de traslado entre sucursales |
-| Kárdex de inventario | Administración | Saldo anterior y nuevo en cada movimiento |
-| Tiempo real | Todos los roles | Cambios de estatus visibles sin recargar |
-| Manuales PDF | Todos los roles | Consulta por categoría y búsqueda por texto |
-| Trazabilidad | Auditoría | Bitácoras de accesos, cambios de tickets y movimientos |
-
-> [!NOTE]
-> Los roles del sistema son dos: **Administrador** y **Usuario**. Soporte Técnico es un departamento con capacidades adicionales; no es un rol distinto.
+Las áreas de TI atienden incidencias y surten insumos con herramientas dispersas, lo que dificulta medir tiempos de atención, conocer el stock disponible y reconstruir quién hizo qué. Precision HelpDesk unifica ese trabajo en una aplicación web que atiende tickets de soporte con folio único y acuerdo de nivel de servicio, con alertas de SLA cada 30 minutos y aviso de los tickets sin atender a las 24 horas; los tickets no se cierran de forma automática. Los empleados solicitan insumos por partida y la administración aprueba o rechaza cada una, con ruta de traslado entre sucursales cuando aplica. El inventario se controla con un kárdex en el que cada entrada, salida o ajuste registra el saldo anterior y el nuevo, y no permite existencias negativas. Los cambios de estatus se difunden en tiempo real a los usuarios involucrados, sin recargar la pantalla. Los manuales técnicos en PDF se consultan por categoría y por texto desde cualquier dispositivo. El acceso se autentica con sesiones firmadas con JWT y puede federarse con Zoho mediante OpenID Connect para personas ya registradas y activas; las bitácoras registran accesos, cambios de tickets y movimientos de inventario. El sistema tiene dos roles, Administrador y Usuario; Soporte Técnico es un departamento con capacidades adicionales, no un rol distinto.
 
 ---
 
 ## Operación y flujos clave
 
-El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio único**, cada solicitud se resuelve **por partida**, cada cambio de inventario deja un **movimiento auditable** y cada cambio de estatus se **difunde en tiempo real** a los usuarios involucrados.
+El modelo operativo se apoya en cuatro reglas: cada ticket recibe un **folio único**, cada solicitud se resuelve **por partida**, cada movimiento de inventario queda **registrado con sus saldos** y cada cambio de estatus se **difunde en tiempo real** a quien debe enterarse.
 
 <details open>
-<summary><strong>Flujo 1 · Creación, atención, resolución y cierre de un ticket</strong></summary>
+<summary><strong>Flujo 1 · Ticket: de la incidencia a la calificación</strong></summary>
 
 <br>
 
-El reporte se registra con categoría, prioridad y evidencias. El control de tiempos vigila dos umbrales: un aviso cuando el ticket no tiene técnico asignado tras 24 horas y una alerta preventiva cerca de las 48 horas. Las alertas no cierran el ticket.
+El reporte se registra con categoría, prioridad y evidencias. El control de tiempos avisa, pero no cierra: ninguna alerta cambia el estatus del ticket.
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
 flowchart TD
-    A["Reporte del usuario<br/>categoría, prioridad y evidencias"]:::accion --> B["Asignación a técnico"]:::accion
+    A["Reporte<br/>categoría y prioridad"]:::accion --> B["Asignación a técnico"]:::accion
     B --> C{"Control de tiempos"}:::decision
-    C -- "Sin técnico tras 24 h" --> D["Alerta a administración"]:::alerta
+    C -- "Sin técnico 24 h" --> D["Aviso a administración"]:::alerta
     C -- "Cerca de 48 h" --> E["Alerta preventiva"]:::alerta
-    C -- "Dentro de plazo" --> F
-    D --> F["Atención y diagnóstico<br/>con historial de cambios"]:::accion
+    C -- "En plazo" --> F["Atención y diagnóstico"]:::accion
+    D --> F
     E --> F
-    F --> G["Resolución documentada<br/>y cierre manual"]:::accion
-    G --> H["Notificación en tiempo real"]:::evento
-    H --> I["Calificación de la atención"]:::exito
+    F --> G["Resolución y cierre manual"]:::accion
+    G --> H["Notificación y calificación"]:::exito
 
     classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
     classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
     classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
-    classDef evento fill:#E0F2FE,stroke:#0369A1,color:#0F172A
     classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
 ```
 
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ciclo-ticket-dark.svg">
-  <img alt="Estatus de un ticket: en proceso, resuelto, no resuelto o cancelado; después, calificación" src="docs/assets/ciclo-ticket-light.svg" width="100%">
+  <img alt="Estatus de un ticket: en proceso, resuelto, no resuelto o cancelado; después, calificación" src="docs/assets/ciclo-ticket-light.svg" width="62%">
 </picture>
+
+</div>
 
 <sub>Los estatus del ticket son En proceso, Resuelto, No Resuelto y Cancelado. El sistema no cierra tickets de forma automática al vencer el plazo; esa regla fue retirada y hoy solo se emiten alertas.</sub>
 
 </details>
 
-<details open>
-<summary><strong>Flujo 2 · Solicitud, aprobación por partida y traslado de insumos</strong></summary>
+<details>
+<summary><strong>Flujo 2 · Solicitud de insumos por partida</strong></summary>
 
 <br>
 
-El empleado arma su pedido sin consultar existencias. La administración aprueba o no aprueba cada partida, puede ajustar la cantidad y define la ruta. La validación de stock ocurre al aprobar, en la misma transacción que el descuento y su movimiento en kárdex.
+El empleado arma su pedido sin consultar existencias. La administración aprueba o no aprueba cada partida y puede ajustar la cantidad. La validación de stock ocurre al aprobar, en la misma transacción que el descuento y su movimiento en kárdex.
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
 flowchart TD
-    A["Solicitud del usuario<br/>sin consulta previa de existencias"]:::accion --> B["Revisión por partida<br/>administración"]:::accion
-    B --> C{"Resolución de la partida"}:::decision
-    C -- "No aprobada o solicitud rechazada" --> D["Estatus actualizado"]:::alerta
-    C -- "Aprobada" --> E["Validación de stock<br/>en la misma transacción"]:::accion
-    E --> F["Ruta de origen y destino<br/>entre sucursales"]:::accion
-    F --> G["Movimiento en kárdex<br/>y descuento de existencias"]:::exito
-    G --> H["Aviso de estatus al solicitante"]:::evento
-    D --> H
+    A["Solicitud<br/>sin consulta previa de existencias"]:::accion --> B["Revisión por partida"]:::accion
+    B --> C{"Resolución"}:::decision
+    C -- "No aprobada o rechazada" --> D["Estatus actualizado"]:::alerta
+    C -- "Aprobada" --> E["Validación de stock<br/>y ruta entre sucursales"]:::accion
+    E --> F["Movimiento en kárdex<br/>y descuento"]:::exito
+    F --> G["Aviso al solicitante"]:::evento
+    D --> G
 
     classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
     classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
@@ -144,22 +97,51 @@ flowchart TD
 
 </details>
 
-<details open>
-<summary><strong>Flujo 3 · Control desde administración y soporte técnico</strong></summary>
+<details>
+<summary><strong>Flujo 3 · Movimientos de inventario</strong></summary>
+
+<br>
+
+Cada entrada, salida o ajuste se escribe en la misma transacción que el cambio de existencias. Una salida interna no requiere solicitud previa: lleva solicitante, responsable, ruta y justificación. Una salida puede anularse con motivo, y la anulación conserva el registro original.
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TD
+    A["Movimiento<br/>entrada, salida o ajuste"]:::accion --> B{"Tipo"}:::decision
+    B -- "Entrada" --> C["Suma existencias"]:::accion
+    B -- "Salida" --> D["Valida stock disponible"]:::accion
+    B -- "Ajuste" --> E["Registra la diferencia"]:::accion
+    D --> F["Descuento con bloqueo de fila"]:::exito
+    C --> G["Kárdex con saldo anterior y nuevo"]:::exito
+    E --> G
+    F --> G
+    G --> H["Alerta de stock crítico<br/>si cae bajo el umbral"]:::alerta
+
+    classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef alerta fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
+    classDef exito fill:#DCFCE7,stroke:#15803D,color:#0F172A
+```
+
+</details>
+
+<details>
+<summary><strong>Flujo 4 · Control desde administración y soporte técnico</strong></summary>
 
 <br>
 
 La administración y el soporte técnico trabajan desde colas filtradas por estatus, prioridad y categoría. Soporte técnico registra observaciones y ruta; la administración aprueba las partidas. Las alertas en tiempo real llegan a quien debe atenderlas.
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
 flowchart TD
-    A["Panel de administración<br/>y soporte técnico"]:::accion --> B["Cola de tickets<br/>filtros por estatus, prioridad y categoría"]:::accion
+    A["Panel de administración<br/>y soporte técnico"]:::accion --> B["Cola de tickets"]:::accion
     A --> C["Solicitudes de insumos"]:::accion
-    A --> D["Métricas e indicadores"]:::accion
-    A --> M["Monitor del sistema<br/>solo administración"]:::decision
-    B --> E["Atención, documentación<br/>y resolución"]:::exito
-    C --> F["Aprobación de partidas por administración<br/>observaciones y ruta por soporte técnico"]:::accion
-    D --> G["Alertas en tiempo real<br/>SLA, tickets sin atender y stock crítico"]:::alerta
+    A --> D["Indicadores"]:::accion
+    A --> M["Monitor<br/>solo administración"]:::decision
+    B --> E["Atención y resolución"]:::exito
+    C --> F["Aprobación de partidas<br/>y ruta de soporte"]:::accion
+    D --> G["Alertas en tiempo real<br/>SLA, sin atender, stock crítico"]:::alerta
     G --> E
 
     classDef accion fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
@@ -179,58 +161,15 @@ flowchart TD
 
 ## Módulos funcionales
 
-### Notificaciones en tiempo real
+Todos los módulos comparten la misma sesión, el mismo control de roles y el mismo canal de tiempo real.
 
-El canal bidireccional se abre con **Socket.IO**. Cada conexión se autentica con la sesión del usuario; si la sesión no es válida, el canal rechaza la conexión. La segmentación se hace por salas: cada cliente entra a una sala personal y los administradores a una sala propia. Ningún evento se difunde a todos los clientes.
+### Tickets y SLA
 
-| Elemento | Funcionamiento |
-|---|---|
-| **Autenticación del canal** | Se valida la sesión antes de aceptar la conexión. |
-| **Sala por usuario** | Recibe los cambios de sus propios tickets y solicitudes. |
-| **Sala de administración** | Recibe alertas de SLA, tickets sin atender y stock crítico. |
-| **Campana en la interfaz** | Conserva los eventos recibidos y permite calificar un ticket resuelto. |
-| **Correo** | Se reserva al código de recuperación de contraseña. |
+Los folios tienen formato anual y mensual, y se generan con bloqueo transaccional para impedir duplicados. Las evidencias se validan por su firma binaria y los nombres en disco los genera el servidor. El historial registra cada cambio por campo, con actor y fecha; la notificación informa en el momento, pero el historial es la fuente de verdad. Mientras el ticket está abierto, el empleado puede editar su prioridad y su categoría.
 
-<details>
-<summary><strong>Catálogo de eventos (11)</strong></summary>
+### Solicitudes e inventario
 
-<br>
-
-| Evento | Ámbito | Uso |
-|---|---|---|
-| `ticket:nuevo` | Administración | Nuevo ticket registrado |
-| `ticket:confirmado` | Usuario | Confirmación de recepción |
-| `ticket:en_atencion` | Usuario | Inicio de atención |
-| `ticket:actualizado` | Usuario | Cambio de estatus o de campos |
-| `ticket:sla_warning` | Administración | Alerta preventiva de SLA |
-| `ticket:sin_atender` | Administración | Ticket sin técnico tras 24 h |
-| `ticket:calificado` | Administración | Calificación de la atención |
-| `solicitud:nueva` | Administración | Nueva solicitud de insumos |
-| `solicitud:actualizada` | Usuario | Cambio de estatus de la solicitud |
-| `inventario:movimiento` | Administración | Entrada, salida o ajuste |
-| `insumo:stock_critico` | Administración | Insumo por debajo del umbral |
-
-</details>
-
-<details>
-<summary><strong>Consistencia del historial</strong></summary>
-
-<br>
-
-Los cambios de un ticket se guardan además en su historial, por campo y con su actor. La notificación informa en el momento; el historial es la fuente de verdad y no depende de que el usuario estuviera conectado cuando ocurrió el cambio.
-
-</details>
-
-### Inventario, insumos y kárdex
-
-| Elemento | Funcionamiento |
-|---|---|
-| **Catálogo** | Insumos con fotografía opcional. Un insumo con movimientos o solicitudes pendientes se inhabilita; no se elimina. |
-| **Existencias** | Son igual a la suma de los movimientos. Cada cambio escribe su movimiento en la misma transacción, con bloqueo de fila sobre el insumo. |
-| **Solicitudes por partida** | Aprobación individual con posibilidad de ajustar cantidades. Soporte técnico registra observaciones y ruta, pero no aprueba partidas. |
-| **Rutas** | Origen y destino entre sucursales, visibles para administración y soporte técnico. |
-| **Movimientos** | Entradas, salidas y ajustes con saldo anterior, saldo nuevo, origen, destino, responsable y fecha. |
-| **Stock crítico** | Un trabajo horario avisa a administración cuando un insumo está por debajo del umbral. |
+Los insumos pueden llevar fotografía. Un insumo con movimientos o solicitudes pendientes se inhabilita; no se elimina. Las solicitudes se aprueban por partida, con posibilidad de ajustar cantidades. Soporte técnico registra observaciones y ruta, pero no aprueba partidas. Las rutas indican origen y destino entre sucursales.
 
 <details>
 <summary><strong>Reglas de consistencia del kárdex</strong></summary>
@@ -244,30 +183,130 @@ Los cambios de un ticket se guardan además en su historial, por campo y con su 
 
 </details>
 
-### Tickets, SLA y manuales técnicos
+### Manuales y base de conocimiento
 
-| Elemento | Funcionamiento |
-|---|---|
-| **Folios** | Formato anual y mensual, generado con bloqueo transaccional para impedir duplicados. |
-| **Evidencias** | Archivos validados por su firma binaria. Los nombres en disco los genera el servidor. |
-| **Control de tiempos** | Aviso a las 24 h sin técnico y alerta preventiva cerca de las 48 h. No cierra el ticket. |
-| **Prioridades y categorías** | Filtros de cola y edición por el empleado mientras el ticket está abierto. |
-| **Historial** | Registro por campo de cada cambio, con actor y fecha. |
-| **Manuales** | PDF organizados por categoría, con búsqueda por texto. La gestión es exclusiva de administración. |
+Los manuales técnicos son PDF organizados por categoría, con búsqueda por texto. Su gestión es exclusiva de administración. La base de conocimiento publica artículos de texto, con búsqueda dentro de los PDF y votos de los empleados.
+
+### Tiempo real y notificaciones
+
+El canal se abre con Socket.IO. Cada conexión se autentica con la sesión del usuario; si la sesión no es válida, el canal rechaza la conexión. Cada cliente entra a una sala personal y los administradores a una sala propia. Ningún evento se difunde a todos los clientes.
+
+<details>
+<summary><strong>Catálogo de eventos (11)</strong></summary>
+
+<br>
+
+- **Administración:** `ticket:nuevo`, `ticket:sla_warning`, `ticket:sin_atender`, `ticket:calificado`, `solicitud:nueva`, `inventario:movimiento` e `insumo:stock_critico`.
+- **Usuario:** `ticket:confirmado`, `ticket:en_atencion`, `ticket:actualizado` y `solicitud:actualizada`.
+
+</details>
+
+### Monitor del sistema
+
+Vista exclusiva de administración con el estado de las conexiones, la telemetría real del servidor, los recursos, los insumos y las alertas del día.
+
+### Modelo de datos
+
+El modelo tiene 22 entidades principales. Se muestran por dominio para que cada diagrama sea legible; una misma entidad puede aparecer en más de uno como referencia.
+
+<details>
+<summary><strong>Personal, acceso y catálogos</strong></summary>
+
+<br>
+
+```mermaid
+erDiagram
+    ROL ||--o{ EMPLEADO : asigna
+    DEPARTAMENTO ||--o{ EMPLEADO : agrupa
+    SUCURSAL ||--o{ EMPLEADO : ubica
+    DIRECCION ||--o{ EMPLEADO : registra
+    EMPLEADO ||--o{ HISTORIAL_ACCESO : genera
+    CATEGORIA ||--o{ CATEGORIA_AMBITO : define
+```
+
+</details>
+
+<details>
+<summary><strong>Tickets, manuales y conocimiento</strong></summary>
+
+<br>
+
+```mermaid
+erDiagram
+    EMPLEADO ||--o{ TICKET : levanta
+    EMPLEADO ||--o{ TICKET : atiende
+    CATEGORIA ||--o{ TICKET : clasifica
+    TICKET ||--o{ TICKET_HISTORIAL : audita
+    TICKET ||--o{ TICKET_EVIDENCIA : adjunta
+    CATEGORIA ||--o{ MANUAL : clasifica
+    CATEGORIA ||--o{ ARTICULO_CONOCIMIENTO : clasifica
+    ARTICULO_CONOCIMIENTO ||--o{ ARTICULO_VOTO : recibe
+    EMPLEADO ||--o{ ARTICULO_VOTO : emite
+```
+
+</details>
+
+<details>
+<summary><strong>Inventario, solicitudes y salidas</strong></summary>
+
+<br>
+
+```mermaid
+erDiagram
+    CATEGORIA ||--o{ INSUMO : clasifica
+    INSUMO ||--o{ UNIDAD_INSUMO : individualiza
+    INSUMO ||--o{ SOLICITUD_INSUMO : se_pide
+    INSUMO ||--o{ MOVIMIENTO_INVENTARIO : registra
+    SUCURSAL ||--o{ MOVIMIENTO_INVENTARIO : ubica
+    SOLICITUD ||--o{ MOVIMIENTO_INVENTARIO : origina
+    SALIDA_INTERNA ||--o{ MOVIMIENTO_INVENTARIO : origina
+```
+
+</details>
+
+<details>
+<summary><strong>Solicitudes y salidas internas</strong></summary>
+
+<br>
+
+```mermaid
+erDiagram
+    EMPLEADO ||--o{ SOLICITUD : realiza
+    SUCURSAL ||--o{ SOLICITUD : origen_destino
+    SOLICITUD ||--|{ SOLICITUD_INSUMO : contiene
+    EMPLEADO ||--o{ SALIDA_INTERNA : solicita
+    SUCURSAL ||--o{ SALIDA_INTERNA : ruta
+    SALIDA_INTERNA ||--o{ SALIDA_ANULACION : puede_anularse
+    SALIDA_INTERNA ||--o{ SALIDA_CAMBIO : corrige
+```
+
+</details>
+
+<sub>Los diagramas muestran las entidades principales y sus cardinalidades. Omiten columnas de credenciales y de control de sesión.</sub>
 
 ---
 
 ## Integración con Zoho
 
-Zoho cumple tres funciones en el sistema, verificadas en el código: **identidad federada**, **fotografía de perfil** y **correo**. Su uso es opcional para el usuario y no sustituye el inicio de sesión local.
+<div align="center">
 
-| Función | Beneficio operativo |
-|---|---|
-| **Inicio con cuenta corporativa** | Centraliza la identidad y evita contraseñas adicionales para quien ya tiene cuenta institucional. |
-| **Vinculación sin altas automáticas** | Solo accede quien ya está registrado y activo; una cuenta de Zoho sin registro no crea empleados. |
-| **Fotografía de perfil** | Se toma del proveedor solo si proviene de su dominio, y se normaliza antes de guardarse. |
-| **Correo transaccional** | Envío del código de recuperación mediante un servicio SMTP configurable, compatible con cuentas de Zoho. |
-| **Monitoreo** | El monitor de administración muestra el estado de la integración. |
+<img src="client/public/assets/img/zoho-logo.svg" alt="Zoho" height="44">
+
+</div>
+
+<br>
+
+El servidor se comunica con la API de identidad de Zoho mediante **OpenID Connect**. Con esa integración el sistema cubre tres funciones: inicio de sesión federado, fotografía de perfil y correo. Su uso es opcional y no sustituye el inicio de sesión local.
+
+- **Inicio de sesión federado.** El servidor redirige al proveedor, valida la respuesta y busca al empleado en la base de datos. Solo accede quien ya está registrado y activo; una cuenta de Zoho sin registro no crea empleados.
+- **Fotografía de perfil.** Se toma de la identidad solo si la imagen proviene del dominio de Zoho, y se normaliza antes de guardarse.
+- **Correo.** El código de recuperación de contraseña se envía por SMTP, compatible con cuentas de Zoho. El correo se reserva a esa función.
+- **Monitoreo.** El monitor de administración muestra el estado de la integración.
+
+<details>
+<summary><strong>Secuencia del inicio de sesión</strong></summary>
+
+<br>
 
 ```mermaid
 sequenceDiagram
@@ -278,19 +317,21 @@ sequenceDiagram
     participant Z as Zoho
     participant D as Base de datos
     U->>C: Inicia sesión con Zoho
-    C->>S: Solicita el inicio federado
-    S->>Z: Redirige a la autenticación del proveedor
+    C->>S: Solicita inicio federado
+    S->>Z: Redirige al proveedor
     Z-->>S: Identidad verificada
-    S->>D: Busca un empleado registrado y activo
-    alt Existe y está activo
+    S->>D: Busca empleado activo
+    alt Registrado y activo
         D-->>S: Registro encontrado
         S-->>C: Sesión iniciada
-    else No existe o está inactivo
+    else No registrado o inactivo
         S-->>C: Acceso denegado
     end
 ```
 
 <sub>El flujo verifica el estado de cada solicitud para impedir su falsificación. Los parámetros técnicos de la integración se omiten deliberadamente.</sub>
+
+</details>
 
 ---
 
@@ -340,26 +381,9 @@ Conteo de reglas `@media` por valor de ancho en el código del cliente:
 Las capas defensivas son independientes: ninguna depende de que otra funcione. Esta sección describe su propósito y funcionamiento conceptual; no incluye parámetros ni configuraciones.
 
 ```mermaid
-flowchart TB
-    subgraph L1["1 · Perímetro"]
-        P1["Cabeceras de seguridad<br/>límites de tasa<br/>orígenes configurados"]:::capa
-    end
-    subgraph L2["2 · Identidad"]
-        P2["Sesión firmada con vigencia<br/>revocación por versión de sesión<br/>inicio federado sin altas automáticas"]:::capa
-    end
-    subgraph L3["3 · Autorización"]
-        P3["Rol y titularidad del recurso<br/>denegación ante error"]:::capa
-    end
-    subgraph L4["4 · Entrada"]
-        P4["Validación por esquema<br/>consultas parametrizadas<br/>firma binaria de archivos"]:::capa
-    end
-    subgraph L5["5 · Lógica y datos"]
-        P5["Transacciones con bloqueo<br/>llaves foráneas y restricciones"]:::capa
-    end
-    subgraph L6["6 · Evidencia"]
-        P6["Bitácoras de accesos<br/>historial de tickets<br/>kárdex con saldos"]:::capa
-    end
-    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart LR
+    L1["1 · Perímetro"]:::capa --> L2["2 · Identidad"]:::capa --> L3["3 · Autorización"]:::capa --> L4["4 · Entrada"]:::capa --> L5["5 · Lógica y datos"]:::capa --> L6["6 · Evidencia"]:::capa
 
     classDef capa fill:#EFF6FF,stroke:#1D4ED8,color:#0F172A
 ```
@@ -399,23 +423,14 @@ flowchart TB
 El sistema sigue una arquitectura **cliente-servidor desacoplada**. El cliente es una aplicación de página única que consume una API REST en JSON y un canal de tiempo real. El servidor aplica el patrón **Modelo-Vista-Controlador** en su capa de negocio.
 
 ```mermaid
-flowchart LR
-    subgraph Cliente["Cliente · Vista"]
-        SPA["React 18 · Vite 6<br/>Tailwind CSS 4"]:::vista
-    end
-
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
+flowchart TB
+    SPA["Cliente · React 18 · Vite 6"]:::vista
     subgraph Servidor["Servidor · Node.js 22 · Express 5"]
-        MW["Middlewares<br/>seguridad · roles · validación"]:::transversal
-        RT["Rutas y guardas"]:::control
-        CT["Controladores<br/>orquestación y transacciones"]:::control
-        SV["Servicios y modelo<br/>acceso a datos"]:::modelo
-        WK["Tareas programadas"]:::transversal
-        IO["Tiempo real<br/>Socket.IO"]:::transversal
-        MW --> RT --> CT --> SV
-        CT --> IO
-        WK --> SV
+        MW["Middlewares<br/>seguridad · roles · validación"]:::transversal --> RT["Rutas y guardas"]:::control --> CT["Controladores<br/>orquestación y transacciones"]:::control --> SV["Servicios y modelo<br/>acceso a datos"]:::modelo
+        CT --> IO["Tiempo real<br/>Socket.IO"]:::transversal
+        WK["Tareas programadas"]:::transversal --> SV
     end
-
     DB[("MySQL 8")]:::datos
     SPA -- "HTTPS · JSON" --> MW
     SPA <-- "WebSocket autenticado" --> IO
@@ -445,29 +460,16 @@ flowchart LR
 <br>
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 30}}}%%
 flowchart TB
-    subgraph A["Presentación"]
-        A1["Páginas por rol"]:::vista
-        A2["Componentes por dominio"]:::vista
-        A3["Contextos, hooks y servicios HTTP"]:::vista
-    end
-    subgraph B["Aplicación"]
-        B1["Middlewares transversales"]:::transversal
-        B2["Rutas"]:::control
-        B3["Controladores"]:::control
-    end
-    subgraph C["Dominio y datos"]
-        C1["Servicios"]:::modelo
-        C2["Consultas parametrizadas"]:::modelo
-        C3[("MySQL 8")]:::datos
-    end
-    A3 --> B1 --> B2 --> B3 --> C1 --> C2 --> C3
+    P["Presentación<br/>páginas por rol · componentes por dominio · contextos y servicios HTTP"]:::vista
+    Ap["Aplicación<br/>middlewares transversales · rutas · controladores"]:::control
+    D["Dominio y datos<br/>servicios · consultas parametrizadas · MySQL 8"]:::modelo
+    P --> Ap --> D
 
     classDef vista fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
     classDef control fill:#FEF3C7,stroke:#B45309,color:#0F172A
     classDef modelo fill:#DCFCE7,stroke:#15803D,color:#0F172A
-    classDef transversal fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
-    classDef datos fill:#E0F2FE,stroke:#0369A1,color:#0F172A
 ```
 
 </details>
@@ -551,74 +553,85 @@ PrecisionTrucks_HelpDesk/
 
 ## Recorrido del proyecto
 
-Las fechas provienen del historial de commits del repositorio. Cada hito es el primer commit que introduce la capacidad indicada.
+Las fechas provienen del historial de commits del repositorio. Cada hito es el commit que introduce o consolida la capacidad indicada.
 
 ```mermaid
-timeline
-    title Hitos verificados en el historial
-    section Fundación
-        2026-04-29 : Formulario de incidencias y modo oscuro
-        2026-04-30 : Módulo de manuales técnicos
-    section Seguridad
-        2026-05-18 : Protección CSRF y control de rutas de archivo
-    section Consolidación
-        2026-07-08 : Visor PDF, impresión, caché y documentación del backend
-    section Identidad
-        2026-10-07 : Inicio de sesión con Zoho
-    section Inventario y conocimiento
-        2026-11-18 : Integridad de base de datos e indicadores
-        2026-11-23 : Base de conocimiento con búsqueda en PDF
-    section Operación
-        2026-12-04 : Monitor en vivo para administración
-        2026-12-05 : Documentación técnica del sistema
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 420}}}%%
+flowchart TD
+    H1["29 abr · Incidencias y modo oscuro"]:::fund --> H2["30 abr · Manuales técnicos"]:::fund
+    H2 --> H3["18 may · CSRF y control de archivos"]:::seg
+    H3 --> H4["8 jul · Visor PDF, impresión y caché"]:::cons
+    H4 --> H5["22 jul · Documentación técnica"]:::cons
+    H5 --> H6["7 oct · Inicio de sesión con Zoho"]:::ident
+    H6 --> H7["18 nov · Integridad de BD e indicadores"]:::inv
+    H7 --> H8["23 nov · Conocimiento con búsqueda en PDF"]:::inv
+    H8 --> H9["4 dic · Monitor en vivo"]:::op
+    H9 --> H10["5 dic · Documentación técnica completa"]:::op
+
+    classDef fund fill:#DBEAFE,stroke:#1D4ED8,color:#0F172A
+    classDef seg fill:#EDE9FE,stroke:#6D28D9,color:#0F172A
+    classDef cons fill:#FEF3C7,stroke:#B45309,color:#0F172A
+    classDef ident fill:#E0F2FE,stroke:#0369A1,color:#0F172A
+    classDef inv fill:#DCFCE7,stroke:#15803D,color:#0F172A
+    classDef op fill:#FEE2E2,stroke:#B91C1C,color:#0F172A
 ```
 
-Cifras del historial: **228 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.
+<sub>Cifras del historial: **230 commits** en la rama principal, entre el 29 de abril y el 5 de diciembre de 2026.</sub>
 
 ---
 
 ## Métricas del código
 
-<details open>
-<summary><strong>Líneas por lenguaje en archivos versionados</strong></summary>
+<div align="center">
+
+<img alt="Líneas de código" src="https://img.shields.io/badge/l%C3%ADneas_de_c%C3%B3digo-51%20875-0E7490?style=flat-square">
+<img alt="Rutas de API" src="https://img.shields.io/badge/rutas_de_API-96-1D4ED8?style=flat-square">
+<img alt="Componentes" src="https://img.shields.io/badge/componentes_JSX%2FTSX-68-7C3AED?style=flat-square">
+<img alt="Páginas" src="https://img.shields.io/badge/p%C3%A1ginas-29-B45309?style=flat-square">
+<img alt="Tablas" src="https://img.shields.io/badge/tablas-22-15803D?style=flat-square">
+<img alt="Migraciones" src="https://img.shields.io/badge/migraciones-15-334155?style=flat-square">
+<img alt="Pruebas de cliente" src="https://img.shields.io/badge/pruebas_de_cliente-44-166534?style=flat-square">
+
+</div>
 
 <br>
 
-Se excluyen la documentación en Markdown y los archivos de bloqueo de dependencias.
+<details>
+<summary><strong>Desglose de líneas por lenguaje</strong></summary>
 
-```mermaid
-pie showData
-    title Líneas por lenguaje (archivos versionados)
-    "JSX" : 24226
-    "JavaScript" : 19068
-    "CSS" : 3284
-    "TSX" : 3081
-    "SQL" : 1576
-    "PowerShell" : 458
-    "Shell" : 120
-    "TypeScript" : 62
-```
+<br>
 
-<sub>Cuantifica la composición del código. Las líneas de prueba y de scripts se incluyen en sus lenguajes correspondientes.</sub>
+| Lenguaje | Líneas | Participación |
+|---|---:|---:|
+| JSX | 24 226 | 46.7 % |
+| JavaScript | 19 068 | 36.8 % |
+| CSS | 3 284 | 6.3 % |
+| TSX | 3 081 | 5.9 % |
+| SQL | 1 576 | 3.0 % |
+| PowerShell | 458 | 0.9 % |
+| Shell | 120 | 0.2 % |
+| TypeScript | 62 | 0.1 % |
+
+<sub>Archivos versionados. Se excluyen la documentación en Markdown y los archivos de bloqueo de dependencias. Las líneas de prueba y de scripts se incluyen en sus lenguajes correspondientes.</sub>
 
 </details>
 
-<details open>
+<details>
 <summary><strong>Rutas de API por dominio</strong></summary>
 
 <br>
 
-Conteo de declaraciones de verbos HTTP en los módulos de rutas. Se excluyen cuatro rutas de nivel de aplicación.
+| Dominio | Rutas | Participación |
+|---|---:|---:|
+| Solicitudes | 38 | 39.6 % |
+| Tickets | 20 | 20.8 % |
+| Autenticación | 20 | 20.8 % |
+| Conocimiento | 9 | 9.4 % |
+| Manuales | 7 | 7.3 % |
+| Monitor | 1 | 1.0 % |
+| Categorías | 1 | 1.0 % |
 
-```mermaid
-xychart-beta
-    title "Rutas de API por dominio"
-    x-axis ["Solicitudes", "Tickets", "Autenticación", "Conocimiento", "Manuales", "Monitor", "Categorías"]
-    y-axis "Rutas" 0 --> 40
-    bar [38, 20, 20, 9, 7, 1, 1]
-```
-
-<sub>Solicitudes concentra el mayor número de rutas por el flujo de partidas, aprobaciones, rutas y movimientos.</sub>
+<sub>Conteo de declaraciones de verbos HTTP en los módulos de rutas. Se excluyen cuatro rutas de nivel de aplicación.</sub>
 
 </details>
 
@@ -655,7 +668,7 @@ xychart-beta
 
 <div align="center">
 
-**Precision HelpDesk** · Versión 1.0.0 · Software propietario de uso institucional. Sin licencia MIT.
+**Precision HelpDesk** · Versión 1.0.0
 
 <sub>PRECISION TRUCK PARTS, PARTS AND ACCESSORIES, S.A. DE C.V.</sub>
 
