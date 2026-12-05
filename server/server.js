@@ -438,7 +438,7 @@ httpServer.listen(PORT, process.env.HOST || "0.0.0.0", async () => {
   if (process.env.APP_URL) {
     console.log(`  Publico  ->  ✅  ${process.env.APP_URL}`);
   } else {
-    console.log(`  Frontend ->  ⚠️  http://localhost:5173  (levántalo con: npm run dev)`);
+    console.log(`  Frontend ->  ⚠️  http://localhost:5174  (levántalo con: npm run dev)`);
   }
 
   // Si HOST fija una IP concreta, el backend solo escucha ahí: se muestra solo esa.
