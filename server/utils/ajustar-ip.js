@@ -16,7 +16,7 @@
  */
 import os from "os";
 
-const VARIABLES = ["APP_URL", "CORS_ORIGIN", "VITE_BACKEND_URL", "ZOHO_REDIRECT_URI", "ZOHO_REDIRECT_URIS"];
+const VARIABLES = ["APP_URL", "CORS_ORIGIN", "VITE_BACKEND_URL", "ZOHO_REDIRECT_URI", "ZOHO_REDIRECT_URIS", "HOST"];
 const RE_IPV4 = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 /** IPv4 de esta PC (sin la de loopback). */

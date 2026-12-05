@@ -25,6 +25,8 @@ import { fileURLToPath } from "url";
 // variables ya definidas) y antes de importar el pool de conexiones.
 process.env.DB_NAME  = process.env.TEST_DB_NAME || "precision_helpdesk_test";
 process.env.NODE_ENV = "test";
+// Las pruebas usan los dominios de prueba (empresa.test), no los reales del .env.
+process.env.DOMINIOS_CORPORATIVOS = ""; // vacío (no borrado): dotenv no la repone y se usa la lista por defecto
 // Evidencias de tickets en una carpeta temporal, nunca en storage/ real.
 process.env.EVIDENCIAS_DIR = (await import("path")).join((await import("os")).tmpdir(), `helpdesk-evidencias-test-${process.pid}`);
 if (!/_test$/.test(process.env.DB_NAME))

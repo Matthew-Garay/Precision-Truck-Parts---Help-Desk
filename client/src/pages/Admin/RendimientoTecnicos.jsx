@@ -23,6 +23,7 @@ import { apiFetch, API_ROUTES } from '../../services/api-client.js';
 import { useCardStyles } from '../../components/Card.jsx';
 import { abrirReporteLista } from '../print/PrintReportePage.tsx';
 import ModalReporte from '../../components/ModalReporte.jsx';
+import { InlineAlert } from '../../components/Feedback.jsx';
 import { fechaCorta } from '../../utils/fechas.js';
 
 function Estrellas({ n, isDark }) {
@@ -66,6 +67,7 @@ const COLS = ["#","Técnico","Atendidos","Resueltos","No Res.","Tasa","Prom. h",
 
 export default function RendimientoTecnicos({ T }) {
   const [datos, setDatos]           = useState([]);
+  const [errorCarga, setErrorCarga] = useState(false);
   const [cargando, setCargando]     = useState(false);
   const [modalPDF, setModalPDF]     = useState(false);
   const [generando, setGenerando]   = useState(false);
@@ -75,9 +77,9 @@ export default function RendimientoTecnicos({ T }) {
   const cargar = useCallback(() => {
     setCargando(true);
     apiFetch(API_ROUTES.TICKETS_RENDIMIENTO)
-      .then(r => r.json())
-      .then(d => setDatos(Array.isArray(d) ? d : []))
-      .catch(() => setDatos([]))
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(d => { setDatos(Array.isArray(d) ? d : []); setErrorCarga(false); })
+      .catch(() => setErrorCarga(true))
       .finally(() => setCargando(false));
   }, []);
 
@@ -202,7 +204,12 @@ export default function RendimientoTecnicos({ T }) {
                 </tr>
               </thead>
               <tbody>
-                {datos.length === 0 ? (
+                {errorCarga ? (
+                  <tr><td colSpan={COLS.length} style={{ padding: 8 }}>
+                    <InlineAlert T={T} type="error" message="No se pudo cargar el rendimiento de los técnicos."
+                      accion={{ etiqueta: "Reintentar", onClick: cargar }} />
+                  </td></tr>
+                ) : datos.length === 0 ? (
                   <tr><td colSpan={COLS.length}>
                     <div className="flex flex-col items-center justify-center py-14 gap-2">
                       <Inbox size={24} style={{ color: T.textFaint }} />

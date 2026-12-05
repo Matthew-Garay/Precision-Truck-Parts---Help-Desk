@@ -112,7 +112,7 @@ function ComboField({ campo, valor, onChange, disabled, T }) {
           {opts.map(v => <option key={v} value={v} />)}
         </datalist>
         {activo && !disabled && (
-          <button onClick={handleClear}
+          <button type="button" aria-label={`Borrar filtro ${campo.label}`} onClick={handleClear}
             style={{ position: "absolute", right: "2px", top: "50%", transform: "translateY(-50%)",
               background: "none", border: "none", cursor: "pointer", padding: "2px", display: "flex",
               alignItems: "center", color: textFaint }}
@@ -158,7 +158,7 @@ function SearchField({ campo, valor, onChange, disabled, T }) {
           onFocus={e => { if (!disabled) { e.target.style.borderColor = orange; e.target.style.boxShadow = `0 0 0 2px ${orange}33`; } }}
           onBlur={e => { e.target.style.boxShadow = "none"; if (!localVal) e.target.style.borderColor = borderColor(false, isDark, orange); }} />
         {activo && !disabled && (
-          <button onClick={handleClear}
+          <button type="button" aria-label={`Borrar filtro ${campo.label}`} onClick={handleClear}
             style={{ position: "absolute", right: "5px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center" }}>
             <X size={9} style={{ color: textMuted }} />
           </button>

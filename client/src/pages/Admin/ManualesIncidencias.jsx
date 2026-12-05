@@ -248,7 +248,7 @@ function DrawerVisor({ url, nombre, T, onClose }) {
             <Download size={12} />{!mobile && " Descargar"}
           </a>
           <LogoModal claro alto={18} style={{ marginRight: 4 }} />
-          <button onClick={onClose} style={{ flexShrink: 0, width: 30, height: 30, borderRadius: RADIUS.sm, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button type="button" aria-label="Cerrar manual" onClick={onClose} style={{ flexShrink: 0, width: 30, height: 30, borderRadius: RADIUS.sm, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X size={14} />
           </button>
         </div>

@@ -29,6 +29,7 @@ import FiltrosToolbar from '../../components/FiltrosToolbar.jsx';
 import { useCardStyles } from '../../components/Card.jsx';
 import Modal from '../../components/Modal.jsx';
 import Paginacion from '../../components/Paginacion.jsx';
+import { InlineAlert } from '../../components/Feedback.jsx';
 import { abrirReporteLista } from '../print/PrintReportePage.tsx';
 
 import { FS } from '../../utils/tipografia.js';
@@ -58,7 +59,8 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
   const [modalReporte, setModalReporte] = useState(false);
   const [paramReporte, setParamReporte] = useState({ fecha_inicio:"", fecha_fin:"", periodo:"mensual" });
   const [cargando,     setCargando]     = useState(false);
-  const [statsGlobal,  setStatsGlobal]  = useState({ resueltos:0, activos:0, noRes:0, califs:[] });
+  const [statsGlobal,  setStatsGlobal]  = useState({ resueltos:0, activos:0, noRes:0, nCalif:0, promedio:null });
+  const [errorCarga,   setErrorCarga]   = useState(null);
 
   const filtrosRef = useRef(filtros);
   filtrosRef.current = filtros;
@@ -72,8 +74,9 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
     if (f.prioridad && f.prioridad !== "Todos") qs.set("prioridad", f.prioridad);
     if (f.categoria && f.categoria !== "Todos") qs.set("categoria", f.categoria);
     apiFetch(`/api/tickets/empleado/${usuario.id_empleado}?${qs}`)
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(d => {
+        setErrorCarga(null);
         const lista = Array.isArray(d) ? d : (Array.isArray(d?.data) ? d.data : []);
         setTickets(prev => JSON.stringify(prev) === JSON.stringify(lista) ? prev : lista);
         if (!Array.isArray(d) && typeof d.total === "number") {
@@ -84,7 +87,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
           setPages(1);
         }
       })
-      .catch(() => {})
+      .catch(() => setErrorCarga("No se pudieron cargar tus reportes. Revisa tu conexión e inténtalo de nuevo."))
       .finally(() => setCargando(false));
   }, [usuario?.id_empleado]);
 
@@ -97,32 +100,29 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
 
   useAutoRefresh(() => cargar(filtrosRef.current, page, limit), 120000, [page, limit], { inmediato: false });
 
-  // Carga sin filtros una sola vez para stats globales y opciones de categoría
+  // Totales y categorías calculados en el servidor (antes se bajaban hasta 2000
+  // tickets para contarlos, pero el servidor corta en 200 y los totales salían mal).
   useEffect(() => {
     if (!usuario?.id_empleado) return;
-    apiFetch(`/api/tickets/empleado/${usuario.id_empleado}?limit=2000&page=1`)
-      .then(r => r.json())
+    apiFetch(`/api/tickets/empleado/${usuario.id_empleado}/resumen`)
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(d => {
-        const lista = Array.isArray(d) ? d : (Array.isArray(d?.data) ? d.data : []);
-        setCategoriasOpts(Array.from(new Set(lista.map(t => t.nombre_categoria).filter(Boolean))).sort());
+        setCategoriasOpts(d.categorias ?? []);
         setStatsGlobal({
-          resueltos: lista.filter(t => t.estatus === "Resuelto").length,
-          activos:   lista.filter(t => t.estatus === "En proceso").length,
-          noRes:     lista.filter(t => t.estatus === "No Resuelto").length,
-          califs:    lista.filter(t => t.calificacion && parseInt(t.calificacion) > 0),
+          resueltos: d.resueltos, activos: d.activos, noRes: d.no_resueltos,
+          nCalif: d.calificaciones?.cantidad ?? 0, promedio: d.calificaciones?.promedio ?? null,
         });
       })
-      .catch(() => {});
+      .catch(() => {}); // la lista principal ya muestra el aviso si el servidor no responde
   }, [usuario?.id_empleado]);
 
   const total     = totalCount;
   const resueltos = statsGlobal.resueltos;
   const activos   = statsGlobal.activos;
   const noRes     = statsGlobal.noRes;
-  const califs    = statsGlobal.califs;
-  const pctSat    = califs.length > 0
-    ? Math.round((califs.reduce((s, t) => s + parseInt(t.calificacion), 0) / (califs.length * 5)) * 100)
-    : 0;
+  const nCalif    = statsGlobal.nCalif;
+  const promedio  = statsGlobal.promedio ?? 0;
+  const pctSat    = nCalif > 0 ? Math.round((promedio / 5) * 100) : 0;
   const satColor  = pctSat >= 75 ? "#16a34a" : pctSat >= 50 ? "#ca8a04" : "#dc2626";
 
   const toOpts = arr => ["Todos", ...arr];
@@ -214,19 +214,18 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
                       style={{ width:`${pctSat}%`, background:`linear-gradient(90deg,${satColor},${satColor}88)`, boxShadow:`0 0 6px ${satColor}55` }}/>
                   </div>
                   <div className="flex items-center gap-0.5">
-                    {[1,2,3,4,5].map(i => {
-                      const avg = califs.length>0?califs.reduce((a,t)=>a+parseInt(t.calificacion),0)/califs.length:0;
-                      return <Star key={i} size={9} fill={i<=Math.round(avg)?"#f59e0b":"none"}
-                        style={{ color:i<=Math.round(avg)?"#f59e0b":T.textFaint }}/>;
-                    })}
-                    <span className="text-[calc(9px+var(--fs-boost))] ml-1 font-semibold" style={{ color:T.textFaint }}>{califs.length} calif.</span>
+                    {[1,2,3,4,5].map(i => (
+                      <Star key={i} size={9} fill={i<=Math.round(promedio)?"#f59e0b":"none"}
+                        style={{ color:i<=Math.round(promedio)?"#f59e0b":T.textFaint }}/>
+                    ))}
+                    <span className="text-[calc(9px+var(--fs-boost))] ml-1 font-semibold" style={{ color:T.textFaint }}>{nCalif} calif.</span>
                   </div>
                 </div>
               </div>
               <div className="pt-1 flex items-center justify-between" style={{ borderTop:`1px solid ${T.border}` }}>
                 <span className="text-[calc(9px+var(--fs-boost))]" style={{ color:T.textFaint }}>Promedio</span>
                 <span className="text-[calc(9px+var(--fs-boost))] font-black" style={{ color:satColor }}>
-                  {califs.length>0?(califs.reduce((a,t)=>a+parseInt(t.calificacion),0)/califs.length).toFixed(1):"-"} / 5
+                  {nCalif>0?promedio.toFixed(1):"-"} / 5
                 </span>
               </div>
             </div>
@@ -341,9 +340,16 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
             </div>
           </div>
 
+          {errorCarga && (
+            <div className="p-2 flex-shrink-0">
+              <InlineAlert T={T} type="error" message={errorCarga}
+                accion={{ etiqueta: "Reintentar", onClick: () => cargar(filtrosRef.current, page, limit) }} />
+            </div>
+          )}
+
           {/* Móvil y Tablet (<1024px) */}
           <div className="flex flex-col gap-2 p-2 lg:hidden" style={{ overflowY:"auto", flex:"1 1 0", minHeight:0, WebkitOverflowScrolling:"touch" }}>
-            {tickets.length === 0
+            {tickets.length === 0 && !errorCarga
               ? <div className="flex flex-col items-center justify-center py-8 gap-2">
                   <Inbox size={20} style={{ color:T.textFaint }}/>
                   <p className="text-[calc(11px+var(--fs-boost))] font-bold" style={{ color:T.textMuted }}>{hayFiltros?"Sin resultados":"Aún no tienes reportes"}</p>
@@ -394,7 +400,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
                 </tr>
               </thead>
               <tbody>
-                {tickets.length===0
+                {tickets.length===0 && !errorCarga
                   ? <tr><td colSpan={9}>
                       <div className="flex flex-col items-center justify-center py-12 gap-2">
                         <Inbox size={22} style={{ color:T.textFaint }}/>

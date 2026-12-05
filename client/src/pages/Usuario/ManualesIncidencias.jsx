@@ -36,6 +36,7 @@ import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 
 import { FS } from '../../utils/tipografia.js';
 import LogoModal from '../../components/LogoModal.jsx';
+import { InlineAlert } from '../../components/Feedback.jsx';
 import { fechaCorta } from '../../utils/fechas.js';
 const BRAND = "#F47920";
 
@@ -73,7 +74,7 @@ function DrawerVisor({ manual, T, onClose }) {
             <Download size={12} /> Descargar
           </a>
           <LogoModal claro alto={18} style={{ marginRight: 4 }} />
-          <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: RADIUS.sm, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button type="button" aria-label="Cerrar manual" onClick={onClose} style={{ width: 30, height: 30, borderRadius: RADIUS.sm, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X size={14} />
           </button>
         </div>
@@ -242,6 +243,7 @@ function CardManual({ m, T, onVer }) {
 export default function ManualesIncidencias({ T }) {
   const [manuales,   setManuales]   = useState([]);
   const [loading,    setLoading]    = useState(true);
+  const [errorCarga, setErrorCarga] = useState(false);
   const [busqueda,   setBusqueda]   = useState("");
   const [categoria,  setCategoria]  = useState("");
   const [drawer,     setDrawer]     = useState(null);
@@ -251,9 +253,9 @@ export default function ManualesIncidencias({ T }) {
 
   const cargar = () => {
     apiFetch("/api/manuales")
-      .then(r => r.json())
-      .then(d => setManuales(Array.isArray(d) ? d : []))
-      .catch(() => setManuales([]))
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(d => { setManuales(Array.isArray(d) ? d : []); setErrorCarga(false); })
+      .catch(() => setErrorCarga(true))
       .finally(() => setLoading(false));
   };
 
@@ -440,13 +442,19 @@ export default function ManualesIncidencias({ T }) {
         </div>
 
         {/* Grid de tarjetas */}
+        {errorCarga && (
+          <div style={{ marginBottom: 12 }}>
+            <InlineAlert T={T} type="error" message="No se pudieron cargar los manuales. Revisa tu conexión e inténtalo de nuevo."
+              accion={{ etiqueta: "Reintentar", onClick: () => { setLoading(true); cargar(); } }} />
+          </div>
+        )}
         {loading ? (
           <div style={{ display: "flex", justifyContent: "center", padding: "60px 0" }}>
             <svg className="animate-spin" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={BRAND} strokeWidth="2.5">
               <path d="M21 12a9 9 0 1 1-6.219-8.56" />
             </svg>
           </div>
-        ) : filtrados.length === 0 ? (
+        ) : filtrados.length === 0 && !errorCarga ? (
           <div style={{
             display: "flex", flexDirection: "column", alignItems: "center",
             padding: "60px 20px", gap: 12,

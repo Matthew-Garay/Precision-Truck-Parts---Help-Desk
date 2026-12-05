@@ -695,6 +695,20 @@ function BadgeNuevo() {
   return <span className="kanban-badge-nuevo">Nuevo</span>;
 }
 
+/** Props para que una tarjeta clicable se pueda enfocar con Tab y abrir con Enter o Espacio. */
+function tarjetaClicable(onAbrir, etiqueta) {
+  if (!onAbrir) return {};
+  return {
+    role: "button",
+    tabIndex: 0,
+    "aria-label": etiqueta,
+    onClick: onAbrir,
+    onKeyDown: (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAbrir(); }
+    },
+  };
+}
+
 export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, onVerSolicitud, inline = false }) {
   const isDark = T.isDark;
   // Claves marcadas como nuevas (true mientras dura la animación) y claves ya vistas.
@@ -771,7 +785,8 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
             return esInsumo ? (
               // ── Card de INSUMO ──────────────────────────────────────
               <div key={`sol-${item.id_solicitud}`}
-                onClick={() => onVerSolicitud?.(item)}
+                {...tarjetaClicable(onVerSolicitud && (() => onVerSolicitud(item)),
+                  `Abrir solicitud ${item.folio_solicitud}: ${item.insumos_nombres || "sin insumos"}`)}
                 className={`p-2 rounded-lg flex flex-col gap-1${onVerSolicitud ? ' cursor-pointer transition-all hover:scale-[1.01] active:scale-95' : ''}${nuevos[`sol-${item.id_solicitud}`] ? ' kanban-nuevo' : ''}`}
                 style={{ background: cardBg, border: `1px solid ${cardBorder}`,
                   boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 4px rgba(59,130,246,0.08)' }}>
@@ -810,7 +825,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                 className={`p-2 rounded-lg cursor-pointer transition-all hover:scale-[1.01] active:scale-95 flex flex-col gap-1${nuevos[`tk-${item.id_ticket}`] ? ' kanban-nuevo' : ''}`}
                 style={{ background: cardBg, border: `1px solid ${cardBorder}`,
                   boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 4px rgba(0,0,0,0.06)' }}
-                onClick={() => onVerTicket(item)}>
+                {...tarjetaClicable(() => onVerTicket(item), `Abrir ticket ${item.folio_ticket}: ${item.titulo}`)}>
                 <div className="flex items-center justify-between gap-1">
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: prioridad.color }} />
@@ -820,7 +835,7 @@ export function KanbanBoard({ T, tickets = [], solicitudes = [], onVerTicket, on
                     {nuevos[`tk-${item.id_ticket}`] && <BadgeNuevo />}
                   </div>
                   <img src={isDark ? '/assets/img/logo%20blanco.png' : '/assets/img/logo%20negro.png'}
-                    alt="logo" className="h-3 object-contain opacity-50" />
+                    alt="" className="h-3 object-contain opacity-50" />
                 </div>
                 <p className="text-[calc(9px+var(--fs-boost))] font-semibold leading-snug line-clamp-2" style={{ color: T.text }}>
                   {item.titulo}

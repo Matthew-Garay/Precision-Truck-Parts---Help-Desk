@@ -134,10 +134,6 @@ export function construirCsv(sistema) {
  * 1 columna en móvil, 2 desde 900 px, 3 o 6 desde 1280–1400 px.
  */
 export const ESTILOS_MONITOR = `
-/* Escala de texto propia del monitor: en escritorio la de la tabla; en teléfono,
-   1 px menos que la general de la app (que allí sube 1 px), para que no se vea grande. */
-.mon-raiz{--fs-boost:0px}
-@media (max-width:639px){.mon-raiz{--fs-boost:-1px}}
 .mon-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:640px){.mon-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1280px){.mon-kpis{grid-template-columns:repeat(8,minmax(0,1fr))}}

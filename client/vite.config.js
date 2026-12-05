@@ -30,6 +30,7 @@ import 'dotenv/config'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { networkInterfaces } from 'os'
 
 const BACKEND_URL = process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 3001}`
 // 5174 y no 5173: el 5173 es del servidor de producción (scripts/iniciar-sistema.ps1).
@@ -37,7 +38,13 @@ const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5174', 10)
 // Vite escucha en 0.0.0.0 (todas las interfaces) para que `npm run all`
 // arranque siempre aunque Windows cambie la IP por DHCP.
 // VITE_HOST fija la IP en la que escucha el frontend (p. ej. la IP fija de la PC).
-const FRONTEND_HOST = process.env.VITE_HOST || '0.0.0.0'
+// Si VITE_HOST es una IP que esta PC ya no tiene (cambió de red), Vite no
+// arrancaba (EADDRNOTAVAIL): en ese caso se escucha en todas las interfaces.
+const IPS_PC = Object.values(networkInterfaces()).flat().filter(i => i && i.family === 'IPv4').map(i => i.address)
+const HOST_ENV = process.env.VITE_HOST || '0.0.0.0'
+const FRONTEND_HOST = /^\d+\.\d+\.\d+\.\d+$/.test(HOST_ENV) && HOST_ENV !== '0.0.0.0' && !IPS_PC.includes(HOST_ENV)
+  ? '0.0.0.0'
+  : HOST_ENV
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

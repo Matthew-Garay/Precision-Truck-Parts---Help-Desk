@@ -81,7 +81,7 @@ import { fileURLToPath }   from "url";
 // Primero: todo console.error/warn se guarda también en logs/errores-AAAA-MM-DD.log
 import "./utils/logger.js";
 // Antes de leer APP_URL/CORS_ORIGIN: si la IP de la PC cambió, usar la nueva.
-import "./utils/ajustar-ip.js";
+import { ipsLocales } from "./utils/ajustar-ip.js";
 import express           from "express";
 import { createServer }  from "http";
 import { networkInterfaces } from "os";
@@ -422,7 +422,15 @@ app.use((err, req, res, _next) => {
 // -- Arranque -------------------------------------------------
 // HOST=127.0.0.1 en producción: Node solo acepta conexiones del propio equipo
 // (Caddy publica HTTPS). En desarrollo 0.0.0.0 permite entrar desde la red local.
-httpServer.listen(PORT, process.env.HOST || "0.0.0.0", async () => {
+// Si HOST es una IP que esta PC ya no tiene (cambió de red), escuchar ahí
+// tumbaba el arranque (EADDRNOTAVAIL): se usa 0.0.0.0 y se avisa.
+let HOST = process.env.HOST || "0.0.0.0";
+if (/^\d+\.\d+\.\d+\.\d+$/.test(HOST) && !["0.0.0.0", "127.0.0.1"].includes(HOST) && !ipsLocales().includes(HOST)) {
+  console.warn(`[red] HOST=${HOST} no existe en esta PC; el servidor escucha en todas las interfaces. Actualiza HOST en server/.env.`);
+  HOST = "0.0.0.0";
+  process.env.HOST = HOST;
+}
+httpServer.listen(PORT, HOST, async () => {
   const line = "-".repeat(52);
 
   const ahora = new Date();
