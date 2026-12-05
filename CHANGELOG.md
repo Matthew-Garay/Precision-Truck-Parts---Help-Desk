@@ -28,5 +28,5 @@
 
 ### Próximos pasos sugeridos
 1. Ejecutar `node tmp_solicitudes.mjs` para ver de que empleados salen las solicitudes.
-2. Si existe una solicitud con `folio_solicitud = 'SAL-20261006-0001'`, actualizar su `id_empleado` a `4` (Matthew Garay) si corresponde.
+2. Si existe una solicitud con `folio_solicitud = 'SAL-20261006-0001'`, actualizar su `id_empleado` a `4` (usuario con identificador 4) si corresponde.
 3. Verificar el frontend (`src/Frontend/`) para asegurarse de que no espera el formato antiguó `SOL-YYYYMM-NNN`.
