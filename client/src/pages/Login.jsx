@@ -26,14 +26,14 @@ import { useBloqueoLogin, useCooldown } from '../components/Login/useBloqueoLogi
 import useTemaClaro from '../components/Login/useTemaClaro.js';
 import { BLOQUEO_SEG, MAX_INTENTOS, MSG_SIN_CONEXION } from '../components/Login/mensajes.js';
 
-// Escala propia del login: más grande que la del panel para que se lea bien en teléfono y escritorio.
+// Escala del login: próxima a la del resto del sistema (utils/tipografia.js), con el título algo mayor.
 const LFS = Object.freeze({
-  etiqueta:   "calc(11px + var(--fs-boost))",
-  secundario: "calc(12px + var(--fs-boost))",
-  cuerpo:     "calc(14px + var(--fs-boost))",
-  enfasis:    "calc(15px + var(--fs-boost))",
-  subtitulo:  "calc(16px + var(--fs-boost))",
-  titulo:     "calc(24px + var(--fs-boost))",
+  etiqueta:   "calc(9px + var(--fs-boost))",
+  secundario: "calc(10px + var(--fs-boost))",
+  cuerpo:     "calc(12px + var(--fs-boost))",
+  enfasis:    "calc(13px + var(--fs-boost))",
+  subtitulo:  "calc(14px + var(--fs-boost))",
+  titulo:     "calc(20px + var(--fs-boost))",
 });
 
 // Solo se aceptan correos corporativos de los dominios permitidos
@@ -157,26 +157,26 @@ export default function Login({ onLogin }) {
           .login-logo        { height: 22px !important; }
           .login-title-gap   { margin-bottom: 6px !important; }
           .login-form-gap    { gap: 6px !important; }
-          .login-input       { padding: 6px 8px 6px 28px !important; font-size: calc(12px + var(--fs-boost)) !important; }
-          .login-btn         { padding: 7px 14px !important; font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-input       { padding: 6px 8px 6px 28px !important; font-size: calc(11px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 7px 14px !important; font-size: calc(11px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @media (max-width: 480px) {
           .login-tarjeta    { max-width: calc(100vw - 24px) !important; }
-          .login-titulo     { font-size: calc(26px + var(--fs-boost)) !important; }
-          .login-subtitulo  { font-size: calc(16px + var(--fs-boost)) !important; }
-          .login-etiqueta   { font-size: calc(12px + var(--fs-boost)) !important; }
-          .login-label      { font-size: calc(13px + var(--fs-boost)) !important; }
-          .login-ayuda      { font-size: calc(13px + var(--fs-boost)) !important; }
-          .login-enlace     { font-size: calc(15px + var(--fs-boost)) !important; }
-          .login-zoho       { font-size: calc(16px + var(--fs-boost)) !important; padding: 14px 16px !important; }
+          .login-titulo     { font-size: calc(20px + var(--fs-boost)) !important; }
+          .login-subtitulo  { font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-etiqueta   { font-size: calc(10px + var(--fs-boost)) !important; }
+          .login-label      { font-size: calc(11px + var(--fs-boost)) !important; }
+          .login-ayuda      { font-size: calc(11px + var(--fs-boost)) !important; }
+          .login-enlace     { font-size: calc(13px + var(--fs-boost)) !important; }
+          .login-zoho       { font-size: calc(13px + var(--fs-boost)) !important; padding: 14px 16px !important; }
           .login-card-header { padding: 16px 18px !important; }
           .login-card-body   { padding: 22px 20px 20px !important; }
           .login-title-gap   { margin-bottom: 20px !important; }
           .login-form-gap    { gap: 16px !important; }
           .login-logo        { height: 44px !important; }
-          .login-input       { padding: 14px 12px 14px 36px !important; font-size: calc(16px + var(--fs-boost)) !important; }
-          .login-btn         { padding: 15px 16px !important; font-size: calc(16px + var(--fs-boost)) !important; }
+          .login-input       { padding: 14px 12px 14px 36px !important; font-size: calc(13px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 15px 16px !important; font-size: calc(14px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @keyframes fade-in-card  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }

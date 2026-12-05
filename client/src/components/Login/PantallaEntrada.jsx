@@ -27,7 +27,7 @@ export default function PantallaEntrada() {
         </div>
 
         <div className="text-center flex flex-col gap-1">
-          <p className="text-white text-[calc(16px+var(--fs-boost))] font-black uppercase tracking-widest leading-none"
+          <p className="text-white text-[calc(14px+var(--fs-boost))] font-black uppercase tracking-widest leading-none"
             style={{ animation: "slide-up 0.5s 0.15s ease-out both" }}>
             Precision HelpDesk
           </p>
