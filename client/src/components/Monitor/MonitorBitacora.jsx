@@ -25,7 +25,6 @@ export default function MonitorBitacora({ T, eventos, alertas, filtro, onFiltro,
       total={lista.length}
       hayDatos={lista.length > 0}
       vacio={filtro === "TODOS" ? "Sin eventos registrados desde el último arranque" : `Sin eventos ${filtro} por ahora`}
-      className="mon-completo"
     >
       {alertas && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

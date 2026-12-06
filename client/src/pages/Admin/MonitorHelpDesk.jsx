@@ -1,13 +1,12 @@
 /**
- * MonitorHelpDesk.jsx — Página del Centro de Operaciones del help desk.
+ * MonitorHelpDesk.jsx — Monitor del servidor del HelpDesk (solo administradores).
  *
- * Solo administradores y solo lectura. Esta página carga los datos, mantiene
- * el refresco en vivo (intervalo y socket) y compone los bloques visuales de
- * components/Monitor. La presentación vive en esos componentes.
+ * Carga el estado del servidor, el historial (1 h o 24 h) y el resumen de
+ * tickets y solicitudes; mantiene el refresco en vivo (intervalo y socket) y
+ * compone los bloques de components/Monitor. La presentación vive en ellos.
  *
- * Endpoints: GET /api/monitor/sistema (telemetría y operación),
- *            GET /api/tickets/monitor (KPIs y SLA de 7 días),
- *            GET /api/solicitudes/pendientes (lista de insumos).
+ * Endpoints: GET /api/monitor/sistema, GET /api/monitor/historial?rango=,
+ *            GET /api/tickets/monitor, GET /api/solicitudes/pendientes.
  *
  * @module client/pages/Admin/MonitorHelpDesk
  * @exports MonitorHelpDesk (default)
@@ -19,16 +18,16 @@ import { useSocket } from "../../hooks/use-socket.js";
 import { useTheme } from "../../context/theme-context.js";
 import { getUsuario } from "../../utils/session.js";
 import { FS } from "../../utils/tipografia.js";
-import MonitorCabecera from "../../components/Monitor/MonitorCabecera.jsx";
-import MonitorKpis from "../../components/Monitor/MonitorKpis.jsx";
-import MonitorConexiones from "../../components/Monitor/MonitorConexiones.jsx";
-import MonitorRecursos from "../../components/Monitor/MonitorRecursos.jsx";
-import MonitorTelemetria from "../../components/Monitor/MonitorTelemetria.jsx";
+import MonitorBarra from "../../components/Monitor/MonitorBarra.jsx";
+import MonitorSemaforo from "../../components/Monitor/MonitorSemaforo.jsx";
+import MonitorActividad from "../../components/Monitor/MonitorActividad.jsx";
+import MonitorEquipo from "../../components/Monitor/MonitorEquipo.jsx";
+import MonitorAtencion from "../../components/Monitor/MonitorAtencion.jsx";
+import MonitorRedSeguridad from "../../components/Monitor/MonitorRedSeguridad.jsx";
 import MonitorOperacion from "../../components/Monitor/MonitorOperacion.jsx";
 import MonitorBitacora from "../../components/Monitor/MonitorBitacora.jsx";
 import {
-  EVENTOS_INC, EVENTOS_SOL, RESALTE_MS, ESTILOS_MONITOR, descargar, construirCsv,
-  prioridadDe, saludGlobal,
+  EVENTOS_INC, EVENTOS_SOL, RESALTE_MS, ESTILOS_MONITOR, descargar, construirCsv, prioridadDe,
 } from "../../components/Monitor/monitor-utils.js";
 
 /** GET JSON o error con el código HTTP. */
@@ -43,6 +42,8 @@ export default function MonitorHelpDesk() {
   const { T, dark, toggleDark } = useTheme();
   const [mon, setMon]                     = useState(null);
   const [sistema, setSistema]             = useState(null);
+  const [historial, setHistorial]         = useState([]);
+  const [rango, setRango]                 = useState("24h");
   const [solicitudes, setSol]             = useState([]);
   const [errores, setErrores]             = useState({});
   const [ahora, setAhora]                 = useState(() => Date.now());
@@ -74,12 +75,24 @@ export default function MonitorHelpDesk() {
     setCargandoAhora(false);
   }, []);
 
+  /** El historial cambia cada minuto: se pide aparte, cada 60 s y al cambiar el rango. */
+  const cargarHistorial = useCallback(() => {
+    pedir(`/api/monitor/historial?rango=${rango}`)
+      .then(d => setHistorial(Array.isArray(d?.muestras) ? d.muestras : []))
+      .catch(() => setErrores(e => ({ ...e, historial: "no se pudo cargar el historial" })));
+  }, [rango]);
+
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => {
     if (!intervalo) return undefined;
     const id = setInterval(cargar, intervalo);
     return () => clearInterval(id);
   }, [cargar, intervalo]);
+  useEffect(() => {
+    cargarHistorial();
+    const id = setInterval(cargarHistorial, 60000);
+    return () => clearInterval(id);
+  }, [cargarHistorial]);
   useEffect(() => { const id = setInterval(() => setAhora(Date.now()), 15000); return () => clearInterval(id); }, []);
 
   /** Resalta una fila nueva durante RESALTE_MS. */
@@ -108,7 +121,7 @@ export default function MonitorHelpDesk() {
 
   const exportarJson = () => {
     if (!sistema) return;
-    const payload = { generado_en: new Date().toISOString(), monitor_tickets: mon, sistema };
+    const payload = { generado_en: new Date().toISOString(), monitor_tickets: mon, sistema, historial: { rango, muestras: historial } };
     descargar(nombreDiagnostico("json"), "application/json", JSON.stringify(payload, null, 2));
   };
   const exportarCsv = () => {
@@ -121,15 +134,8 @@ export default function MonitorHelpDesk() {
     prioridadDe(a.prioridad).rank - prioridadDe(b.prioridad).rank
     || String(a.fecha).localeCompare(String(b.fecha))), [solicitudes]);
 
-  const r = mon?.resumen;
-  const op = sistema?.operacion;
-  const opError = sistema?.operacion?.error ?? (sistema && !op ? "respuesta incompleta del servidor" : null);
-  const prios = mon?.prioridades ?? {};
-  const urgentes = (prios.Urgente ?? 0) + solOrd.filter(s => s.prioridad === "Urgente").length;
-  const salud = saludGlobal(sistema, r?.vencidos ?? 0);
-
+  const opError = sistema?.operacion?.error ?? null;
   const hora = new Date(ahora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const fechaTxt = new Date(ahora).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
   const actualizado = sistema
     ? new Date(sistema.generado_en).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
     : "—";
@@ -138,36 +144,41 @@ export default function MonitorHelpDesk() {
     <div className="mon-raiz" style={{ minHeight: "100vh", background: T.bg, color: T.text, fontFamily: "'Inter','Segoe UI',sans-serif", display: "flex", flexDirection: "column" }}>
       <style>{ESTILOS_MONITOR}</style>
 
-      <MonitorCabecera
-        T={T} dark={dark} toggleDark={toggleDark} sistema={sistema} salud={salud}
-        urgentes={urgentes} parcial={Object.keys(errores).length > 0} hora={hora} fechaTxt={fechaTxt}
+      <MonitorBarra
+        T={T} dark={dark} toggleDark={toggleDark} sistema={sistema} hora={hora}
         intervalo={intervalo} onIntervalo={setIntervalo} cargando={cargandoAhora} onRefrescar={cargar}
         onJson={exportarJson} onCsv={exportarCsv} onPanel={() => navigate("/admin/dashboard")}
-        pantallaCompleta={pantallaCompleta} onPantalla={alternarPantalla}
+        pantallaCompleta={pantallaCompleta} onPantalla={alternarPantalla} parcial={Object.keys(errores).length > 0}
       />
+      <MonitorSemaforo T={T} sistema={sistema} />
 
-      <main style={{ flex: 1, width: "100%", maxWidth: 1600, margin: "0 auto", boxSizing: "border-box", padding: "16px clamp(12px, 2vw, 28px) 28px", display: "flex", flexDirection: "column", gap: 14, minWidth: 0, fontSize: FS.cuerpo }}>
-        <MonitorKpis T={T} mon={mon} op={op} />
+      {errores.sistema && !sistema && (
+        <p role="alert" style={{ margin: "14px clamp(12px, 2vw, 24px) 0", padding: "10px 12px", borderRadius: 8, background: "#fee2e2", color: "#991b1b", fontSize: FS.cuerpo }}>
+          No se pudo leer el estado del servidor ({errores.sistema}). Se vuelve a intentar en la siguiente actualización.
+        </p>
+      )}
 
-        <div className="mon-infra">
-          <MonitorConexiones T={T} sistema={sistema} />
-          <MonitorRecursos T={T} sistema={sistema} />
-          <MonitorTelemetria T={T} sistema={sistema} className="mon-completo" />
+      <main className="mon-cuerpo" style={{ flex: 1, width: "100%", maxWidth: 1680, margin: "0 auto", boxSizing: "border-box", padding: "14px clamp(12px, 2vw, 24px) 24px", fontSize: FS.cuerpo }}>
+        <div className="mon-col">
+          <MonitorActividad T={T} sistema={sistema} historial={historial} rango={rango} onRango={setRango} />
+          <MonitorEquipo T={T} sistema={sistema} historial={historial} />
+          <MonitorOperacion
+            T={T} mon={mon} sistema={sistema} solicitudes={solOrd} errores={errores}
+            resaltados={resaltados} ahora={ahora} opError={opError}
+          />
         </div>
 
-        <MonitorOperacion
-          T={T} mon={mon} sistema={sistema} solicitudes={solOrd} errores={errores}
-          resaltados={resaltados} ahora={ahora} opError={opError}
-        />
-
-        <MonitorBitacora
-          T={T} eventos={sistema?.eventos} alertas={sistema?.alertas_hoy}
-          filtro={filtroNivel} onFiltro={setFiltroNivel} ahora={ahora}
-        />
-
-        <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint, textAlign: "center", lineHeight: 1.5 }}>
-          Actualizado {actualizado}{intervalo ? ` · se actualiza cada ${intervalo / 1000} s` : " · actualización manual"}
-        </p>
+        <aside className="mon-col mon-lateral" aria-label="Alertas y bitácora">
+          <MonitorAtencion T={T} alertas={sistema?.alertas} />
+          <MonitorRedSeguridad T={T} sistema={sistema} />
+          <MonitorBitacora
+            T={T} eventos={sistema?.eventos} alertas={sistema?.alertas_hoy}
+            filtro={filtroNivel} onFiltro={setFiltroNivel} ahora={ahora}
+          />
+          <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint, textAlign: "center", lineHeight: 1.5 }}>
+            Actualizado {actualizado}{intervalo ? ` · cada ${intervalo / 1000} s` : " · actualización manual"}
+          </p>
+        </aside>
       </main>
     </div>
   );

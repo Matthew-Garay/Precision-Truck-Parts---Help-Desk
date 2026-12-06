@@ -145,32 +145,29 @@ export function construirCsv(sistema) {
 }
 
 /**
- * CSS de la cuadrícula del monitor. Las columnas cambian por breakpoint:
- * 1 columna en móvil, 2 desde 900 px, 3 o 6 desde 1280–1400 px.
+ * CSS del monitor del servidor: barra, semáforo, cuerpo con lateral fijo de
+ * 280 px y renglones de ficha. Bajo 1100 px todo pasa a una columna.
  */
 export const ESTILOS_MONITOR = `
-.mon-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:640px){.mon-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:1280px){.mon-kpis{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.mon-infra{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
-@media (min-width:900px){.mon-infra{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mon-op{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
-@media (min-width:900px){
-  .mon-op{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mon-op-ancho{grid-column:span 2}
-  .mon-op-medio,.mon-op-tercio{grid-column:span 1}
-}
-@media (min-width:1280px){
-  .mon-op{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .mon-op-ancho{grid-column:span 4}
-  .mon-op-medio{grid-column:span 2}
-  .mon-op-tercio{grid-column:span 3}
-}
-.mon-completo{grid-column:1 / -1}
-.mon-tele{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 24px}
-@media (min-width:1100px){.mon-tele{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mon-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mon-barra-izq,.mon-barra-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mon-sem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:640px){.mon-sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1280px){.mon-sem{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.mon-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1100px){.mon-cuerpo{grid-template-columns:minmax(0,1fr) 280px}.mon-lateral{position:sticky;top:12px}}
+.mon-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mon-dos,.mon-tres{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+@media (min-width:900px){.mon-dos{grid-template-columns:repeat(2,minmax(0,1fr))}.mon-tres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1400px){.mon-tres{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mon-fila{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:7px 12px}
+.mon-fila:last-child{border-bottom:0 !important}
+@media (max-width:639px){.mon-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.mon-fila>:nth-child(2){grid-column:1 / -1;grid-row:2}}
+.mon-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:640px){.mon-cifras{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mon-tabla-wrap{overflow-x:auto}
 .mon-texto{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mon-giro{animation:mon-giro .9s linear infinite}
 @keyframes mon-giro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mon-giro{animation:none}}
 `;
