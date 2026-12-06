@@ -1,7 +1,8 @@
 -- =============================================================================
 --  ESQUEMA (solo estructura, sin datos)
 --  Precision HelpDesk — regenerado 2026-11-19 con server/scripts/regenerar-schema.js
---  desde la base con las migraciones hasta la 009 aplicadas.
+--  desde la base con las migraciones hasta la 009 aplicadas; después se le
+--  integraron a mano las migraciones 010 a 017 (ver database/migraciones).
 --  No editar a mano: los cambios van en database/migraciones/NNN_*.sql.
 -- =============================================================================
 
@@ -124,10 +125,12 @@ DROP TABLE IF EXISTS `historial_acceso`;
 CREATE TABLE `historial_acceso` (
   `id_acceso` int NOT NULL AUTO_INCREMENT,
   `id_empleado` int NOT NULL,
-  `fecha_entrada` datetime DEFAULT CURRENT_TIMESTAMP,
+  `fecha_entrada` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `fecha_salida` datetime DEFAULT NULL,
+  `ip` varchar(45) DEFAULT NULL,
   PRIMARY KEY (`id_acceso`),
   KEY `idx_acceso_empleado_fecha` (`id_empleado`,`fecha_entrada`),
+  KEY `idx_acceso_fecha` (`fecha_entrada`),
   CONSTRAINT `fk_historial_empleado` FOREIGN KEY (`id_empleado`) REFERENCES `empleado` (`id_empleado`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `chk_acceso_fechas` CHECK (((`fecha_salida` is null) or (`fecha_entrada` is null) or (`fecha_salida` >= `fecha_entrada`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -187,8 +190,8 @@ CREATE TABLE `manual` (
   `descripcion` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `version` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `subido_por` int DEFAULT NULL,
-  `fecha_subida` datetime DEFAULT CURRENT_TIMESTAMP,
-  `fecha_cambio` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `fecha_subida` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_cambio` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `ruta_pdf` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `contenido_texto` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT 'Texto del PDF para la búsqueda (páginas separadas por \\f). NULL = pendiente',
   `id_categoria` int NOT NULL,
@@ -369,7 +372,7 @@ CREATE TABLE `ticket` (
   `folio_ticket` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `titulo` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `descripcion` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `fecha_subido` datetime DEFAULT CURRENT_TIMESTAMP,
+  `fecha_subido` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `fecha_resuelto` datetime DEFAULT NULL,
   `estatus` enum('En proceso','Resuelto','No Resuelto','Cancelado') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'En proceso',
   `prioridad` enum('Baja','Media','Alta','Urgente') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Media',

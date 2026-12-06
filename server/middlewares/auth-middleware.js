@@ -35,6 +35,7 @@
 import jwt  from "jsonwebtoken";
 import pool from '../config/db.js';
 import { tokenDePeticion } from '../utils/sesion-cookie.js';
+import { registrarActividad } from '../services/telemetria.js';
 
 function getSecret() {
   const s = process.env.JWT_SECRET;
@@ -86,6 +87,7 @@ export async function requireAuth(req, res, next) {
       return res.status(401).json({ error: "Sesión cerrada. Inicia sesión de nuevo." });
 
     req.usuario = payload;
+    registrarActividad(payload.id_empleado, req.ip);
     next();
   } catch {
     return res.status(401).json({ error: "Token inválido o expirado" });

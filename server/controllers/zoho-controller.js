@@ -217,7 +217,7 @@ export const zohoCallback = async (req, res) => {
 
     // 5) Mismo JWT interno + historial que el login normal
     await Empleado.cerrarSesionesHuerfanas(empleado.id_empleado);
-    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado);
+    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado, req.ip);
     const token = jwt.sign(
       { id_empleado: empleado.id_empleado, id_rol: empleado.id_rol, ver: empleado.token_version ?? 0 },
       process.env.JWT_SECRET,

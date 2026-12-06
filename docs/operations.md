@@ -196,7 +196,7 @@ node --import ./server/load-env.js server/scripts/regenerar-schema.js precision_
 npm test                                                                                      # todo en verde
 npm run migrar -- database/migraciones/NNN_….sql                                              # base real
 node --import ./server/load-env.js server/scripts/copiar-base.js precision_ensayo_test --borrar
-``` Propuesta de normalización: [normalizacion-bd.md](normalizacion-bd.md).
+```
 
 Verificacion periodica: revisar que la carpeta del dia tenga `base_datos.sql` con tamano creciente y `storage/` completo.
 

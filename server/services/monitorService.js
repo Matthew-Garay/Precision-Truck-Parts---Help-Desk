@@ -29,10 +29,12 @@ import { fileURLToPath } from "url";
 import pool from "../config/db.js";
 import { smtpConfigurado, verificarSmtp } from "../config/mailer.js";
 import { getIO } from "../config/socket-instance.js";
+import { cpuActual, leerCpu } from "./historial.js";
 import {
   registrarEvento, eventosRecientes, metricasHttp, metricasCorreo, metricasAlertasHoy,
-  memoriaProceso, infoHost, metricasStorage,
+  memoriaProceso, infoHost, metricasStorage, actividadDe,
 } from "./telemetria.js";
+import { agruparSockets } from "../utils/agente.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORAGE = path.resolve(__dirname, "../../storage");
@@ -277,25 +279,6 @@ async function operacion() {
 
 // ── Recursos del equipo ─────────────────────────────────────────
 
-// El uso de CPU sale de la diferencia entre dos muestras de os.cpus().
-function muestraCpuActual() {
-  const cpus = os.cpus();
-  return {
-    idle:  cpus.reduce((a, c) => a + c.times.idle, 0),
-    total: cpus.reduce((a, c) => a + c.times.user + c.times.nice + c.times.sys + c.times.idle + c.times.irq, 0),
-  };
-}
-let muestraCpu = muestraCpuActual();
-
-function usoCpuPct() {
-  const ahora = muestraCpuActual();
-  const dTotal = ahora.total - muestraCpu.total;
-  const dIdle  = ahora.idle - muestraCpu.idle;
-  muestraCpu = ahora;
-  if (dTotal <= 0) return null;
-  return Math.round((1 - dIdle / dTotal) * 100);
-}
-
 // Raíz del proyecto (donde vive server/ y client/): su disco puede ser distinto al de storage/.
 const PROYECTO = path.resolve(__dirname, "../..");
 
@@ -325,7 +308,8 @@ async function recursosEquipo() {
   const libre = os.freemem();
   const cpus = os.cpus();
   return {
-    cpu_pct: usoCpuPct(),
+    // La CPU la lee el muestreo de historial.js; antes de la primera muestra se lee aquí una vez.
+    cpu_pct: cpuActual().total_pct ?? leerCpu().total_pct,
     cpus: cpus.length,
     cpu_mhz: cpus[0]?.speed || null,
     ram: {
@@ -340,23 +324,63 @@ async function recursosEquipo() {
   };
 }
 
-/** Personas con sesión abierta en las últimas 12 horas (sesiones del historial de acceso). */
-async function conectados() {
+// ── Accesos de hoy ───────────────────────────────────────────────
+
+/** Inicios de sesión de hoy por hora (0–23) y total. */
+export async function accesosHoy() {
   const [rows] = await pool.query(
-    `SELECT h.id_acceso, h.fecha_entrada, e.nombre, e.ap_paterno, e.id_rol
-       FROM historial_acceso h
-       JOIN empleado e ON e.id_empleado = h.id_empleado
-      WHERE h.fecha_salida IS NULL
-        AND h.fecha_entrada > NOW() - INTERVAL 12 HOUR
-        AND e.eliminado = 0
-      ORDER BY h.fecha_entrada DESC
-      LIMIT 100`
-  );
-  return rows.map(r => ({
-    nombre: `${r.nombre} ${r.ap_paterno}`.trim(),
-    rol: r.id_rol === 1 ? "Administrador" : "Usuario",
-    desde: r.fecha_entrada,
-  }));
+    `SELECT HOUR(fecha_entrada) AS hora, COUNT(*) AS n
+       FROM historial_acceso
+      WHERE fecha_entrada >= CURDATE()
+      GROUP BY HOUR(fecha_entrada)`);
+  const por_hora = Array(24).fill(0);
+  for (const r of rows) por_hora[Number(r.hora)] = Number(r.n);
+  return { total: por_hora.reduce((a, b) => a + b, 0), por_hora };
+}
+
+// ── Conectados ahora (Socket.IO) ─────────────────────────────────
+
+/** Sockets vivos; [] si Socket.IO aún no arrancó. */
+function socketsVivos() {
+  try { return [...getIO().sockets.sockets.values()]; } catch { return []; }
+}
+
+/** Personas distintas con al menos una pestaña conectada (para el historial). */
+export const contarEnLinea = () => agruparSockets(socketsVivos()).length;
+
+/**
+ * Quién está conectado ahora: nombre, rol, departamento, sucursal, IPs, navegador
+ * y sistema, pestañas, desde cuándo y última actividad. Admins primero.
+ */
+export async function conectadosAhora() {
+  const filas = agruparSockets(socketsVivos());
+  if (!filas.length) return [];
+  const [rows] = await pool.query(
+    `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.id_rol, d.nombre_departamento, s.nombre_sucursal
+       FROM empleado e
+       LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
+       LEFT JOIN sucursal s     ON s.id_sucursal     = e.id_sucursal
+      WHERE e.id_empleado IN (?)`, [filas.map(f => f.id_empleado)]);
+  const datos = new Map(rows.map(r => [r.id_empleado, r]));
+  return filas
+    .filter(f => datos.has(f.id_empleado))
+    .map(f => {
+      const r = datos.get(f.id_empleado);
+      const act = actividadDe(f.id_empleado);
+      return {
+        id_empleado: f.id_empleado,
+        nombre: `${r.nombre} ${r.ap_paterno}`.trim(),
+        rol: r.id_rol === 1 ? "Administrador" : "Usuario",
+        departamento: r.nombre_departamento ?? null,
+        sucursal: r.nombre_sucursal ?? null,
+        ips: f.ips,
+        agente: f.agente,
+        pestanas: f.pestanas,
+        desde: f.desde ? new Date(f.desde).toISOString() : null,
+        ultima_actividad: act ? new Date(act.ts).toISOString() : null,
+      };
+    })
+    .sort((a, b) => (a.rol === b.rol ? String(a.desde).localeCompare(String(b.desde)) : a.rol === "Administrador" ? -1 : 1));
 }
 
 /** Sección protegida: si falla devuelve { error } en vez de tumbar todo el monitor. */
@@ -374,7 +398,7 @@ export async function estadoSistema() {
 
   const [recursos, personas, db, operacionDatos, storage] = await Promise.all([
     seccion(recursosEquipo()),
-    seccion(conectados()).then(v => (Array.isArray(v) ? v : [])),
+    seccion(conectadosAhora()).then(v => (Array.isArray(v) ? v : [])),
     seccion(infoBaseDatos()),
     seccion(operacion()),
     seccion(metricasStorage()),

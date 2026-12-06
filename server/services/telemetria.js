@@ -48,13 +48,130 @@ function revisarDiaAlertas() {
   }
 }
 
+// ── Monitor del servidor: rutas, minuto, seguridad y actividad (todo con tope) ──
+const MAX_RUTAS = 200, MAX_DURACIONES = 200, MAX_FALLIDOS = 50, MAX_IPS = 5000, MAX_ACTIVIDAD = 5000;
+let rutas = new Map();          // "GET /api/x/:id" -> { llamadas, errores, duraciones[] }
+let minuto = nuevoMinuto();
+let dia = nuevoDia();
+let fallidos = new Map();       // "ip|correo" -> { ip, correo, intentos, hora, tiempos[] }
+let actividad = new Map();      // id_empleado -> { ts, ip }
+
+function nuevoMinuto() { return { peticiones: 0, errores: 0, errores5xx: 0, duraciones: [] }; }
+function nuevoDia() { return { dia: hoyLocal(), peticiones: 0, bloqueos429: 0, ips: new Set(), fallidos: 0, pico: { valor: 0, hora: null } }; }
+function revisarDia() { if (dia.dia !== hoyLocal()) dia = nuevoDia(); }
+
+/** Solo para pruebas: deja la telemetría del monitor como recién arrancada. */
+export function _reiniciarTelemetria() {
+  rutas = new Map(); minuto = nuevoMinuto(); dia = nuevoDia(); fallidos = new Map(); actividad = new Map();
+}
+
+/** Percentil p (0–100) de una lista de números; null si está vacía. */
+export function percentil(valores, p) {
+  if (!valores.length) return null;
+  const orden = [...valores].sort((a, b) => a - b);
+  return orden[Math.max(0, Math.ceil((p / 100) * orden.length) - 1)];
+}
+
 /** Registra una petición HTTP terminada. Lo llama el middleware de server.js. */
-export function registrarPeticion(status, ms) {
+export function registrarPeticion(status, ms, { ruta, ip } = {}) {
   peticiones.total += 1;
   peticiones.sumaMs += ms;
   peticiones.ultimaMs = Math.round(ms);
   if (status >= 500) peticiones.errores5xx += 1;
   else if (status >= 400) peticiones.errores4xx += 1;
+
+  const esError = status >= 400;
+  minuto.peticiones += 1;
+  if (esError) minuto.errores += 1;
+  if (status >= 500) minuto.errores5xx += 1;
+  if (minuto.duraciones.length < 5000) minuto.duraciones.push(ms);
+
+  revisarDia();
+  dia.peticiones += 1;
+  if (status === 429) dia.bloqueos429 += 1;
+  if (ip && dia.ips.size < MAX_IPS) dia.ips.add(ip);
+
+  // Sin ruta de Express (404 a una dirección cualquiera) se agrupa aparte para no inflar el mapa.
+  let clave = ruta || "(sin ruta)";
+  if (!rutas.has(clave) && rutas.size >= MAX_RUTAS) clave = "(otras)";
+  const r = rutas.get(clave) ?? { llamadas: 0, errores: 0, duraciones: [] };
+  r.llamadas += 1;
+  if (esError) r.errores += 1;
+  r.duraciones.push(ms);
+  if (r.duraciones.length > MAX_DURACIONES) r.duraciones.shift();
+  rutas.set(clave, r);
+}
+
+/** Rutas de la API: "uso" (más llamadas) o "lentas" (mayor p95). */
+export function metricasRutas(orden = "uso", limite = 10) {
+  const lista = [...rutas].map(([ruta, r]) => ({ ruta, llamadas: r.llamadas, errores: r.errores, p95_ms: Math.round(percentil(r.duraciones, 95) ?? 0) }));
+  lista.sort(orden === "lentas" ? (a, b) => b.p95_ms - a.p95_ms : (a, b) => b.llamadas - a.llamadas);
+  return lista.slice(0, limite);
+}
+
+/** Lo acumulado desde la llamada anterior (la hace el muestreo cada minuto) y reinicia. */
+export function tomarMinuto() {
+  const m = minuto;
+  minuto = nuevoMinuto();
+  revisarDia();
+  if (m.peticiones > dia.pico.valor) dia.pico = { valor: m.peticiones, hora: new Date().toISOString() };
+  const p95 = percentil(m.duraciones, 95);
+  return { peticiones: m.peticiones, errores: m.errores, errores_5xx: m.errores5xx, p95_ms: p95 == null ? null : Math.round(p95) };
+}
+
+/** Bloqueos por límite de intentos (429) e IPs distintas del día. */
+export function metricasSeguridad() {
+  revisarDia();
+  return { bloqueos_429_hoy: dia.bloqueos429, ips_distintas_hoy: dia.ips.size };
+}
+
+/** "laura@dominio.mx" → "l•••@dominio.mx". */
+export function enmascararCorreo(email) {
+  const s = String(email ?? "").trim().toLowerCase();
+  const i = s.indexOf("@");
+  return i > 0 ? `${s[0]}•••${s.slice(i)}` : "•••";
+}
+
+/** Un inicio de sesión fallido (correo o contraseña incorrectos). */
+export function registrarLoginFallido(ip, email) {
+  revisarDia();
+  dia.fallidos += 1;
+  const correoM = enmascararCorreo(email);
+  const clave = `${ip}|${correoM}`;
+  const f = fallidos.get(clave) ?? { ip: String(ip ?? ""), correo: correoM, intentos: 0, hora: null, tiempos: [] };
+  f.intentos += 1;
+  f.hora = new Date().toISOString();
+  f.tiempos.push(Date.now());
+  if (f.tiempos.length > 50) f.tiempos.shift();
+  fallidos.delete(clave);
+  fallidos.set(clave, f);                          // el más reciente al final
+  if (fallidos.size > MAX_FALLIDOS) fallidos.delete(fallidos.keys().next().value);
+}
+
+/** Fallidos del día y los más recientes (ip, correo enmascarado, hora, intentos). */
+export function loginsFallidos() {
+  revisarDia();
+  const recientes = [...fallidos.values()].reverse().map(({ ip, correo, intentos, hora }) => ({ ip, correo, intentos, hora }));
+  return { hoy: dia.fallidos, recientes };
+}
+
+/** Intentos fallidos por IP dentro de la ventana (para la alerta de 3 en 15 min). */
+export function fallidosPorIp(ventanaMs = 15 * 60 * 1000, ahora = Date.now()) {
+  const porIp = new Map();
+  for (const f of fallidos.values()) {
+    const n = f.tiempos.filter(t => ahora - t <= ventanaMs).length;
+    if (n) porIp.set(f.ip, (porIp.get(f.ip) ?? 0) + n);
+  }
+  return porIp;
+}
+
+/** Última petición autenticada de un empleado (hora e IP). */
+export function registrarActividad(id_empleado, ip) {
+  if (actividad.size >= MAX_ACTIVIDAD && !actividad.has(id_empleado)) actividad.clear(); // tope de memoria
+  actividad.set(Number(id_empleado), { ts: Date.now(), ip: String(ip ?? "") });
+}
+export function actividadDe(id_empleado) {
+  return actividad.get(Number(id_empleado)) ?? null;
 }
 
 /** Registra un envío de correo (exitoso o fallido) del día. */
@@ -92,6 +209,8 @@ export function metricasHttp() {
     errores_5xx: peticiones.errores5xx,
     tiempo_promedio_ms: peticiones.total > 0 ? Math.round(peticiones.sumaMs / peticiones.total) : null,
     ultima_respuesta_ms: peticiones.ultimaMs,
+    peticiones_hoy: (revisarDia(), dia.peticiones),
+    pico_min: dia.pico,
   };
 }
 

@@ -226,11 +226,18 @@ const Empleado = {
     return Number(row?.n) || 0;
   },
 
-  registrarEntrada: async (id_empleado) => {
-    const [result] = await pool.query(
-      `INSERT INTO historial_acceso (id_empleado) VALUES (?)`,
-      [id_empleado]
-    );
+  registrarEntrada: async (id_empleado, ip = null) => {
+    let result;
+    try {
+      [result] = await pool.query(
+        `INSERT INTO historial_acceso (id_empleado, ip) VALUES (?, ?)`,
+        [id_empleado, ip ? String(ip).slice(0, 45) : null]
+      );
+    } catch (err) {
+      // Migración 016 sin aplicar (no existe la columna ip): el login no debe caerse por eso.
+      if (err?.code !== "ER_BAD_FIELD_ERROR") throw err;
+      [result] = await pool.query(`INSERT INTO historial_acceso (id_empleado) VALUES (?)`, [id_empleado]);
+    }
     return result.insertId;
   },
 

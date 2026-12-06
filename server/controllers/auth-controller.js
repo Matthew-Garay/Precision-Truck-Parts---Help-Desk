@@ -77,6 +77,7 @@ import jwt      from "jsonwebtoken";
 import pool     from '../config/db.js';
 import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
+import { registrarLoginFallido } from '../services/telemetria.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
 import { urlFoto, borrarFotoEmpleado } from '../services/foto-empleado.js';
 import { emitirSesion, borrarSesion, tokenDePeticion } from '../utils/sesion-cookie.js';
@@ -109,6 +110,12 @@ export const refreshToken = async (req, res) => {
   }
 };
 
+/** 401 genérico del login; anota el intento fallido (IP y correo enmascarado) para el monitor. */
+const rechazarLogin = (req, res, email) => {
+  registrarLoginFallido(req.ip, email);
+  return res.status(401).json({ error: "Correo o contraseña incorrectos" });
+};
+
 export const login = async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
@@ -117,7 +124,7 @@ export const login = async (req, res) => {
   // (middleware validate), pero se repite aquí por si la ruta cambia. Se
   // responde con el mismo mensaje genérico para no revelar información.
   if (validarEmailCorporativo(email) !== null)
-    return res.status(401).json({ error: "Correo o contraseña incorrectos" });
+    return rechazarLogin(req, res, email);
   try {
     const empleado = await Empleado.findByEmail(email);
     // Un empleado eliminado (borrado lógico) se trata como si no existiera.
@@ -125,18 +132,18 @@ export const login = async (req, res) => {
       // Mismo costo de bcrypt que un intento real, para que el tiempo de
       // respuesta no revele si el correo existe.
       await bcrypt.compare(password, HASH_REFERENCIA);
-      return res.status(401).json({ error: "Correo o contraseña incorrectos" });
+      return rechazarLogin(req, res, email);
     }
     // La contraseña se valida ANTES de revelar el estatus: sin ella, un
     // desconocido no puede saber si el correo existe o está inactivo.
     const coincide = await bcrypt.compare(password, empleado.password);
     if (!coincide)
-      return res.status(401).json({ error: "Correo o contraseña incorrectos" });
+      return rechazarLogin(req, res, email);
     if (empleado.estatus?.toLowerCase() !== "activo")
       return res.status(403).json({ error: "Usuario inactivo, contacta al administrador" });
 
     await Empleado.cerrarSesionesHuerfanas(empleado.id_empleado);
-    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado);
+    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado, req.ip);
 
     // El token lleva la version vigente: si despues el usuario cierra sesion,
     // `token_version` sube y este token deja de servir.

@@ -103,6 +103,8 @@ import { tokenDeCabeceraCookie } from './utils/sesion-cookie.js';
 import { setIO }         from './config/socket-instance.js';
 import { smtpConfigurado } from './config/mailer.js';
 import { iniciarWorkers, getStockEnviadoHoy } from './workers/scheduled-jobs.js';
+import { iniciarMuestreo } from './services/historial.js';
+import { contarEnLinea } from './services/monitorService.js';
 import categoriasRoutes  from './routes/categorias-routes.js';
 import authRoutes        from './routes/auth-routes.js';
 import ticketsRoutes     from './routes/tickets-routes.js';
@@ -290,7 +292,11 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Telemetría: tiempo y código de cada petición /api (para el monitor).
 app.use("/api", (req, res, next) => {
   const t0 = process.hrtime.bigint();
-  res.on("finish", () => registrarPeticion(res.statusCode, Number(process.hrtime.bigint() - t0) / 1e6));
+  res.on("finish", () => registrarPeticion(res.statusCode, Number(process.hrtime.bigint() - t0) / 1e6, {
+    // Ruta con parámetros (ej. GET /api/tickets/:id_ticket); sin ruta de Express queda indefinida.
+    ruta: req.route ? `${req.method} ${req.baseUrl}${req.route.path}` : undefined,
+    ip: req.ip,
+  }));
   next();
 });
 
@@ -479,6 +485,7 @@ httpServer.listen(PORT, HOST, async () => {
   console.log(line + "\n");
 
   iniciarWorkers(io);
+  iniciarMuestreo(contarEnLinea);
 
   // Base de conocimiento: extrae en segundo plano el texto de los PDF que aún
   // no lo tienen (los subidos antes de esta función) para poder buscar dentro.
