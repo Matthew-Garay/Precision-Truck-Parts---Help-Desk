@@ -174,6 +174,34 @@ async function infoBaseDatos() {
   return { ...infoPool(), tamano_mb: Number(tam.mb ?? 0), tablas: Number(tam.tablas ?? 0) };
 }
 
+let cacheMysql = { hasta: 0, valor: null };
+
+/** MySQL a fondo: versión, tiempo encendido, hilos, límites, consultas lentas y tablas más pesadas (caché 60 s). */
+export async function infoMysql() {
+  if (cacheMysql.hasta > Date.now() && cacheMysql.valor) return cacheMysql.valor;
+  const base = await infoBaseDatos();
+  const [[v]] = await pool.query("SELECT VERSION() AS version");
+  const [estado] = await pool.query(
+    "SHOW GLOBAL STATUS WHERE Variable_name IN ('Uptime','Threads_connected','Slow_queries')");
+  const [[max]] = await pool.query("SHOW VARIABLES LIKE 'max_connections'");
+  const [top] = await pool.query(
+    `SELECT table_name AS nombre, ROUND((data_length + index_length) / 1048576, 1) AS mb
+       FROM information_schema.TABLES WHERE table_schema = DATABASE()
+      ORDER BY (data_length + index_length) DESC LIMIT 5`);
+  const st = Object.fromEntries(estado.map(r => [r.Variable_name, Number(r.Value)]));
+  const valor = {
+    ...base,
+    version: v.version,
+    uptime_s: st.Uptime ?? null,
+    hilos: st.Threads_connected ?? null,
+    consultas_lentas: st.Slow_queries ?? null,
+    max_conexiones: Number(max?.Value ?? 0),
+    top_tablas: top.map(t => ({ nombre: t.nombre, mb: Number(t.mb ?? 0) })),
+  };
+  cacheMysql = { hasta: Date.now() + 60_000, valor };
+  return valor;
+}
+
 // ── Operación de HelpDesk ───────────────────────────────────────
 
 let cacheOperacion = { hasta: 0, valor: null };
@@ -292,6 +320,92 @@ async function discoInfo(ruta = STORAGE) {
     usado_pct: total > 0 ? Math.round((1 - libre / total) * 100) : null,
   };
 }
+
+/** Raíz de la unidad de una ruta (C:\ en Windows, / en otros). */
+const raizDe = (ruta) => path.parse(path.resolve(ruta)).root;
+
+/** Unidad del sistema y unidad de los datos del HelpDesk, sin repetir la misma. */
+export async function discos() {
+  const sistema = os.platform() === "win32" ? raizDe(process.env.SystemDrive ? `${process.env.SystemDrive}/` : "C:/") : "/";
+  const datos = raizDe(STORAGE);
+  const lista = [];
+  for (const [ruta, es_datos] of [[datos, true], [sistema, false]]) {
+    if (lista.some(d => d.ruta.toLowerCase() === ruta.toLowerCase())) continue;
+    const info = await discoInfo(ruta).catch(() => null);
+    if (info) lista.push({ etiqueta: ruta.replace(/[\\/]$/, "") || "/", ruta, es_datos, ...info });
+  }
+  return lista;
+}
+
+/** Tamaño y número de archivos de una carpeta (recorrido con tope). */
+async function medirCarpeta(dir, tope = 20000) {
+  let archivos = 0, bytes = 0;
+  const pila = [dir];
+  while (pila.length && archivos < tope) {
+    let entradas = [];
+    try { entradas = await fs.promises.readdir(pila.pop(), { withFileTypes: true }); } catch { continue; }
+    for (const e of entradas) {
+      const ruta = path.join(e.parentPath ?? e.path, e.name);
+      if (e.isDirectory()) { pila.push(ruta); continue; }
+      try { bytes += (await fs.promises.stat(ruta)).size; archivos += 1; } catch { /* archivo en uso */ }
+    }
+  }
+  return { archivos, mb: Math.round((bytes / 1048576) * 10) / 10 };
+}
+
+let cacheDesglose = { hasta: 0, valor: null };
+/** Archivos y peso por carpeta de storage/ (evidencias, manuales, insumos, perfiles…), caché 60 s. */
+export async function desgloseStorage() {
+  if (cacheDesglose.hasta > Date.now() && cacheDesglose.valor) return cacheDesglose.valor;
+  let carpetas = [];
+  try { carpetas = (await fs.promises.readdir(STORAGE, { withFileTypes: true })).filter(e => e.isDirectory() && !e.name.startsWith("_")); } catch { /* sin storage */ }
+  const valor = [];
+  for (const c of carpetas) valor.push({ carpeta: c.name, ...(await medirCarpeta(path.join(STORAGE, c.name))) });
+  valor.sort((a, b) => b.mb - a.mb);
+  cacheDesglose = { hasta: Date.now() + 60_000, valor };
+  return valor;
+}
+
+/** Carpeta logs/ del proyecto: número de archivos y peso en KB. */
+export async function infoLogs() {
+  const { archivos, mb } = await medirCarpeta(path.join(PROYECTO, "logs"));
+  return { archivos, kb: Math.round(mb * 1024) };
+}
+
+const HORAS_RESPALDO = 48;
+let cachePesoRespaldo = { ruta: null, hasta: 0, mb: null };
+
+/**
+ * Último respaldo (carpeta respaldo_* más reciente): ok si tiene menos de 48 h,
+ * atrasado si más, sin_respaldo si no hay. Nunca lanza.
+ */
+export async function evaluarRespaldo(dir, ahora = Date.now()) {
+  const vacio = { estado: "sin_respaldo", fecha: null, horas: null, mb: null, mismo_disco: false, carpeta: null };
+  let entradas;
+  try { entradas = await fs.promises.readdir(dir, { withFileTypes: true }); } catch { return vacio; }
+  const candidatos = [];
+  for (const e of entradas) {
+    if (!e.isDirectory() || !e.name.startsWith("respaldo_")) continue;
+    const ruta = path.join(dir, e.name);
+    try { candidatos.push({ ruta, nombre: e.name, ms: (await fs.promises.stat(ruta)).mtimeMs }); } catch { /* sin permiso */ }
+  }
+  if (!candidatos.length) return vacio;
+  const ultimo = candidatos.sort((a, b) => b.ms - a.ms)[0];
+  const horas = Math.floor((ahora - ultimo.ms) / 3600e3);
+  if (cachePesoRespaldo.ruta !== ultimo.ruta || cachePesoRespaldo.hasta < Date.now())
+    cachePesoRespaldo = { ruta: ultimo.ruta, hasta: Date.now() + 10 * 60_000, mb: (await medirCarpeta(ultimo.ruta)).mb };
+  return {
+    estado: horas >= HORAS_RESPALDO ? "atrasado" : "ok",
+    fecha: new Date(ultimo.ms).toISOString(),
+    horas,
+    mb: cachePesoRespaldo.mb,
+    mismo_disco: raizDe(dir).toLowerCase() === raizDe(STORAGE).toLowerCase(),
+    carpeta: ultimo.nombre,
+  };
+}
+
+/** Respaldo de la carpeta configurada (BACKUP_DIR) o de Backups/ en la raíz del proyecto. */
+export const infoRespaldo = () => evaluarRespaldo(process.env.BACKUP_DIR || path.join(PROYECTO, "Backups"));
 
 function redInfo() {
   return Object.entries(os.networkInterfaces())
