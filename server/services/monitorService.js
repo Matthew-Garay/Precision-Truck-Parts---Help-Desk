@@ -29,10 +29,12 @@ import { fileURLToPath } from "url";
 import pool from "../config/db.js";
 import { smtpConfigurado, verificarSmtp } from "../config/mailer.js";
 import { getIO } from "../config/socket-instance.js";
-import { cpuActual, leerCpu } from "./historial.js";
+import { cpuActual, leerCpu, ultimaMuestra, serie } from "./historial.js";
+import { calcularAlertas, estadoGeneral } from "./monitor-alertas.js";
 import {
   registrarEvento, eventosRecientes, metricasHttp, metricasCorreo, metricasAlertasHoy,
   memoriaProceso, infoHost, metricasStorage, actividadDe,
+  fallidosPorIp, loginsFallidos, metricasSeguridad, metricasRutas,
 } from "./telemetria.js";
 import { agruparSockets } from "../utils/agente.js";
 
@@ -510,33 +512,65 @@ export async function estadoSistema() {
     medir("almacenamiento", "Almacenamiento",          chequearAlmacenamiento),
   ]);
 
-  const [recursos, personas, db, operacionDatos, storage] = await Promise.all([
+  const [recursos, personas, mysql, operacionDatos, storage, listaDiscos, carpetas, logs, respaldo, accesos] = await Promise.all([
     seccion(recursosEquipo()),
     seccion(conectadosAhora()).then(v => (Array.isArray(v) ? v : [])),
-    seccion(infoBaseDatos()),
+    seccion(infoMysql()),
     seccion(operacion()),
     seccion(metricasStorage()),
+    seccion(discos()).then(v => (Array.isArray(v) ? v : [])),
+    seccion(desgloseStorage()).then(v => (Array.isArray(v) ? v : [])),
+    seccion(infoLogs()),
+    seccion(infoRespaldo()),
+    seccion(accesosHoy()),
   ]);
+
+  const host = infoHost();
+  const cpu = cpuActual().total_pct == null ? leerCpu() : cpuActual();
+  const ultima = ultimaMuestra();
+  const fallidos_por_ip = fallidosPorIp();
+  const errores_5xx_hora = serie("1h").reduce((t, m) => t + (m.errores_5xx ?? 0), 0);
+  const alertas = calcularAlertas({ servicios, recursos, discos: listaDiscos, respaldo, ultima, fallidos_por_ip, errores_5xx_hora });
 
   return {
     generado_en: new Date().toISOString(),
+    estado_general: estadoGeneral(alertas),
+    alertas,
     servicios,
     recursos,
+    cpu: { total_pct: cpu.total_pct, nucleos: cpu.nucleos, modelo: host.cpu_modelo, mhz: host.cpu_mhz },
+    discos: listaDiscos,
     conectados: personas,
-    host: infoHost(),
+    accesos_hoy: accesos,
+    fallidos: loginsFallidos(),
+    seguridad: {
+      ...metricasSeguridad(),
+      https: String(process.env.APP_URL || "").toLowerCase().startsWith("https://"),
+      url: host.url_red,
+      puerto: host.puerto,
+      interfaces: recursos?.red ?? [],
+    },
+    rutas: { uso: metricasRutas("uso", 8), lentas: metricasRutas("lentas", 8) },
+    host,
     servidor: {
       uptime_s: Math.floor(process.uptime()),
+      arranque: new Date(Date.now() - process.uptime() * 1000).toISOString(),
+      pid: process.pid,
       memoria_mb: memoriaProceso().heap_usado_mb,
       memoria: memoriaProceso(),
       node: process.version,
       entorno: process.env.NODE_ENV || "development",
+      loop_ms: ultima?.loop_ms ?? null,
     },
     http: metricasHttp(),
     correo: metricasCorreo(),
     alertas_hoy: metricasAlertasHoy(),
-    db,
+    mysql,
+    db: mysql, // shortcut: alias para el monitor anterior; se quita al cambiar el cliente (tarea 10)
     sockets: infoSockets(),
     storage,
+    archivos: { carpetas, logs },
+    respaldo,
     operacion: operacionDatos,
     eventos: eventosRecientes(),
   };

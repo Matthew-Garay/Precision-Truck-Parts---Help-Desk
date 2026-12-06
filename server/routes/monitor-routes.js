@@ -17,7 +17,7 @@
  */
 import { Router } from "express";
 import { requireAuth, requireAdmin } from '../middlewares/auth-middleware.js';
-import { getEstadoSistema } from '../controllers/monitor-controller.js';
+import { getEstadoSistema, getHistorial } from '../controllers/monitor-controller.js';
 
 const router = Router();
 
@@ -25,5 +25,6 @@ const router = Router();
 router.use(requireAuth);
 router.use(requireAdmin);
 router.get("/sistema", getEstadoSistema);
+router.get("/historial", getHistorial);
 
 export default router;

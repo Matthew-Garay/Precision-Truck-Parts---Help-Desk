@@ -53,8 +53,42 @@ describe("estado del sistema (monitor)", () => {
   });
 
   test("base de datos: pool, tamaño y número de tablas", () => {
-    assert.ok(!estado.db.error, estado.db.error);
-    assert.ok(estado.db.tablas > 0);
-    assert.equal(typeof estado.db.tamano_mb, "number");
+    assert.ok(!estado.mysql.error, estado.mysql.error);
+    assert.ok(estado.mysql.tablas > 0);
+    assert.equal(typeof estado.mysql.tamano_mb, "number");
+    assert.match(estado.mysql.version, /^\d+\.\d+/);
+  });
+
+  test("trae alertas con estado general", () => {
+    assert.ok(Array.isArray(estado.alertas));
+    assert.ok(["Operativo", "Con avisos", "Crítico"].includes(estado.estado_general.nivel));
+  });
+
+  test("conectados, accesos de hoy y seguridad", () => {
+    assert.ok(Array.isArray(estado.conectados));
+    assert.equal(estado.accesos_hoy.por_hora.length, 24);
+    assert.equal(typeof estado.seguridad.https, "boolean");
+    assert.equal(typeof estado.seguridad.bloqueos_429_hoy, "number");
+    assert.ok(Array.isArray(estado.fallidos.recientes));
+  });
+
+  test("CPU por núcleo, discos, rutas, archivos y respaldo", () => {
+    assert.ok(Array.isArray(estado.cpu.nucleos));
+    assert.ok(estado.discos.length >= 1);
+    assert.ok(Array.isArray(estado.rutas.uso) && Array.isArray(estado.rutas.lentas));
+    assert.ok(Array.isArray(estado.archivos.carpetas));
+    assert.ok(["ok", "atrasado", "sin_respaldo"].includes(estado.respaldo.estado));
+  });
+
+  test("historial: rango válido responde la serie; otro rango es 400", async () => {
+    const { getHistorial } = await import("../controllers/monitor-controller.js");
+    const res = () => { const r = { statusCode: 200, body: null }; r.status = (c) => { r.statusCode = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
+    const malo = res(); await getHistorial({ query: { rango: "7d" } }, malo);
+    assert.equal(malo.statusCode, 400);
+    const bueno = res(); await getHistorial({ query: { rango: "1h" } }, bueno);
+    assert.equal(bueno.statusCode, 200);
+    assert.deepEqual([bueno.body.rango, Array.isArray(bueno.body.muestras)], ["1h", true]);
+    const def = res(); await getHistorial({ query: {} }, def);
+    assert.equal(def.body.rango, "24h");
   });
 });
