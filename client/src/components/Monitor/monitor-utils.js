@@ -52,6 +52,21 @@ export const colorLatencia = (ms) => (ms == null ? NEUTRO : ms < 200 ? OK : ms <
 /** Cumplimiento SLA: verde ≥ 90 %, ámbar ≥ 75 %, rojo debajo. */
 export const colorCumplimiento = (p) => (p == null ? NEUTRO : p >= 90 ? OK : p >= 75 ? AVISO : ERROR);
 
+const n1 = (v) => String(Math.round(v * 10) / 10);
+
+/**
+ * Puntos "x,y x,y" para un <polyline> de ancho × alto. Los null se saltan;
+ * un solo valor da una línea plana; max por defecto es el mayor (mínimo 1).
+ */
+export function puntosSerie(valores, ancho, alto, max) {
+  const tope = max ?? Math.max(1, ...valores.filter(v => typeof v === "number"));
+  const y = (v) => n1(alto - (Math.min(v, tope) / tope) * alto);
+  const nums = valores.filter(v => typeof v === "number");
+  if (nums.length === 1) return `0,${y(nums[0])} ${n1(ancho)},${y(nums[0])}`;
+  const paso = valores.length > 1 ? ancho / (valores.length - 1) : 0;
+  return valores.map((v, i) => (typeof v === "number" ? `${n1(i * paso)},${y(v)}` : null)).filter(Boolean).join(" ");
+}
+
 /** Convierte una fecha MySQL ("YYYY-MM-DD HH:MM:SS") o ISO a milisegundos. */
 export const aMs = (fecha) => {
   if (!fecha) return NaN;
