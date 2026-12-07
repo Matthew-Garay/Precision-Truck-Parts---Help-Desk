@@ -376,6 +376,8 @@ export const schemaCrearSolicitud = z.object({
 
 export const schemaActualizarEstatusSolicitud = z.object({
   estatus: z.enum(["En proceso", "Aceptado", "Rechazado"]),
+  // Motivo del rechazo (obligatorio al rechazar; lo valida el controlador).
+  motivo: z.string().trim().max(500, "El motivo no puede superar 500 caracteres").optional(),
   // Ruta del material que elige el admin (obligatoria al aceptar).
   id_sucursal_origen:  z.number({ coerce: true }).int().positive().nullish(),
   id_sucursal_destino: z.number({ coerce: true }).int().positive().nullish(),

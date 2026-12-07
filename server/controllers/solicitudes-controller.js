@@ -637,6 +637,11 @@ export const actualizarEstatusSolicitud = async (req, res) => {
       if (sol.estatus === "Aceptado" || sol.estatus === "Rechazado")
         return res.status(409).json({ error: "La solicitud ya está cerrada" });
 
+      // Rechazar exige el motivo: antes el usuario solo veía "Rechazado" sin saber por qué.
+      const motivo = String(req.body?.motivo ?? "").trim();
+      if (estatus === "Rechazado" && motivo.length < 5)
+        return res.status(400).json({ error: "Escribe el motivo del rechazo (al menos 5 caracteres): el solicitante lo verá." });
+
       // La ruta de sucursales tambien puede guardarse/ajustarse mientras
       // la solicitud sigue abierta (boton "Guardar seleccion").
       if (id_sucursal_origen || id_sucursal_destino) {
@@ -646,7 +651,8 @@ export const actualizarEstatusSolicitud = async (req, res) => {
         if (errRuta) return res.status(400).json({ error: errRuta.message });
         await Solicitud.actualizarRuta(id, { id_sucursal_origen, id_sucursal_destino });
       }
-      const cambiado = await Solicitud.actualizarEstatus(id, estatus);
+      const cambiado = await Solicitud.actualizarEstatus(id, estatus,
+        estatus === "Rechazado" ? { motivo, id_empleado: idAdmin } : {});
       if (!cambiado)
         return res.status(409).json({ error: "La solicitud ya está cerrada" });
     }

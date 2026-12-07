@@ -117,17 +117,27 @@ describe("solicitudes de insumos", () => {
   });
 
   test("una solicitud cerrada no se vuelve a aceptar ni rechazar (409)", async () => {
-    const rech = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(s1) }, body: { estatus: "Rechazado" } }));
+    const rech = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(s1) }, body: { estatus: "Rechazado", motivo: "Ya se entregó" } }));
     assert.equal(rech.statusCode, 409);
     assert.equal(await stock(1), 7);
   });
 
   // ── Rechazar ─────────────────────────────────────────────────────────────
-  test("rechazar no descuenta nada", async () => {
+  test("rechazar sin motivo responde 400 y la solicitud sigue abierta", async () => {
     s2 = (await nueva([{ id_insumo: 3, cantidad: 1 }])).body.id_solicitud;
-    const res = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(s2) }, body: { estatus: "Rechazado" } }));
+    for (const motivo of [undefined, "", "  no "]) {
+      const res = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(s2) }, body: { estatus: "Rechazado", motivo } }));
+      assert.equal(res.statusCode, 400, `motivo ${JSON.stringify(motivo)}`);
+    }
+    assert.equal((await solicitud(s2)).estatus, "En proceso");
+  });
+
+  test("rechazar con motivo no descuenta nada y el motivo queda como observación", async () => {
+    const res = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(s2) }, body: { estatus: "Rechazado", motivo: "  Sin presupuesto este mes  " } }));
     assert.equal(res.statusCode, 200, JSON.stringify(res.body));
-    assert.equal((await solicitud(s2)).estatus, "Rechazado");
+    const s = await solicitud(s2);
+    assert.deepEqual([s.estatus, s.observacion, s.observacion_por], ["Rechazado", "Sin presupuesto este mes", 1]);
+    assert.ok(s.observacion_fecha);
     assert.equal(await stock(3), 1);
   });
 

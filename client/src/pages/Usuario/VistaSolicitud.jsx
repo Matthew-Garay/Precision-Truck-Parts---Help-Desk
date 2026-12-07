@@ -67,6 +67,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
   const [rutaGuardada,   setRutaGuardada]   = useState(false);
   const [errorAccion, setErrorAccion] = useState("");
   const [confirmParcial, setConfirmParcial] = useState(null);
+  const [pedirMotivo, setPedirMotivo] = useState(null); // { texto, error } al rechazar
   const [insumoDetalle, setInsumoDetalle] = useState(null);
 
   // ── Observación única de la solicitud (Soporte Técnico / Administración) ──
@@ -170,7 +171,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
       .catch(() => setSucursales([]));
   }, [puedeVerRuta]);
 
-  const ejecutarCambioEstatus = async (nuevoEstatus) => {
+  const ejecutarCambioEstatus = async (nuevoEstatus, motivo) => {
     setUpdating(true);
     setErrorAccion("");
     try {
@@ -178,6 +179,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
       const snapshotAprobados = { ...aprobados };
       const snapshotCantidades = { ...cantidades };
       const body = { estatus: nuevoEstatus };
+      if (motivo) body.motivo = motivo;
       if (nuevoEstatus === "Aceptado") {
         // Ruta de sucursales elegida por el admin (obligatoria al aceptar)
         body.id_sucursal_origen  = Number(ruta.origen)  || null;
@@ -199,7 +201,9 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
         body,
       });
       if (r.ok) {
-        setSolicitud(prev => ({ ...prev, estatus: nuevoEstatus }));
+        // El motivo del rechazo queda como la observación que ve el solicitante.
+        setSolicitud(prev => ({ ...prev, estatus: nuevoEstatus, ...(motivo ? { observacion: motivo, observacion_fecha: new Date().toISOString() } : {}) }));
+        if (motivo) setObsBorrador(motivo);
         setGuardado(true);
         setTimeout(() => setGuardado(false), 2500);
       } else {
@@ -231,8 +235,22 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
         return;
       }
     }
+    if (nuevoEstatus === "Rechazado") {
+      setPedirMotivo({ texto: obsBorrador || "", error: "" });
+      return;
+    }
     setErrorAccion("");
     ejecutarCambioEstatus(nuevoEstatus);
+  };
+
+  const confirmarRechazo = () => {
+    const texto = (pedirMotivo?.texto ?? "").trim();
+    if (texto.length < 5) {
+      setPedirMotivo(p => ({ ...p, error: "Escribe el motivo (al menos 5 caracteres)." }));
+      return;
+    }
+    setPedirMotivo(null);
+    ejecutarCambioEstatus("Rechazado", texto);
   };
 
   const guardarAprobados = async () => {
@@ -399,6 +417,38 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
     {insumoDetalle && (
       <ModalDetalleInsumo insumo={insumoDetalle} onClose={() => setInsumoDetalle(null)} T={T} ocultarStock />
     )}
+    {pedirMotivo && (
+        <Modal
+          T={T}
+          title="Rechazar solicitud"
+          onClose={() => setPedirMotivo(null)}
+          onConfirm={confirmarRechazo}
+          confirmLabel="Rechazar solicitud"
+          cancelLabel="Cancelar"
+          variant="danger"
+          maxWidth="420px"
+        >
+          <label htmlFor="vs-motivo-rechazo" style={{ display: "block", marginBottom: 6, fontSize: FS.enfasis, color: T?.text }}>
+            ¿Por qué se rechaza? El solicitante verá este motivo.
+          </label>
+          <textarea
+            id="vs-motivo-rechazo"
+            autoFocus
+            rows={3}
+            maxLength={500}
+            value={pedirMotivo.texto}
+            onChange={e => setPedirMotivo({ texto: e.target.value, error: "" })}
+            placeholder="Ej. No hay presupuesto este mes; vuelve a pedirlo en enero."
+            aria-invalid={Boolean(pedirMotivo.error)}
+            aria-describedby={pedirMotivo.error ? "vs-motivo-error" : undefined}
+            style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 8, fontSize: FS.enfasis, resize: "vertical",
+              border: `1px solid ${pedirMotivo.error ? "#dc2626" : (T?.border ?? "#e2e8f0")}`, background: T?.surface, color: T?.text }}
+          />
+          {pedirMotivo.error && (
+            <p id="vs-motivo-error" role="alert" style={{ margin: "6px 0 0", fontSize: FS.cuerpo, color: "#dc2626" }}>{pedirMotivo.error}</p>
+          )}
+        </Modal>
+      )}
     {confirmParcial && (
         <Modal
           T={T}

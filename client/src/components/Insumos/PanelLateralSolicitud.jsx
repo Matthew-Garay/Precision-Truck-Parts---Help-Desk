@@ -98,7 +98,7 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
                 );
               })() : (
                 <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
-                  {esAdmin ? "La solicitud fue denegada por el administrador" : "Soporte Técnico no aprobó esta solicitud. Si dejó una observación, ahí verás el motivo."}
+                  {esAdmin ? "La solicitud fue denegada por el administrador" : "Soporte Técnico no aprobó esta solicitud. El motivo está en la observación de abajo."}
                 </p>
               )}
             </div>

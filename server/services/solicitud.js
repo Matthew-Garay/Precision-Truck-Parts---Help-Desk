@@ -318,7 +318,8 @@ const Solicitud = {
     return m;
   },
 
-  actualizarEstatus: async (id_solicitud, estatus) => {
+  /** Cambia el estatus; con `motivo` (rechazo) lo guarda como observación en el mismo UPDATE. */
+  actualizarEstatus: async (id_solicitud, estatus, { motivo, id_empleado } = {}) => {
     const PERMITIDOS = new Set(["En proceso", "Aceptado", "Rechazado"]);
     if (!PERMITIDOS.has(estatus)) throw new Error("Estatus no válido");
     // Al cerrar la solicitud se sella la fecha de atencion (para la hoja impresa).
@@ -330,9 +331,10 @@ const Solicitud = {
       `UPDATE solicitud
           SET estatus = ?
               ${estatus === "En proceso" ? "" : ", fecha_atencion = NOW()"}
+              ${motivo ? ", observacion = ?, observacion_por = ?, observacion_fecha = NOW()" : ""}
         WHERE id_solicitud = ?
           AND estatus NOT IN ('Aceptado', 'Rechazado')`,
-      [estatus, id_solicitud]
+      motivo ? [estatus, motivo.slice(0, 500), id_empleado ?? null, id_solicitud] : [estatus, id_solicitud]
     );
     return result.affectedRows > 0;
   },
