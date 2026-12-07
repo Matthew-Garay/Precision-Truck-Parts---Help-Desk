@@ -12,9 +12,6 @@
  * @exports constantes, colores, formatos, saludGlobal, construirCsv, descargar, ESTILOS_MONITOR
  */
 
-export const SLA_MIN = 2880;     // 48 h, en minutos
-export const AVISO_MIN = 2790;   // 46.5 h, en minutos
-export const RESALTE_MS = 20 * 1000;
 
 /** Intervalos de auto-refresco del monitor. valor 0 = manual. */
 export const INTERVALOS = [
@@ -34,21 +31,9 @@ export const NEUTRO = "#64748B";
 export const AZUL   = "#2563eb";
 export const MORADO = "#7c3aed";
 
-const PRIORIDAD = {
-  Urgente: { rank: 0, color: "#dc2626" },
-  Alta:    { rank: 1, color: "#ea580c" },
-  Media:   { rank: 2, color: "#ca8a04" },
-  Baja:    { rank: 3, color: "#16a34a" },
-};
-/** Color y orden de una prioridad. Desconocida se trata como Media. */
-export const prioridadDe = (p) => PRIORIDAD[p] ?? PRIORIDAD.Media;
 
 export const COLOR_NIVEL = { ERROR, WARN: AVISO, INFO: AZUL };
 
-/** Semáforo de uso: verde < 70 %, ámbar < 85 %, rojo ≥ 85 %. */
-export const colorUso = (p) => (p == null ? NEUTRO : p >= 85 ? ERROR : p >= 70 ? AVISO : OK);
-/** Semáforo de latencia en ms. */
-export const colorLatencia = (ms) => (ms == null ? NEUTRO : ms < 200 ? OK : ms < 500 ? AVISO : ERROR);
 /** Cumplimiento SLA: verde ≥ 90 %, ámbar ≥ 75 %, rojo debajo. */
 export const colorCumplimiento = (p) => (p == null ? NEUTRO : p >= 90 ? OK : p >= 75 ? AVISO : ERROR);
 
@@ -74,13 +59,6 @@ export const aMs = (fecha) => {
   return new Date(/^\d{4}-\d{2}-\d{2} /.test(s) ? s.replace(" ", "T") : fecha).getTime();
 };
 
-/** Estado SLA a partir de los minutos abiertos. */
-export function estadoSlaMin(min) {
-  if (min > SLA_MIN) return "vencido";
-  if (min >= AVISO_MIN) return "por_vencer";
-  return "normal";
-}
-export const COLOR_SLA = { vencido: ERROR, por_vencer: AVISO, normal: OK };
 
 /** "hace 2 h 15 min" a partir de una fecha. */
 export function hace(fecha, ahora) {
@@ -102,16 +80,6 @@ export function duracion(s) {
   return `${m} min`;
 }
 
-/** Salud global a partir de servicios, base de datos, SLA vencidos y disco. */
-export function saludGlobal(sistema, vencidos) {
-  const srv = sistema?.servicios ?? [];
-  const db = srv.find(s => s.clave === "base_datos");
-  if (db?.estado === "error") return { nivel: "Crítico", color: ERROR };
-  const fallas = srv.filter(s => s.estado === "error").length;
-  const disco = sistema?.recursos?.disco?.usado_pct ?? 0;
-  if (fallas > 0 || vencidos > 0 || disco >= 90) return { nivel: "Degradado", color: AVISO };
-  return { nivel: "Operativo", color: OK };
-}
 
 /** Descarga un texto como archivo. */
 export function descargar(nombre, tipo, contenido) {
@@ -126,7 +94,7 @@ export function descargar(nombre, tipo, contenido) {
 
 const celdaCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
-/** CSV con secciones: servicios, incidencias abiertas y eventos recientes. BOM UTF-8 incluido. */
+/** CSV con secciones: servicios, incidencias abiertas, conectados, accesos fallidos y eventos. BOM UTF-8 incluido. */
 export function construirCsv(sistema) {
   const filas = [];
   filas.push(["SERVICIOS"]);
@@ -137,6 +105,15 @@ export function construirCsv(sistema) {
   filas.push(["folio", "titulo", "prioridad", "solicitante", "tecnico", "minutos_abiertos"]);
   (sistema.operacion?.incidencias_abiertas ?? []).forEach(t =>
     filas.push([t.folio_ticket, t.titulo, t.prioridad, t.solicitante, t.tecnico ?? "Sin asignar", t.minutos_abierto]));
+  filas.push([]);
+  filas.push(["CONECTADOS"]);
+  filas.push(["persona", "rol", "ips", "navegador", "sistema", "pestanas", "desde"]);
+  (sistema.conectados ?? []).forEach(c =>
+    filas.push([c.nombre, c.rol, (c.ips ?? []).join(" "), c.agente?.navegador, c.agente?.sistema, c.pestanas, c.desde]));
+  filas.push([]);
+  filas.push(["ACCESOS FALLIDOS"]);
+  filas.push(["ip", "correo", "intentos", "ultimo_intento"]);
+  (sistema.fallidos?.recientes ?? []).forEach(f => filas.push([f.ip, f.correo, f.intentos, f.hora]));
   filas.push([]);
   filas.push(["EVENTOS"]);
   filas.push(["fecha", "nivel", "modulo", "mensaje"]);
@@ -149,7 +126,8 @@ export function construirCsv(sistema) {
  * 280 px y renglones de ficha. Bajo 1100 px todo pasa a una columna.
  */
 export const ESTILOS_MONITOR = `
-.mon-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mon-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+@media (max-width:639px){.mon-barra{position:static}}
 .mon-barra-izq,.mon-barra-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .mon-sem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:640px){.mon-sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -162,10 +140,14 @@ export const ESTILOS_MONITOR = `
 @media (min-width:1400px){.mon-tres{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mon-fila{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:7px 12px}
 .mon-fila:last-child{border-bottom:0 !important}
-@media (max-width:639px){.mon-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.mon-fila>:nth-child(2){grid-column:1 / -1;grid-row:2}}
+@media (max-width:639px){.mon-fila{grid-template-columns:minmax(0,1fr) auto auto;row-gap:4px;column-gap:8px}.mon-fila>:nth-child(2){grid-column:1 / -1;grid-row:2}}
 .mon-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:640px){.mon-cifras{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:900px){.mon-cifras-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .mon-tabla-wrap{overflow-x:auto}
+.mon-solo-angosto{display:none}
+@media (max-width:1099px){.mon-solo-angosto{display:block}.mon-solo-ancho{display:none}}
+@media (max-width:639px){.mon-ocultar-movil{display:none}}
 .mon-texto{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mon-giro{animation:mon-giro .9s linear infinite}
 @keyframes mon-giro{to{transform:rotate(360deg)}}

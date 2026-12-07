@@ -11,7 +11,7 @@
  * @module client/pages/Admin/MonitorHelpDesk
  * @exports MonitorHelpDesk (default)
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../services/api-client.js";
 import { useSocket } from "../../hooks/use-socket.js";
@@ -24,10 +24,16 @@ import MonitorActividad from "../../components/Monitor/MonitorActividad.jsx";
 import MonitorEquipo from "../../components/Monitor/MonitorEquipo.jsx";
 import MonitorAtencion from "../../components/Monitor/MonitorAtencion.jsx";
 import MonitorRedSeguridad from "../../components/Monitor/MonitorRedSeguridad.jsx";
-import MonitorOperacion from "../../components/Monitor/MonitorOperacion.jsx";
+import MonitorConectados from "../../components/Monitor/MonitorConectados.jsx";
+import MonitorAccesos from "../../components/Monitor/MonitorAccesos.jsx";
+import MonitorRutas from "../../components/Monitor/MonitorRutas.jsx";
+import MonitorMysql from "../../components/Monitor/MonitorMysql.jsx";
+import MonitorNode from "../../components/Monitor/MonitorNode.jsx";
+import MonitorArchivos from "../../components/Monitor/MonitorArchivos.jsx";
+import MonitorOperacionResumen from "../../components/Monitor/MonitorOperacionResumen.jsx";
 import MonitorBitacora from "../../components/Monitor/MonitorBitacora.jsx";
 import {
-  EVENTOS_INC, EVENTOS_SOL, RESALTE_MS, ESTILOS_MONITOR, descargar, construirCsv, prioridadDe,
+  EVENTOS_INC, EVENTOS_SOL, ESTILOS_MONITOR, descargar, construirCsv,
 } from "../../components/Monitor/monitor-utils.js";
 
 /** GET JSON o error con el código HTTP. */
@@ -47,7 +53,6 @@ export default function MonitorHelpDesk() {
   const [solicitudes, setSol]             = useState([]);
   const [errores, setErrores]             = useState({});
   const [ahora, setAhora]                 = useState(() => Date.now());
-  const [resaltados, setResaltados]       = useState({});
   const [pantallaCompleta, setPC]         = useState(false);
   const [intervalo, setIntervalo]         = useState(30000);
   const [cargandoAhora, setCargandoAhora] = useState(false);
@@ -95,18 +100,9 @@ export default function MonitorHelpDesk() {
   }, [cargarHistorial]);
   useEffect(() => { const id = setInterval(() => setAhora(Date.now()), 15000); return () => clearInterval(id); }, []);
 
-  /** Resalta una fila nueva durante RESALTE_MS. */
-  const marcar = useCallback((clave) => {
-    setResaltados(prev => ({ ...prev, [clave]: true }));
-    setTimeout(() => setResaltados(prev => { const n = { ...prev }; delete n[clave]; return n; }), RESALTE_MS);
-  }, []);
-
-  useSocket(usuario?.id_empleado, ({ tipo, data }) => {
-    if (EVENTOS_INC.includes(tipo) || EVENTOS_SOL.includes(tipo)) {
-      if (tipo === "ticket:nuevo" && data?.id_ticket) marcar(`t${data.id_ticket}`);
-      if (tipo === "solicitud:nueva" && data?.id_solicitud) marcar(`s${data.id_solicitud}`);
-      cargar();
-    }
+  // Un ticket o solicitud nueva cambia la operación: se recarga al momento.
+  useSocket(usuario?.id_empleado, ({ tipo }) => {
+    if (EVENTOS_INC.includes(tipo) || EVENTOS_SOL.includes(tipo)) cargar();
   });
 
   useEffect(() => {
@@ -129,12 +125,6 @@ export default function MonitorHelpDesk() {
     descargar(nombreDiagnostico("csv"), "text/csv;charset=utf-8", construirCsv(sistema));
   };
 
-  /** Solicitudes: urgentes primero, luego las más antiguas. */
-  const solOrd = useMemo(() => [...solicitudes].sort((a, b) =>
-    prioridadDe(a.prioridad).rank - prioridadDe(b.prioridad).rank
-    || String(a.fecha).localeCompare(String(b.fecha))), [solicitudes]);
-
-  const opError = sistema?.operacion?.error ?? null;
   const hora = new Date(ahora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const actualizado = sistema
     ? new Date(sistema.generado_en).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
@@ -160,16 +150,26 @@ export default function MonitorHelpDesk() {
 
       <main className="mon-cuerpo" style={{ flex: 1, width: "100%", maxWidth: 1680, margin: "0 auto", boxSizing: "border-box", padding: "14px clamp(12px, 2vw, 24px) 24px", fontSize: FS.cuerpo }}>
         <div className="mon-col">
+          {/* En pantallas angostas el lateral queda al final: las alertas se muestran aquí arriba. */}
+          <div className="mon-solo-angosto"><MonitorAtencion T={T} alertas={sistema?.alertas} /></div>
           <MonitorActividad T={T} sistema={sistema} historial={historial} rango={rango} onRango={setRango} />
           <MonitorEquipo T={T} sistema={sistema} historial={historial} />
-          <MonitorOperacion
-            T={T} mon={mon} sistema={sistema} solicitudes={solOrd} errores={errores}
-            resaltados={resaltados} ahora={ahora} opError={opError}
-          />
+          <MonitorConectados T={T} conectados={sistema?.conectados} historial={historial} ahora={ahora} />
+          <div className="mon-dos">
+            <MonitorAccesos T={T} accesos={sistema?.accesos_hoy} fallidos={sistema?.fallidos} />
+            <MonitorRutas T={T} rutas={sistema?.rutas} />
+          </div>
+          <div className="mon-tres">
+            <MonitorMysql T={T} sistema={sistema} historial={historial} />
+            <MonitorNode T={T} sistema={sistema} historial={historial} />
+            <MonitorArchivos T={T} sistema={sistema} />
+          </div>
+          <MonitorOperacionResumen T={T} mon={mon} pendientes={errores.solicitudes ? null : solicitudes.length}
+            error={errores.tickets && `No se pudo cargar la operación (${errores.tickets}).`} />
         </div>
 
         <aside className="mon-col mon-lateral" aria-label="Alertas y bitácora">
-          <MonitorAtencion T={T} alertas={sistema?.alertas} />
+          <div className="mon-solo-ancho"><MonitorAtencion T={T} alertas={sistema?.alertas} /></div>
           <MonitorRedSeguridad T={T} sistema={sistema} />
           <MonitorBitacora
             T={T} eventos={sistema?.eventos} alertas={sistema?.alertas_hoy}

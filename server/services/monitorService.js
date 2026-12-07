@@ -566,7 +566,6 @@ export async function estadoSistema() {
     correo: metricasCorreo(),
     alertas_hoy: metricasAlertasHoy(),
     mysql,
-    db: mysql, // shortcut: alias para el monitor anterior; se quita al cambiar el cliente (tarea 10)
     sockets: infoSockets(),
     storage,
     archivos: { carpetas, logs },

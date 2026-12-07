@@ -27,7 +27,7 @@ export default function MonitorBarra({
     : "Conectando con el servidor…";
 
   return (
-    <header className="mon-barra" style={{ position: "sticky", top: 0, zIndex: 30, background: T.sidebar ?? "#000", color: "#fff", padding: "8px clamp(12px, 2vw, 24px)" }}>
+    <header className="mon-barra" style={{ background: T.sidebar ?? "#000", color: "#fff", padding: "8px clamp(12px, 2vw, 24px)" }}>
       <div className="mon-barra-izq">
         <img src="/assets/img/logo blanco.png" alt="Precision HelpDesk" style={{ height: 32, width: "auto" }} />
         <span aria-hidden="true" style={{ width: 1, height: 28, background: "rgba(255,255,255,0.2)" }} />

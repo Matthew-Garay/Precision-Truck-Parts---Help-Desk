@@ -30,7 +30,8 @@ function Leyenda({ T, color, texto, discontinua }) {
 export default function MonitorActividad({ T, sistema, historial, rango, onRango }) {
   const m = historial ?? [];
   const http = sistema?.http;
-  const p95 = [...m].reverse().find(x => x.p95_ms != null)?.p95_ms;
+  const ultimoP95 = [...m].reverse().find(x => x.p95_ms != null)?.p95_ms;
+  const p95 = ultimoP95 == null ? null : Math.round(ultimoP95); // las series de 24 h son promedios con decimales
   const cifras = [
     ["Peticiones hoy", http?.peticiones_hoy?.toLocaleString("es-MX") ?? "—"],
     ["Pico por minuto", http?.pico_min?.valor ? `${http.pico_min.valor} · ${horaCorta(http.pico_min.hora)}` : "—"],

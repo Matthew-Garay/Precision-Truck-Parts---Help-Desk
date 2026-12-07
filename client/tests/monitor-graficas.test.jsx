@@ -1,7 +1,7 @@
 /** monitor-graficas.test.jsx — Gráficas SVG del monitor del servidor. */
 import { describe, test, expect, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import { puntosSerie } from "../src/components/Monitor/monitor-utils.js";
+import { puntosSerie, construirCsv } from "../src/components/Monitor/monitor-utils.js";
 import { Chispa, GraficaArea, Barras, Dona } from "../src/components/Monitor/Graficas.jsx";
 
 const T = { isDark: false, text: "#000", textMuted: "#666", textFaint: "#999", border: "#ddd", surface: "#fff", surfaceAlt: "#f8f8f8", orange: "#F47920" };
@@ -41,5 +41,19 @@ describe("gráficas", () => {
     render(<Dona T={T} partes={[{ valor: 3, color: "#F47920", etiqueta: "Manuales" }, { valor: 1, color: "#2563eb", etiqueta: "Insumos" }]} etiqueta="Archivos" />);
     expect(screen.getByRole("img", { name: /Accesos por hora/ })).toBeTruthy();
     expect(screen.getByRole("img", { name: /Archivos/ })).toBeTruthy();
+  });
+});
+
+describe("CSV de diagnóstico", () => {
+  test("incluye conectados con su IP e intentos fallidos", () => {
+    const csv = construirCsv({
+      servicios: [], eventos: [],
+      conectados: [{ nombre: "Persona Prueba", rol: "Usuario", ips: ["203.0.113.57"], pestanas: 1, desde: "2026-12-04T09:15:00Z", agente: { navegador: "Chrome 131", sistema: "Windows" } }],
+      fallidos: { recientes: [{ ip: "203.0.113.91", correo: "u•••@ejemplo.mx", intentos: 3, hora: "2026-12-04T13:58:00Z" }] },
+    });
+    expect(csv).toContain("CONECTADOS");
+    expect(csv).toContain('"203.0.113.57"');
+    expect(csv).toContain("ACCESOS FALLIDOS");
+    expect(csv).toContain('"203.0.113.91"');
   });
 });

@@ -32,7 +32,17 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { networkInterfaces } from 'os'
 
-const BACKEND_URL = process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 3001}`
+const IPS_PC = Object.values(networkInterfaces()).flat().filter(i => i && i.family === 'IPv4').map(i => i.address)
+/** true si es una IPv4 concreta que esta PC ya no tiene (la PC cambió de red). */
+const ipAjena = (host) => /^\d+\.\d+\.\d+\.\d+$/.test(host) && host !== '0.0.0.0' && !IPS_PC.includes(host)
+
+// Si VITE_BACKEND_URL apunta a una IP que esta PC ya no tiene, el proxy no
+// llegaba a la API (todas las peticiones daban 500): se usa localhost.
+const BACKEND_LOCAL = `http://localhost:${process.env.PORT || 3001}`
+const BACKEND_URL = (() => {
+  try { return ipAjena(new URL(process.env.VITE_BACKEND_URL).hostname) ? BACKEND_LOCAL : process.env.VITE_BACKEND_URL }
+  catch { return BACKEND_LOCAL }
+})()
 // 5174 y no 5173: el 5173 es del servidor de producción (scripts/iniciar-sistema.ps1).
 const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5174', 10)
 // Vite escucha en 0.0.0.0 (todas las interfaces) para que `npm run all`
@@ -40,11 +50,8 @@ const FRONTEND_PORT = parseInt(process.env.VITE_PORT || '5174', 10)
 // VITE_HOST fija la IP en la que escucha el frontend (p. ej. la IP fija de la PC).
 // Si VITE_HOST es una IP que esta PC ya no tiene (cambió de red), Vite no
 // arrancaba (EADDRNOTAVAIL): en ese caso se escucha en todas las interfaces.
-const IPS_PC = Object.values(networkInterfaces()).flat().filter(i => i && i.family === 'IPv4').map(i => i.address)
 const HOST_ENV = process.env.VITE_HOST || '0.0.0.0'
-const FRONTEND_HOST = /^\d+\.\d+\.\d+\.\d+$/.test(HOST_ENV) && HOST_ENV !== '0.0.0.0' && !IPS_PC.includes(HOST_ENV)
-  ? '0.0.0.0'
-  : HOST_ENV
+const FRONTEND_HOST = ipAjena(HOST_ENV) ? '0.0.0.0' : HOST_ENV
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
