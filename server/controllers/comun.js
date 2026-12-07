@@ -6,7 +6,7 @@
  *
  *   errDetalle(err)        detalle del error SQL solo fuera de producción.
  *   esAdmin(req)           true si el usuario autenticado es admin (rol 1).
- *   sinStock / sinStockLista  quitan stock y disponibilidad para el rol Usuario.
+ *   sinStock / sinStockLista  quitan la cifra de stock para el rol Usuario (dejan la disponibilidad).
  *   toPosId(v)             id entero positivo o null.
  *   validarRutaSucursales  verifica que origen y destino existan y sean distintos.
  *
@@ -28,7 +28,9 @@ export const errDetalle = (err) => isProd() ? {} : {
 export const esAdmin = (req) => req?.usuario?.id_rol === 1;
 export const sinStock = (obj) => {
   if (!obj || typeof obj !== "object") return obj;
-  const { stock, disponibilidad, ...resto } = obj;
+  // Se quita la cifra; la disponibilidad ("Disponible" / "Stock bajo" / "Sin stock") se deja
+  // para que el usuario sepa si hay antes de pedir.
+  const { stock, ...resto } = obj; // eslint-disable-line no-unused-vars
   return resto;
 };
 export const sinStockLista = (filas) => (Array.isArray(filas) ? filas.map(sinStock) : filas);

@@ -8,6 +8,13 @@ import { useState, useEffect, useRef } from "react";
 import { Plus, Minus, Trash2, Package, Tag } from "lucide-react";
 import { fotoMini } from '../../utils/miniatura.js';
 
+/** Disponibilidad que ve el usuario (sin la cifra de stock). */
+const DISPONIBLE = {
+  "Disponible": { texto: "Disponible",   color: "#16a34a" },
+  "Stock bajo": { texto: "Pocas piezas", color: "#d97706" },
+  "Sin stock":  { texto: "Agotado",      color: "#dc2626" },
+};
+
 export function SupplyRow({ supply, isAdded, onAdd, animatingId, T, onDetail }) {
   const isAnimating = animatingId === supply.id_insumo;
 
@@ -44,6 +51,11 @@ export function SupplyRow({ supply, isAdded, onAdd, animatingId, T, onDetail }) 
           {(supply.marca || supply.modelo) && (
             <span className="text-[calc(9px+var(--fs-boost))]" style={{ color: T.textFaint }}>
               {[supply.marca, supply.modelo].filter(Boolean).join(" · ")}
+            </span>
+          )}
+          {DISPONIBLE[supply.disponibilidad] && (
+            <span className="text-[calc(9px+var(--fs-boost))] font-semibold" style={{ color: DISPONIBLE[supply.disponibilidad].color }}>
+              {DISPONIBLE[supply.disponibilidad].texto}
             </span>
           )}
         </div>
