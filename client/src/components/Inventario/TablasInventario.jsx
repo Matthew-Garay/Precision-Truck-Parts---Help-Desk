@@ -173,8 +173,9 @@ export function DataTable({ rows, onDetail, onEditar, onEntrada, onSalida, onHis
         .tabla-inv col.inv-acc { width: 104px !important; }
         .tabla-inv .inv-acciones { flex-wrap: wrap !important; }
       }`}</style>
-    <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}>
-    <table className="tabla-inv" style={{ width: "100%", borderCollapse: "collapse", fontSize: FS.cuerpo, tableLayout: "fixed", minWidth: "720px" }}>
+    {/* Sin overflow aquí: el scroll lo hace el contenedor de Inventario.jsx, así el encabezado (sticky) queda fijo al bajar. */}
+    <div style={{ maxWidth: "100%" }}>
+    <table className="tabla-inv" style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, fontSize: FS.cuerpo, tableLayout: "fixed", minWidth: "720px" }}>
       <colgroup>
         <col className="inv-opc" style={{ width: "40px" }} />
         <col style={{ width: "26%" }} />

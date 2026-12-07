@@ -571,8 +571,8 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
             </div>
 
             {/* Tablet (640–1023px) */}
-            <div className="hidden sm:block lg:hidden overflow-x-auto">
-              <table className="w-full border-collapse" style={{ minWidth: "560px" }}>
+            <div className="hidden sm:block lg:hidden">
+              <table className="w-full border-separate border-spacing-0" style={{ minWidth: "560px" }}>
                 <thead className="sticky top-0 z-10">
                   <tr style={{ background: isDark ? "#1c2030" : T.surfaceAlt }}>
                     {["Folio", "Empleado / Área", "Prioridad", "Estatus", "Fecha", ""].map((col, i) => (
@@ -650,8 +650,8 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
             </div>
 
             {/* Desktop (≥1024px) */}
-            <div className="hidden lg:block overflow-x-auto">
-              <table className="w-full border-collapse" style={{ minWidth: "860px" }}>
+            <div className="hidden lg:block">
+              <table className="w-full border-separate border-spacing-0" style={{ minWidth: "860px" }}>
                 <thead className="sticky top-0 z-10">
                   <tr style={{ background: isDark ? "#1c2030" : T.surfaceAlt }}>
                     {["Folio", "Empleado / Área", "Sucursal", "Prioridad", "Estatus", "Insumos", "Piezas", "Autorizados", "Fecha", ""].map((col, i) => (

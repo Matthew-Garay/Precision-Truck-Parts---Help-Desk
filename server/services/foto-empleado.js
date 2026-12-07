@@ -3,7 +3,8 @@
  *
  * Al iniciar sesión con Zoho, el id_token trae el claim `picture`. Se descarga
  * solo si la URL apunta a un dominio de Zoho, se normaliza con sharp (cuadrada,
- * 256 px, JPEG, sin metadatos) y se guarda en storage/Perfiles/<id>.jpg.
+ * sin recortar, hasta 1024 px sin ampliar, JPEG, sin metadatos) y se guarda en
+ * storage/Perfiles/<id>.jpg. La resolución final nunca supera la de Zoho.
  *
  * La carpeta NO se sirve por el estático público de /storage: la foto solo
  * sale por GET /api/empleados/:id/foto (con sesión).
@@ -23,8 +24,8 @@ import { cache } from "../config/cache.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const CARPETA_FOTOS = path.resolve(__dirname, "../../storage/Perfiles");
 
-// 512 px: nítida en la miniatura circular y en la ampliada, incluso en pantallas de alta densidad.
-const LADO = 512;
+// Lado máximo de salida. Nunca se amplía: si Zoho entrega 256 px, la foto queda en 256 px.
+const LADO_MAX = 1024;
 // Límite de píxeles de entrada: una imagen enorme puede agotar la memoria del
 // proceso (sharp es nativo y su fallo tumba el servidor entero, no es un error
 // que se pueda atrapar). 25 Mpx cubre cualquier foto de perfil razonable.
@@ -81,23 +82,26 @@ export const sincronizarFotoZoho = async ({ id_empleado, url, accessToken }) => 
     const tipo = res.headers.get("content-type") || "";
     const len = Number(res.headers.get("content-length") || 0);
     console.info(`[foto Zoho] id ${id_empleado}: ${tipo || "sin tipo"} · ${len} bytes`);
-    if (!TIPOS_OK.test(tipo)) return null;
+    // Zoho manda "image/png;charset=UTF-8": se compara solo el tipo, sin parámetros.
+    if (!TIPOS_OK.test(tipo.split(";")[0].trim())) return null;
     if (len > MAX_BYTES) return null;
 
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length === 0 || buf.length > MAX_BYTES) return null;
 
     // Fondo blanco (las PNG transparentes no se ven negras) y la imagen completa:
-    // "contain" encaja la foto entera dentro del cuadro, sin recortar.
+    // "contain" encaja la foto entera dentro de un cuadrado, sin recortar.
     const BLANCO = { r: 255, g: 255, b: 255, alpha: 1 };
     const original = await sharp(buf, { limitInputPixels: MAX_PIXELES }).metadata();
     console.info(`[foto Zoho] id ${id_empleado}: origen ${original.width}x${original.height} px`);
-    // withoutEnlargement: una imagen más chica que LADO no se estira (se estiraría borrosa).
+    // Lado = el mayor del original, sin pasar de LADO_MAX: nunca se estira la imagen.
+    const lado = Math.min(Math.max(original.width || 0, original.height || 0), LADO_MAX);
+    if (lado < 1) return null;
     const jpg = await sharp(buf, { limitInputPixels: MAX_PIXELES })
       .rotate()
       .flatten({ background: BLANCO })
-      .resize({ width: LADO, height: LADO, fit: "contain", background: BLANCO, withoutEnlargement: true })
-      .jpeg({ quality: 92, mozjpeg: true })
+      .resize({ width: lado, height: lado, fit: "contain", background: BLANCO })
+      .jpeg({ quality: 95, chromaSubsampling: "4:4:4", mozjpeg: true })
       .toBuffer();
 
     fs.mkdirSync(CARPETA_FOTOS, { recursive: true });

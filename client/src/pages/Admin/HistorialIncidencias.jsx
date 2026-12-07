@@ -499,8 +499,8 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
             </div>
 
             {/* Vista tabla tablet (640–1023px): columnas reducidas */}
-            <div className="hidden sm:block lg:hidden overflow-x-auto">
-              <table className="w-full border-collapse" style={{ minWidth:"560px" }}>
+            <div className="hidden sm:block lg:hidden">
+              <table className="w-full border-separate border-spacing-0" style={{ minWidth:"560px" }}>
                 <thead className="sticky top-0 z-10">
                   <tr style={{ background:isDark?"#1c2030":T.surfaceAlt }}>
                     {["Folio","Título / Prioridad","Estatus","Usuario","Fecha",""].map((col,i) => (
@@ -564,8 +564,8 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
             </div>
 
             {/* Vista tabla desktop (≥1024px): todas las columnas */}
-            <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full border-collapse" style={{ minWidth:"960px" }}>
+            <div className="hidden lg:block">
+            <table className="w-full border-separate border-spacing-0" style={{ minWidth:"960px" }}>
               <thead className="sticky top-0 z-10">
                 <tr style={{ background:isDark?"#1c2030":T.surfaceAlt }}>
                   {["Folio","Título","Estatus","Usuario / Área","Técnico","Inicio","Cierre","Satisfacción",""].map((col,i) => (
