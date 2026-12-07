@@ -168,4 +168,27 @@ describe("solicitudes de insumos", () => {
     assert.equal(toner.piezas, 3);
     assert.equal(r.por_insumo.find(x => x.id_insumo === 2), undefined, "lo negado no cuenta");
   });
+
+  // ── Cancelar (el propio solicitante) ─────────────────────────────────────
+  test("el solicitante cancela su solicitud abierta; otro usuario no; no se cancela dos veces", async () => {
+    const id = (await nueva([{ id_insumo: 2, cantidad: 1 }])).body.id_solicitud;
+    const stockAntes = await stock(2);
+    const ajeno = await llamar(ctrl.cancelarSolicitud, reqUsuario({ params: { id: String(id) } }, 2));
+    assert.equal(ajeno.statusCode, 403);
+    const res = await llamar(ctrl.cancelarSolicitud, reqUsuario({ params: { id: String(id) } }));
+    assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+    const s = await solicitud(id);
+    assert.equal(s.estatus, "Cancelado");
+    assert.ok(s.fecha_atencion);
+    assert.equal(await stock(2), stockAntes);
+    const otra = await llamar(ctrl.cancelarSolicitud, reqUsuario({ params: { id: String(id) } }));
+    assert.equal(otra.statusCode, 409);
+    const acepta = await llamar(ctrl.actualizarEstatusSolicitud, reqAdmin({ params: { id: String(id) }, body: { estatus: "Rechazado", motivo: "Ya no aplica" } }));
+    assert.equal(acepta.statusCode, 409, "una cancelada ya está cerrada");
+  });
+
+  test("cancelar una solicitud que no existe responde 404", async () => {
+    const res = await llamar(ctrl.cancelarSolicitud, reqUsuario({ params: { id: "999999" } }));
+    assert.equal(res.statusCode, 404);
+  });
 });

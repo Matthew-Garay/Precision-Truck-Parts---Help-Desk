@@ -695,7 +695,7 @@ const PRIORIDADES = [
 ];
 
 // Estatus de solicitudes de insumo que ya no están activas (no aparecen en el tablero).
-const ESTATUS_CERRADOS_KANBAN = new Set(['Resuelto', 'No Resuelto', 'Rechazado', 'Cerrado', 'cerrado', 'Aceptado', 'aceptado']);
+const ESTATUS_CERRADOS_KANBAN = new Set(['Resuelto', 'No Resuelto', 'Rechazado', 'Cancelado', 'Cerrado', 'cerrado', 'Aceptado', 'aceptado']);
 const DURACION_NUEVO_MS = 10000;   // cuánto dura la animación y la etiqueta "Nuevo"
 const MAX_LLEGADAS_ANIMADAS = 5;   // una recarga con más elementos no se anima (no son llegadas)
 const claveKanban = (i) => (i._tipo === 'insumo' ? `sol-${i.id_solicitud}` : `tk-${i.id_ticket}`);

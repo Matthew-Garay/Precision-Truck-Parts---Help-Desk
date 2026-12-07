@@ -10,6 +10,7 @@ export const ESTATUS_META = {
   "En proceso": { color: "#d97706", bgL: "#fef3c7", bgD: "rgba(217,119,6,0.15)",  borderL: "#fde68a", borderD: "rgba(217,119,6,0.3)",   icon: AlertTriangle },
   "Aceptado":   { color: "#16a34a", bgL: "#dcfce7", bgD: "rgba(22,163,74,0.15)",  borderL: "#86efac", borderD: "rgba(22,163,74,0.3)",   icon: CheckCircle2  },
   "Rechazado":  { color: "#dc2626", bgL: "#fee2e2", bgD: "rgba(220,38,38,0.15)",  borderL: "#fca5a5", borderD: "rgba(220,38,38,0.3)",   icon: XCircle       },
+  "Cancelado":  { color: "#64748b", bgL: "#f1f5f9", bgD: "rgba(100,116,139,0.15)", borderL: "#cbd5e1", borderD: "rgba(100,116,139,0.3)", icon: XCircle       },
 };
 export const ESTATUS_OPTS = ["Aceptado", "Rechazado"];
 
@@ -57,6 +58,20 @@ export default function PanelLateralSolicitud({ T, cambiarEstatus, card, cerrado
               <p className="text-[calc(11px+var(--fs-boost))] font-black" style={{ color: orange }}>Pendiente de resolución</p>
               <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
                 {esAdmin ? "En espera de acción del administrador" : "Soporte Técnico revisará tu solicitud y te llegará una notificación cuando la resuelva."}
+              </p>
+            </div>
+          </div>
+        ) : solicitud.estatus === "Cancelado" ? (
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl"
+            style={{ background: isDark ? "rgba(100,116,139,0.12)" : "#f1f5f9", border: isDark ? "1px solid rgba(100,116,139,0.3)" : "1px solid #cbd5e1" }}>
+            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(100,116,139,0.2)", border: "2px solid #64748b" }}>
+              <XCircle size={18} style={{ color: "#64748b" }} />
+            </div>
+            <div>
+              <p className="text-[calc(11px+var(--fs-boost))] font-black" style={{ color: "#64748b" }}>Solicitud cancelada</p>
+              <p className="text-[calc(9px+var(--fs-boost))] mt-0.5" style={{ color: T?.textFaint }}>
+                {esAdmin ? "El solicitante la canceló; no se entregó nada." : "Cancelaste esta solicitud; no se entregará nada. Si lo necesitas, haz una nueva."}
               </p>
             </div>
           </div>

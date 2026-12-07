@@ -48,8 +48,8 @@ import {
 import { FS } from '../../utils/tipografia.js';
 import { fechaCorta } from '../../utils/fechas.js';
 const PCOLOR = { Urgente: "#dc2626", Alta: "#ea580c", Media: "#ca8a04", Baja: "#16a34a" };
-const ESTATUS_COLOR = { Resuelto: "#16a34a", Pendiente: "#3b82f6", "En proceso": "#d97706", Aceptado: "#16a34a", Rechazado: "#dc2626", Entregado: "#0d9488", Anulada: "#64748b" };
-const ESTATUS_BG    = { Resuelto: "rgba(22,163,74,0.13)", Pendiente: "rgba(59,130,246,0.13)", "En proceso": "rgba(217,119,6,0.13)", Aceptado: "rgba(22,163,74,0.13)", Rechazado: "rgba(220,38,38,0.13)", Entregado: "rgba(13,148,136,0.13)", Anulada: "rgba(100,116,139,0.15)" };
+const ESTATUS_COLOR = { Resuelto: "#16a34a", Pendiente: "#3b82f6", "En proceso": "#d97706", Aceptado: "#16a34a", Rechazado: "#dc2626", Cancelado: "#64748b", Entregado: "#0d9488", Anulada: "#64748b" };
+const ESTATUS_BG    = { Resuelto: "rgba(22,163,74,0.13)", Pendiente: "rgba(59,130,246,0.13)", "En proceso": "rgba(217,119,6,0.13)", Aceptado: "rgba(22,163,74,0.13)", Rechazado: "rgba(220,38,38,0.13)", Cancelado: "rgba(100,116,139,0.13)", Entregado: "rgba(13,148,136,0.13)", Anulada: "rgba(100,116,139,0.15)" };
 
 const fmt = d => fechaCorta(d);
 
@@ -219,7 +219,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
 
   const camposFiltro = [
     { key: "busqueda",  label: "Búsqueda Rápida", type: "search",  placeholder: "Folio o empleado...", debounce: 400 },
-    { key: "estatus",   label: "Estatus",          type: "select",  opts: ["Todos", "En proceso", "Aceptado", "Rechazado", "Entregado", "Anulada"] },
+    { key: "estatus",   label: "Estatus",          type: "select",  opts: ["Todos", "En proceso", "Aceptado", "Rechazado", "Cancelado", "Entregado", "Anulada"] },
     { key: "prioridad", label: "Prioridad",         type: "select",  opts: ["Todos", "Urgente", "Alta", "Media", "Baja"] },
     { key: "usuario",   label: "Usuario",           type: "combo",   placeholder: "Escribe el nombre...", opts: toOpts(optsCache.usuarios) },
     { key: "area",      label: "Puesto",            type: "select",  opts: toOpts(optsCache.areas) },

@@ -2,7 +2,7 @@
 --  ESQUEMA (solo estructura, sin datos)
 --  Precision HelpDesk — regenerado 2026-11-19 con server/scripts/regenerar-schema.js
 --  desde la base con las migraciones hasta la 009 aplicadas; después se le
---  integraron a mano las migraciones 010 a 017 (ver database/migraciones).
+--  integraron a mano las migraciones 010 a 018 (ver database/migraciones).
 --  No editar a mano: los cambios van en database/migraciones/NNN_*.sql.
 -- =============================================================================
 
@@ -316,7 +316,7 @@ CREATE TABLE `solicitud` (
   `id_solicitud` int NOT NULL AUTO_INCREMENT,
   `folio_solicitud` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `fecha` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `estatus` enum('En proceso','Aceptado','Rechazado') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'En proceso',
+  `estatus` enum('En proceso','Aceptado','Rechazado','Cancelado') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'En proceso',
   `prioridad` enum('Baja','Media','Alta','Urgente') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Media',
   `id_empleado` int NOT NULL,
   `id_sucursal_origen` int DEFAULT NULL,

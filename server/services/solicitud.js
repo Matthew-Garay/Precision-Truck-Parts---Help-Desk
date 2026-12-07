@@ -38,6 +38,7 @@
  *   actualizarEstatus(id_solicitud, estatus)
  *     Actualiza el estatus de una solicitud validando que el valor pertenezca
  *     al conjunto de estatus permitidos (En proceso, Aceptado, Rechazado).
+ *     Cancelado solo lo pone el propio solicitante con cancelar().
  *     No descuenta stock; eso lo hace el controlador en una transaccion propia.
  *     Retorna true si se afecto al menos un registro.
  *
@@ -318,6 +319,16 @@ const Solicitud = {
     return m;
   },
 
+  /** Cancelación del propio solicitante: solo si es suya y sigue "En proceso" (atómico). */
+  cancelar: async (id_solicitud, id_empleado) => {
+    const [r] = await pool.query(
+      `UPDATE solicitud SET estatus = 'Cancelado', fecha_atencion = NOW()
+        WHERE id_solicitud = ? AND id_empleado = ? AND estatus = 'En proceso'`,
+      [id_solicitud, id_empleado]
+    );
+    return r.affectedRows > 0;
+  },
+
   /** Cambia el estatus; con `motivo` (rechazo) lo guarda como observación en el mismo UPDATE. */
   actualizarEstatus: async (id_solicitud, estatus, { motivo, id_empleado } = {}) => {
     const PERMITIDOS = new Set(["En proceso", "Aceptado", "Rechazado"]);
@@ -333,7 +344,7 @@ const Solicitud = {
               ${estatus === "En proceso" ? "" : ", fecha_atencion = NOW()"}
               ${motivo ? ", observacion = ?, observacion_por = ?, observacion_fecha = NOW()" : ""}
         WHERE id_solicitud = ?
-          AND estatus NOT IN ('Aceptado', 'Rechazado')`,
+          AND estatus = 'En proceso'`,
       motivo ? [estatus, motivo.slice(0, 500), id_empleado ?? null, id_solicitud] : [estatus, id_solicitud]
     );
     return result.affectedRows > 0;

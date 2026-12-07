@@ -318,7 +318,7 @@ export const aprobarItemsSolicitud = async (req, res) => {
         "SELECT id_solicitud, estatus FROM solicitud WHERE id_solicitud = ? FOR UPDATE", [id]
       );
       if (!sol) { await conn.rollback(); return res.status(404).json({ error: "Solicitud no encontrada" }); }
-      if (sol.estatus === "Aceptado" || sol.estatus === "Rechazado") {
+      if (sol.estatus !== "En proceso") {
         await conn.rollback();
         return res.status(409).json({ error: "La solicitud ya está cerrada" });
       }
@@ -477,7 +477,7 @@ export const actualizarEstatusSolicitud = async (req, res) => {
           "SELECT id_solicitud, folio_solicitud, estatus FROM solicitud WHERE id_solicitud = ? FOR UPDATE", [id]
         );
         if (!sol) { await conn.rollback(); return res.status(404).json({ error: "Solicitud no encontrada" }); }
-        if (sol.estatus === "Aceptado" || sol.estatus === "Rechazado") {
+        if (sol.estatus !== "En proceso") {
           await conn.rollback();
           return res.status(409).json({ error: "La solicitud ya está cerrada" });
         }
@@ -634,7 +634,7 @@ export const actualizarEstatusSolicitud = async (req, res) => {
         "SELECT estatus FROM solicitud WHERE id_solicitud = ? LIMIT 1", [id]
       );
       if (!sol) return res.status(404).json({ error: "Solicitud no encontrada" });
-      if (sol.estatus === "Aceptado" || sol.estatus === "Rechazado")
+      if (sol.estatus !== "En proceso")
         return res.status(409).json({ error: "La solicitud ya está cerrada" });
 
       // Rechazar exige el motivo: antes el usuario solo veía "Rechazado" sin saber por qué.
@@ -732,7 +732,7 @@ export const guardarRutaSolicitud = async (req, res) => {
     if (!sol) return res.status(404).json({ error: "Solicitud no encontrada" });
     // La ruta se elige ANTES de aceptar: una vez cerrada queda fijada y solo
     // se puede imprimir en la hoja, no editar.
-    if (sol.estatus === "Aceptado" || sol.estatus === "Rechazado")
+    if (sol.estatus !== "En proceso")
       return res.status(409).json({ error: "La solicitud ya está cerrada: la ruta quedó autorizada al aceptar y ya no se puede cambiar" });
 
     const errRuta = await validarRutaSucursales(pool, id_sucursal_origen, id_sucursal_destino);
@@ -775,5 +775,32 @@ export const getMovimientosSolicitud = async (req, res) => {
     res.json(await MovimientoInventario.porSolicitud(id));
   } catch (err) {
     res.status(500).json({ error: "Error al obtener los movimientos de la solicitud", ...errDetalle(err) });
+  }
+};
+
+/**
+ * PATCH /api/solicitudes/:id/cancelar — el propio solicitante cancela su
+ * solicitud mientras sigue "En proceso". No descuenta stock.
+ * 404 si no existe, 403 si es de otro, 409 si ya está cerrada.
+ */
+export const cancelarSolicitud = async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: "ID inválido" });
+  try {
+    const [[sol]] = await pool.query("SELECT id_empleado, estatus, folio_solicitud FROM solicitud WHERE id_solicitud = ? LIMIT 1", [id]);
+    if (!sol) return res.status(404).json({ error: "Solicitud no encontrada" });
+    if (sol.id_empleado !== req.usuario.id_empleado)
+      return res.status(403).json({ error: "Solo quien hizo la solicitud puede cancelarla" });
+    if (!(await Solicitud.cancelar(id, req.usuario.id_empleado)))
+      return res.status(409).json({ error: "La solicitud ya fue atendida y no se puede cancelar" });
+    try {
+      getIO().to("admins").emit("solicitud:actualizada", { id_solicitud: id, folio_solicitud: sol.folio_solicitud, estatus: "Cancelado" });
+    } catch { /* sin socket (pruebas) */ }
+    res.json({ ok: true, estatus: "Cancelado" });
+  } catch (err) {
+    // 1265: la base aún no tiene el estatus "Cancelado" (migración 018 sin aplicar).
+    if (err?.errno === 1265)
+      return res.status(503).json({ error: "Cancelar aún no está disponible: falta actualizar la base de datos (migración 018)." });
+    res.status(500).json({ error: "Error al cancelar la solicitud", ...errDetalle(err) });
   }
 };

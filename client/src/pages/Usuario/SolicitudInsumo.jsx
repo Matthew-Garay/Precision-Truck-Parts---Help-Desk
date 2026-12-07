@@ -235,12 +235,12 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
   const activePriority = PRIORITY_OPTIONS.find(p => p.value === priority);
 
   const PCOLOR_SOL        = { Urgente: "#dc2626", Alta: "#ea580c", Media: "#ca8a04", Baja: "#16a34a" };
-  const ESTATUS_COLOR_SOL = { "En proceso": "#d97706", Aceptado: "#16a34a", Rechazado: "#dc2626", Entregado: "#0d9488", Anulada: "#64748b" };
-  const ESTATUS_BG_SOL    = { "En proceso": T.isDark ? "rgba(217,119,6,0.13)" : "#fef3c7", Aceptado: T.isDark ? "rgba(22,163,74,0.13)" : "#dcfce7", Rechazado: T.isDark ? "rgba(220,38,38,0.13)" : "#fee2e2", Entregado: T.isDark ? "rgba(13,148,136,0.13)" : "#ccfbf1", Anulada: T.isDark ? "rgba(100,116,139,0.15)" : "#f1f5f9" };
+  const ESTATUS_COLOR_SOL = { "En proceso": "#d97706", Aceptado: "#16a34a", Rechazado: "#dc2626", Cancelado: "#64748b", Entregado: "#0d9488", Anulada: "#64748b" };
+  const ESTATUS_BG_SOL    = { "En proceso": T.isDark ? "rgba(217,119,6,0.13)" : "#fef3c7", Aceptado: T.isDark ? "rgba(22,163,74,0.13)" : "#dcfce7", Rechazado: T.isDark ? "rgba(220,38,38,0.13)" : "#fee2e2", Cancelado: T.isDark ? "rgba(100,116,139,0.13)" : "#f1f5f9", Entregado: T.isDark ? "rgba(13,148,136,0.13)" : "#ccfbf1", Anulada: T.isDark ? "rgba(100,116,139,0.15)" : "#f1f5f9" };
   const fmtSol = d => fechaCorta(d);
   const camposFiltroSol = [
     { key: "busqueda",  label: "Búsqueda Rápida", type: "search", placeholder: "Folio...", debounce: 300 },
-    { key: "estatus",   label: "Estatus",         type: "select", opts: ["Todos", "En proceso", "Aceptado", "Rechazado"] },
+    { key: "estatus",   label: "Estatus",         type: "select", opts: ["Todos", "En proceso", "Aceptado", "Rechazado", "Cancelado"] },
     { key: "prioridad", label: "Prioridad",        type: "select", opts: ["Todos", "Urgente", "Alta", "Media", "Baja"] },
     { key: "origen",    label: "Origen",           type: "select", opts: [{ value: "Todos", label: "Todos" }, { value: "interno", label: "Entregas directas de Soporte" }, { value: "sistema", label: "Solicitudes hechas en el sistema" }] },
   ];

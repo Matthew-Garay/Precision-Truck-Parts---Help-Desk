@@ -57,7 +57,7 @@ import {
   crearSolicitud, getSolicitudesByEmpleado, getSolicitudById, getSolicitudByFolio,
   getAllSolicitudes, getSolicitudesPendientes, actualizarEstatusSolicitud, aprobarItemsSolicitud,
   getReporteSolicitudes, getMetricasSolicitudes, guardarRutaSolicitud, getMovimientosSolicitud,
-  guardarObservacionSolicitud,
+  guardarObservacionSolicitud, cancelarSolicitud,
 } from '../controllers/solicitudes-controller.js';
 import {
   getInsumos, getInventario, getInsumosStockBajo, crearInsumo, actualizarInsumo,
@@ -141,6 +141,8 @@ router.get("/inventario/for-user", requireSoporteOAdmin, getInsumosForUser);
 router.get("/pendientes",         requireAdmin, getSolicitudesPendientes);
 router.get("/empleado/:id_empleado", requireOwnerOrAdmin(), getSolicitudesByEmpleado);
 router.post("/", solicitudLimiter, validate(schemaCrearSolicitud), crearSolicitud);
+// El propio solicitante cancela su solicitud abierta (el controlador verifica que sea suya).
+router.patch("/:id/cancelar", cancelarSolicitud);
 router.get("/folio/:folio", getSolicitudByFolio);
 router.get("/:id", getSolicitudById);
 

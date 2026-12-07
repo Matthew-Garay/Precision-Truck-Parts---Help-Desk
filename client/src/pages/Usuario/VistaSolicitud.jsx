@@ -68,6 +68,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
   const [errorAccion, setErrorAccion] = useState("");
   const [confirmParcial, setConfirmParcial] = useState(null);
   const [pedirMotivo, setPedirMotivo] = useState(null); // { texto, error } al rechazar
+  const [confirmCancelar, setConfirmCancelar] = useState(null); // { error } mientras se confirma
   const [insumoDetalle, setInsumoDetalle] = useState(null);
 
   // ── Observación única de la solicitud (Soporte Técnico / Administración) ──
@@ -243,6 +244,22 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
     ejecutarCambioEstatus(nuevoEstatus);
   };
 
+  /** El solicitante cancela su solicitud abierta. */
+  const cancelarMiSolicitud = async () => {
+    setUpdating(true);
+    try {
+      const r = await apiFetch(`/api/solicitudes/${Number(solicitud.id_solicitud)}/cancelar`, { method: "PATCH" });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { setConfirmCancelar({ error: data.error || "No se pudo cancelar la solicitud." }); return; }
+      setConfirmCancelar(null);
+      setSolicitud(prev => ({ ...prev, estatus: "Cancelado" }));
+    } catch {
+      setConfirmCancelar({ error: "No se pudo conectar con el servidor. Inténtalo de nuevo." });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   const confirmarRechazo = () => {
     const texto = (pedirMotivo?.texto ?? "").trim();
     if (texto.length < 5) {
@@ -366,7 +383,7 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
   const prioBg       = isDark ? prioMeta.bgD       : prioMeta.bgL;
   const prioBrd      = isDark ? prioMeta.borderD   : prioMeta.borderL;
 
-  const cerrado = solicitud.estatus === "Aceptado" || solicitud.estatus === "Rechazado";
+  const cerrado = solicitud.estatus !== "En proceso"; // Aceptado, Rechazado o Cancelado
 
   const aprobadosCount = Object.values(aprobados).filter(Boolean).length;
   const totalItems = solicitud.detalle?.length ?? 0;
@@ -417,6 +434,26 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
     {insumoDetalle && (
       <ModalDetalleInsumo insumo={insumoDetalle} onClose={() => setInsumoDetalle(null)} T={T} ocultarStock />
     )}
+    {confirmCancelar && (
+        <Modal
+          T={T}
+          title="Cancelar solicitud"
+          onClose={() => setConfirmCancelar(null)}
+          onConfirm={cancelarMiSolicitud}
+          confirmLabel="Sí, cancelar solicitud"
+          cancelLabel="No, conservarla"
+          variant="danger"
+          loading={updating}
+          maxWidth="400px"
+        >
+          <p style={{ margin: 0, fontSize: FS.enfasis, lineHeight: "1.55", color: T?.text }}>
+            Soporte Técnico ya no la atenderá y no se entregará ningún insumo de esta solicitud.
+          </p>
+          {confirmCancelar.error && (
+            <p role="alert" style={{ margin: "8px 0 0", fontSize: FS.cuerpo, color: "#dc2626" }}>{confirmCancelar.error}</p>
+          )}
+        </Modal>
+      )}
     {pedirMotivo && (
         <Modal
           T={T}
@@ -480,6 +517,13 @@ export default function VistaSolicitud({ id_solicitud, T, esAdmin = false, onBac
                     className="flex items-center gap-1.5 text-[calc(11px+var(--fs-boost))] font-bold px-3 py-1.5 rounded-xl transition-all hover:brightness-110 active:scale-95 flex-shrink-0"
                     style={{ background: isDark ? "rgba(255,255,255,0.06)" : T?.surfaceAlt, color: T?.textMuted, border: `1px solid ${T?.border}` }}>
                     <ArrowLeft size={13} /> Volver
+                  </button>
+                )}
+                {!esAdmin && solicitud.estatus === "En proceso" && (
+                  <button type="button" onClick={() => setConfirmCancelar({ error: "" })}
+                    className="flex items-center gap-1.5 text-[calc(11px+var(--fs-boost))] font-bold px-3 py-1.5 rounded-xl transition-all active:scale-95 flex-shrink-0"
+                    style={{ background: isDark ? "rgba(220,38,38,0.1)" : "rgba(220,38,38,0.07)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.25)" }}>
+                    <XCircle size={13} /> Cancelar solicitud
                   </button>
                 )}
                 <span className="sm:hidden font-mono text-[calc(11px+var(--fs-boost))] font-black px-2.5 py-1 rounded-xl"
