@@ -114,12 +114,12 @@ const Ticket = {
               t.comentarios, t.calificacion, t.id_categoria, t.id_empleado,
               c.nombre_categoria,
               TRIM(CONCAT(e.nombre, ' ', e.ap_paterno, IF(e.ap_materno IS NOT NULL AND e.ap_materno != '', CONCAT(' ', e.ap_materno), ''))) AS nombre_empleado,
-              d.nombre_departamento, su.nombre_sucursal,
+              d.nombre_puesto, su.nombre_sucursal,
               TRIM(CONCAT(r.nombre, ' ', r.ap_paterno, IF(r.ap_materno IS NOT NULL AND r.ap_materno != '', CONCAT(' ', r.ap_materno), ''))) AS resuelto_por
        FROM ticket t
        LEFT JOIN categoria c ON t.id_categoria = c.id_categoria
        LEFT JOIN empleado  e ON t.id_empleado  = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal su ON su.id_sucursal = e.id_sucursal
        LEFT JOIN empleado  r ON t.id_tecnico = r.id_empleado
        WHERE t.id_ticket = ? LIMIT 1`,
@@ -162,7 +162,7 @@ const Ticket = {
        LEFT JOIN categoria c      ON t.id_categoria     = c.id_categoria
        LEFT JOIN empleado  e      ON t.id_empleado      = e.id_empleado
        LEFT JOIN empleado  r      ON t.id_tecnico       = r.id_empleado
-       LEFT JOIN departamento dep ON e.id_departamento  = dep.id_departamento`;
+       LEFT JOIN puesto dep ON e.id_puesto  = dep.id_puesto`;
     const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total ${BASE_JOINS} ${WHERE}`, params);
     const [rows] = await pool.query(
       `SELECT t.id_ticket, t.folio_ticket, t.titulo, t.descripcion,
@@ -170,7 +170,7 @@ const Ticket = {
               t.comentarios, t.calificacion, t.id_categoria,
               c.nombre_categoria,
               TRIM(CONCAT(e.nombre, ' ', e.ap_paterno, IF(e.ap_materno IS NOT NULL AND e.ap_materno != '', CONCAT(' ', e.ap_materno), ''))) AS nombre_empleado,
-              dep.nombre_departamento,
+              dep.nombre_puesto,
               TRIM(CONCAT(r.nombre, ' ', r.ap_paterno, IF(r.ap_materno IS NOT NULL AND r.ap_materno != '', CONCAT(' ', r.ap_materno), ''))) AS resuelto_por
        ${BASE_JOINS} ${WHERE}
        ORDER BY t.fecha_subido DESC
@@ -440,10 +440,10 @@ const Ticket = {
       `SELECT ROUND(AVG(TIMESTAMPDIFF(HOUR, t.fecha_subido, t.fecha_resuelto)), 1) AS promedio_horas
        FROM ticket t
        LEFT JOIN empleado e ON t.id_empleado = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        WHERE t.estatus = 'Resuelto' AND t.fecha_resuelto IS NOT NULL
-         AND (d.id_departamento IS NULL
-              OR d.nombre_departamento NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico'))`
+         AND (d.id_puesto IS NULL
+              OR d.nombre_puesto NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico'))`
     );
 
     // Tickets por departamento
@@ -451,15 +451,15 @@ const Ticket = {
     // ese equipo ATIENDE incidencias, no las solicita, por lo que no debe
     // aparecer como solicitante en el reporte.
     const [porDepartamento] = await pool.query(
-      `SELECT COALESCE(d.nombre_departamento, 'Sin puesto') AS departamento,
+      `SELECT COALESCE(d.nombre_puesto, 'Sin puesto') AS departamento,
               COUNT(*) AS total,
               SUM(t.estatus = 'Resuelto') AS resueltos
        FROM ticket t
        LEFT JOIN empleado e ON t.id_empleado = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
-       WHERE d.id_departamento IS NULL
-          OR d.nombre_departamento NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico')
-       GROUP BY COALESCE(d.nombre_departamento, 'Sin puesto')
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
+       WHERE d.id_puesto IS NULL
+          OR d.nombre_puesto NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico')
+       GROUP BY COALESCE(d.nombre_puesto, 'Sin puesto')
        ORDER BY total DESC`
     );
 
@@ -473,10 +473,10 @@ const Ticket = {
               CAST(SUM(t.estatus = 'En proceso') AS UNSIGNED) AS en_proceso
        FROM ticket t
        LEFT JOIN empleado e ON t.id_empleado = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        WHERE t.fecha_subido >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
-         AND (d.id_departamento IS NULL
-              OR d.nombre_departamento NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico'))
+         AND (d.id_puesto IS NULL
+              OR d.nombre_puesto NOT IN ('Soporte Técnico', 'Auxiliar de Soporte Técnico'))
        GROUP BY mes
        ORDER BY mes ASC`
     );
@@ -523,7 +523,7 @@ const Ticket = {
     if (idTecnico) { conditions.push("t.id_tecnico = ?");   params.push(idTecnico); }
     if (estatus)   { conditions.push("t.estatus = ?");      params.push(estatus); }
     if (prioridad) { conditions.push("t.prioridad = ?");    params.push(prioridad); }
-    if (area)      { conditions.push("dep.nombre_departamento = ?"); params.push(area); }
+    if (area)      { conditions.push("dep.nombre_puesto = ?"); params.push(area); }
     if (sucursal)  { conditions.push("s.nombre_sucursal = ?");      params.push(sucursal); }
     if (usuario)   { conditions.push("REGEXP_REPLACE(TRIM(CONCAT(e.nombre,' ',e.ap_paterno,IF(e.ap_materno IS NOT NULL AND e.ap_materno!='',CONCAT(' ',e.ap_materno),''))), ' +', ' ') LIKE ?"); params.push(`%${usuario.replace(/\s+/g, ' ').trim()}%`); }
     if (q)         { conditions.push("(t.folio_ticket LIKE ? OR t.titulo LIKE ?)"); params.push(`%${q}%`, `%${q}%`); }
@@ -533,13 +533,13 @@ const Ticket = {
               t.fecha_subido, t.fecha_resuelto, t.calificacion,
               c.nombre_categoria,
               CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')) AS nombre_empleado,
-              dep.nombre_departamento,
+              dep.nombre_puesto,
               s.nombre_sucursal,
               CONCAT(r.nombre,' ',r.ap_paterno,' ',IFNULL(r.ap_materno,'')) AS resuelto_por
        FROM ticket t
        LEFT JOIN categoria c      ON t.id_categoria    = c.id_categoria
        LEFT JOIN empleado  e      ON t.id_empleado     = e.id_empleado
-       LEFT JOIN departamento dep ON e.id_departamento = dep.id_departamento
+       LEFT JOIN puesto dep ON e.id_puesto = dep.id_puesto
        LEFT JOIN sucursal s       ON e.id_sucursal     = s.id_sucursal
        LEFT JOIN empleado  r      ON t.id_tecnico      = r.id_empleado
        WHERE ${conditions.join(" AND ")}
@@ -624,14 +624,14 @@ const Ticket = {
     // que el filtro escribible coincida con "matt", "garay" o el nombre completo.
     if (tecnico)  { conditions.push("REGEXP_REPLACE(TRIM(CONCAT(r.nombre,' ',r.ap_paterno,IF(r.ap_materno IS NOT NULL AND r.ap_materno!='',CONCAT(' ',r.ap_materno),''))), ' +', ' ') LIKE ?"); params.push(`%${tecnico.replace(/\s+/g, ' ').trim()}%`); }
     if (usuario)  { conditions.push("REGEXP_REPLACE(TRIM(CONCAT(e.nombre,' ',e.ap_paterno,IF(e.ap_materno IS NOT NULL AND e.ap_materno!='',CONCAT(' ',e.ap_materno),''))), ' +', ' ') LIKE ?"); params.push(`%${usuario.replace(/\s+/g, ' ').trim()}%`); }
-    if (area)     { conditions.push("d.nombre_departamento = ?"); params.push(area); }
+    if (area)     { conditions.push("d.nombre_puesto = ?"); params.push(area); }
     if (sucursal) { conditions.push("s.nombre_sucursal = ?");     params.push(sucursal); }
 
     const BASE_JOINS = `
        FROM ticket t
        LEFT JOIN categoria c    ON t.id_categoria    = c.id_categoria
        LEFT JOIN empleado  e    ON t.id_empleado     = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
        LEFT JOIN empleado  r    ON t.id_tecnico      = r.id_empleado`;
 
@@ -647,7 +647,7 @@ const Ticket = {
               t.comentarios, t.calificacion, t.id_tecnico,
               c.nombre_categoria,
               TRIM(CONCAT(e.nombre, ' ', e.ap_paterno, IF(e.ap_materno IS NOT NULL AND e.ap_materno != '', CONCAT(' ', e.ap_materno), ''))) AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               s.nombre_sucursal,
               TRIM(CONCAT(r.nombre, ' ', r.ap_paterno, IF(r.ap_materno IS NOT NULL AND r.ap_materno != '', CONCAT(' ', r.ap_materno), ''))) AS resuelto_por,
               TRIM(CONCAT(r.nombre, ' ', r.ap_paterno)) AS resuelto_por_np

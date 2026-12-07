@@ -24,7 +24,7 @@
  *
  *   updateAdmin(id, campos)
  *     Igual que updatePerfil pero permite ademas cambiar num_empleado,
- *     id_rol, id_departamento y estatus. Solo lo llama el controlador admin.
+ *     id_rol, id_puesto y estatus. Solo lo llama el controlador admin.
  *
  *   crear(campos)
  *     Inserta un nuevo empleado con estatus "Activo" por defecto.
@@ -98,11 +98,11 @@ const Empleado = {
   findByEmail: async (email) => {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.password, e.estatus, ${SEL_ID_ROL}, e.id_departamento,
+              e.email, e.password, e.estatus, ${SEL_ID_ROL}, e.id_puesto,
               e.id_sucursal, e.token_version, ${SEL_ELIMINADO}, e.foto_actualizada,
-              d.nombre_departamento, s.nombre_sucursal
+              d.nombre_puesto, s.nombre_sucursal
        FROM empleado e
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
        WHERE e.email = ? LIMIT 1`,
       [email]
@@ -114,11 +114,11 @@ const Empleado = {
   findById: async (id) => {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.estatus, ${SEL_ID_ROL}, e.rol AS nombre_rol, e.id_departamento,
+              e.email, e.estatus, ${SEL_ID_ROL}, e.rol AS nombre_rol, e.id_puesto,
               e.id_sucursal, e.id_direccion, ${SEL_ELIMINADO}, e.foto_actualizada,
-              d.nombre_departamento, s.nombre_sucursal, di.nombre_direccion
+              d.nombre_puesto, s.nombre_sucursal, di.nombre_direccion
        FROM empleado e
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
        LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        WHERE e.id_empleado = ? LIMIT 1`,
@@ -215,7 +215,7 @@ const Empleado = {
        + (SELECT COUNT(*) FROM salida_interna WHERE id_registro = ?)
        + (SELECT COUNT(*) FROM bitacora WHERE id_empleado = ? AND entidad <> 'ticket')
        + (SELECT COUNT(*) FROM movimiento_inventario WHERE id_empleado = ?)
-       + (SELECT COUNT(*) FROM articulo_conocimiento WHERE creado_por = ? OR editado_por = ?) AS otros`,
+       + (SELECT COUNT(*) FROM documento WHERE tipo = 'articulo' AND (creado_por = ? OR editado_por = ?)) AS otros`,
       [id, id, id, id, id, id, id, id, id, id, id, id]
     );
     return {
@@ -287,11 +287,11 @@ const Empleado = {
     if (hit) return hit;
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.estatus, ${SEL_ID_ROL}, e.id_departamento, e.id_sucursal,
+              e.email, e.estatus, ${SEL_ID_ROL}, e.id_puesto, e.id_sucursal,
               e.id_direccion, di.nombre_direccion, e.foto_actualizada,
-              d.nombre_departamento, e.rol AS nombre_rol, s.nombre_sucursal
+              d.nombre_puesto, e.rol AS nombre_rol, s.nombre_sucursal
        FROM empleado e
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
        LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        WHERE e.fecha_eliminacion IS NULL   -- borrado lógico: los eliminados no se listan
@@ -322,13 +322,13 @@ const Empleado = {
   getResumen: async (id_empleado) => {
     const [[row]] = await pool.query(
       `SELECT CONCAT(e.nombre,' ',e.ap_paterno) AS nombre_empleado,
-              d.nombre_departamento
+              d.nombre_puesto
        FROM empleado e
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        WHERE e.id_empleado = ? LIMIT 1`,
       [id_empleado]
     );
-    return row || { nombre_empleado: "Usuario", nombre_departamento: "Sin puesto" };
+    return row || { nombre_empleado: "Usuario", nombre_puesto: "Sin puesto" };
   },
 
   // Helper: nombre completo de un empleado por id
@@ -349,7 +349,7 @@ const Empleado = {
   getRoles: async () => ROLES.map(r => ({ ...r })),
 
   updateAdmin: async (id, campos) => {
-    const { nombre, ap_paterno, ap_materno, email, id_departamento, id_sucursal, estatus, password, num_empleado } = campos;
+    const { nombre, ap_paterno, ap_materno, email, id_puesto, id_sucursal, estatus, password, num_empleado } = campos;
     // id_rol (API) -> rol (ENUM). Solo se toca si el campo viene en la petición.
     const rolNuevo = campos.id_rol != null ? rolDeId(campos.id_rol) : null;
     // Dirección: se actualiza aparte (null la quita) solo si el campo viene en la petición.
@@ -372,13 +372,13 @@ const Empleado = {
              ap_materno      = COALESCE(?, ap_materno),
              email           = COALESCE(?, email),
              rol             = COALESCE(?, rol),
-             id_departamento = COALESCE(?, id_departamento),
+             id_puesto = COALESCE(?, id_puesto),
              id_sucursal     = ?,
              estatus         = COALESCE(?, estatus),
              password        = COALESCE(?, password)
          WHERE id_empleado = ?`,
         [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
-         rolNuevo, id_departamento ?? null, id_sucursal ?? null,
+         rolNuevo, id_puesto ?? null, id_sucursal ?? null,
          estatus ?? null, password ?? null, id]
       );
     } else {
@@ -390,24 +390,24 @@ const Empleado = {
              ap_materno      = COALESCE(?, ap_materno),
              email           = COALESCE(?, email),
              rol             = COALESCE(?, rol),
-             id_departamento = COALESCE(?, id_departamento),
+             id_puesto = COALESCE(?, id_puesto),
              estatus         = COALESCE(?, estatus),
              password        = COALESCE(?, password)
          WHERE id_empleado = ?`,
         [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
-         rolNuevo, id_departamento ?? null,
+         rolNuevo, id_puesto ?? null,
          estatus ?? null, password ?? null, id]
       );
     }
     cache.delMany(["empleados:all", `empleado:nombre:${id}`]);
   },
 
-  crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, id_direccion }) => {
+  crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_puesto, id_sucursal, id_direccion }) => {
     const ne = typeof num_empleado === "string" ? num_empleado.trim() : num_empleado;
     const [result] = await pool.query(
-      `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, rol, id_departamento, id_sucursal, estatus)
+      `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, rol, id_puesto, id_sucursal, estatus)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Activo')`,
-      [ne || null, nombre, ap_paterno, ap_materno, email, password, rolDeId(id_rol), id_departamento, id_sucursal ?? null]
+      [ne || null, nombre, ap_paterno, ap_materno, email, password, rolDeId(id_rol), id_puesto, id_sucursal ?? null]
     );
     if (id_direccion) await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [id_direccion, result.insertId]);
     cache.del("empleados:all");
@@ -418,9 +418,9 @@ const Empleado = {
     const hit = cache.get("cat:departamentos");
     if (hit) return hit;
     const [rows] = await pool.query(
-      `SELECT d.id_departamento, d.nombre_departamento
-         FROM departamento d
-        ORDER BY d.nombre_departamento ASC`);
+      `SELECT d.id_puesto, d.nombre_puesto
+         FROM puesto d
+        ORDER BY d.nombre_puesto ASC`);
     cache.set("cat:departamentos", rows, TTL_CATALOGO);
     return rows;
   },
@@ -429,10 +429,10 @@ const Empleado = {
     const [rows] = await pool.query(
       `SELECT a.id_acceso, a.id_empleado, a.fecha_entrada, a.fecha_salida,
               CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')) AS nombre_empleado,
-              e.email, d.nombre_departamento
+              e.email, d.nombre_puesto
        FROM historial_acceso a
        JOIN empleado e ON a.id_empleado = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        ORDER BY a.fecha_entrada DESC
        LIMIT ? OFFSET ?`,
       [limit, offset]

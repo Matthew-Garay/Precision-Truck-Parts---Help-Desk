@@ -146,8 +146,8 @@ export async function esSoporteOAdmin({ id_empleado, id_rol } = {}) {
     const [[emp]] = await pool.query(
       `SELECT 1 AS ok
          FROM empleado e
-         JOIN departamento d ON d.id_departamento = e.id_departamento
-        WHERE e.id_empleado = ? AND d.nombre_departamento = ?
+         JOIN puesto d ON d.id_puesto = e.id_puesto
+        WHERE e.id_empleado = ? AND d.nombre_puesto = ?
         LIMIT 1`,
       [id_empleado, NOMBRE_DEPARTAMENTO_SOPORTE]
     );

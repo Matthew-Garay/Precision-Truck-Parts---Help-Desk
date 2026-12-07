@@ -170,8 +170,8 @@ export const login = async (req, res) => {
         email:           empleado.email,
         id_rol:          empleado.id_rol,
         rol:             empleado.id_rol === 1 ? "admin" : "usuario",
-        departamento:    empleado.nombre_departamento,
-        id_departamento: empleado.id_departamento,
+        departamento:    empleado.nombre_puesto,
+        id_puesto: empleado.id_puesto,
         id_sucursal:     empleado.id_sucursal || null,
         sucursal:        empleado.nombre_sucursal || null,
         foto_url:        urlFoto(empleado.id_empleado, empleado.foto_actualizada),
@@ -295,7 +295,7 @@ export const getRoles = async (req, res) => {
 export const updateEmpleadoAdmin = async (req, res) => {
   const idNum = parseInt(req.params.id, 10);
   if (isNaN(idNum) || idNum <= 0) return res.status(400).json({ error: "ID inválido" });
-  const { nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal, estatus, password_nueva, num_empleado } = req.body;
+  const { nombre, ap_paterno, ap_materno, email, id_rol, id_puesto, id_sucursal, estatus, password_nueva, num_empleado } = req.body;
   // Defensa en profundidad: política de dominios corporativos (además de schemaUpdateEmpleadoAdmin).
   if (email !== undefined) {
     const errEmail = validarEmailCorporativo(email);
@@ -313,7 +313,7 @@ export const updateEmpleadoAdmin = async (req, res) => {
       ap_materno:      ap_materno      !== undefined ? ap_materno : undefined,
       email:           email           || undefined,
       id_rol:          id_rol          ? parseInt(id_rol, 10)          : undefined,
-      id_departamento: id_departamento ? parseInt(id_departamento, 10) : undefined,
+      id_puesto: id_puesto ? parseInt(id_puesto, 10) : undefined,
       id_sucursal:     Object.prototype.hasOwnProperty.call(req.body, "id_sucursal") ? (id_sucursal || null) : undefined,
       id_direccion:    Object.prototype.hasOwnProperty.call(req.body, "id_direccion") ? (req.body.id_direccion || null) : undefined,
       estatus:         estatus         || undefined,
@@ -328,12 +328,12 @@ export const updateEmpleadoAdmin = async (req, res) => {
 };
 
 export const crearEmpleado = async (req, res) => {
-  const { num_empleado, nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal } = req.body;
+  const { num_empleado, nombre, ap_paterno, ap_materno, email, id_rol, id_puesto, id_sucursal } = req.body;
   // "Enviar acceso por correo": el admin no elige la contraseña; se genera una
   // aleatoria que nadie conoce y la persona crea la suya con el código (48 h).
   const enviarAcceso = req.body.enviar_acceso === true;
   const password = enviarAcceso ? `${crypto.randomBytes(24).toString("base64url")}Aa1!` : req.body.password;
-  if (!nombre || !ap_paterno || !email || !password || !id_rol || !id_departamento)
+  if (!nombre || !ap_paterno || !email || !password || !id_rol || !id_puesto)
     return res.status(400).json({ error: "Todos los campos son requeridos" });
   if (password.length < 8)
     return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres" });
@@ -342,7 +342,7 @@ export const crearEmpleado = async (req, res) => {
   if (errEmail) return res.status(400).json({ error: errEmail });
   try {
     const hash = await bcrypt.hash(password, 12);
-    const id = await Empleado.crear({ num_empleado, nombre, ap_paterno, ap_materno: ap_materno || "", email, password: hash, id_rol: parseInt(id_rol), id_departamento: parseInt(id_departamento), id_sucursal: id_sucursal ? parseInt(id_sucursal) : null, id_direccion: req.body.id_direccion ? parseInt(req.body.id_direccion) : null });
+    const id = await Empleado.crear({ num_empleado, nombre, ap_paterno, ap_materno: ap_materno || "", email, password: hash, id_rol: parseInt(id_rol), id_puesto: parseInt(id_puesto), id_sucursal: id_sucursal ? parseInt(id_sucursal) : null, id_direccion: req.body.id_direccion ? parseInt(req.body.id_direccion) : null });
     const nuevo = await Empleado.findById(id);
     let acceso_enviado = false;
     if (enviarAcceso) {
@@ -456,8 +456,8 @@ export const actualizarPerfil = async (req, res) => {
         email:           actualizado.email,
         id_rol:          actualizado.id_rol,
         rol:             actualizado.id_rol === 1 ? "admin" : "usuario",
-        departamento:    actualizado.nombre_departamento,
-        id_departamento: actualizado.id_departamento,
+        departamento:    actualizado.nombre_puesto,
+        id_puesto: actualizado.id_puesto,
         id_sucursal:     actualizado.id_sucursal || null,
         sucursal:        actualizado.nombre_sucursal || null,
         nombre_sucursal: actualizado.nombre_sucursal || null,

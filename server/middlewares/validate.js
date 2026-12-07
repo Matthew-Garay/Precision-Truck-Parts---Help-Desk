@@ -285,7 +285,7 @@ export const schemaCrearEmpleado = z.object({
   password:        passwordPolicy.optional(),
   enviar_acceso:   z.boolean().optional(),
   id_rol:          z.number({ coerce: true }).int().positive(),
-  id_departamento: z.number({ coerce: true }).int().positive(),
+  id_puesto: z.number({ coerce: true }).int().positive(),
   id_sucursal:     z.number({ coerce: true }).int().positive().nullable().optional(),
   id_direccion:    z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
 }).refine(d => d.enviar_acceso === true || Boolean(d.password), {
@@ -300,7 +300,7 @@ export const schemaUpdateEmpleadoAdmin = z.object({
   ap_materno:      z.string().trim().max(80).transform(nombrePropio).optional(),
   email:           zEmailCorporativo.optional(),
   id_rol:          z.number({ coerce: true }).int().positive().optional(),
-  id_departamento: z.number({ coerce: true }).int().positive().optional(),
+  id_puesto: z.number({ coerce: true }).int().positive().optional(),
   id_sucursal:     z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
   id_direccion:    z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
   estatus:         z.enum(["Activo", "Inactivo"]).optional(),

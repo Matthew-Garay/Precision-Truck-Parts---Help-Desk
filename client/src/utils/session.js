@@ -38,7 +38,7 @@
  */
 
 const CAMPOS_PUBLICOS = ["id_empleado", "num_empleado", "nombre", "ap_paterno", "ap_materno",
-                         "email", "id_rol", "rol", "departamento", "id_departamento",
+                         "email", "id_rol", "rol", "departamento", "id_puesto",
                          "id_sucursal", "sucursal", "nombre_sucursal", "area", "foto_url"];
 
 function filtrarUsuario(u) {

@@ -24,7 +24,7 @@ describe("formalización del esquema (017)", () => {
     rechaza(pool.query("INSERT INTO historial_acceso (id_empleado, fecha_entrada) VALUES (3, NULL)")));
 
   test("un manual no puede quedar sin fecha de subida", () =>
-    rechaza(pool.query("INSERT INTO manual (nombre, ruta_pdf, id_categoria, fecha_subida) VALUES ('m','m.pdf',1,NULL)")));
+    rechaza(pool.query("INSERT INTO documento (tipo, titulo, ruta_pdf, id_categoria, fecha_creacion) VALUES ('manual','m','m.pdf',1,NULL)")));
 
   test("el historial de accesos tiene índice por fecha de entrada", async () => {
     const [idx] = await pool.query(

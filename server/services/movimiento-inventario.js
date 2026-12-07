@@ -73,7 +73,7 @@ const FROM_JOIN = `
   LEFT JOIN salida_interna sa ON m.id_salida           = sa.id_salida
   LEFT JOIN empleado       e  ON m.id_empleado         = e.id_empleado
   LEFT JOIN empleado       es ON sa.id_solicitante     = es.id_empleado
-  LEFT JOIN departamento   ds ON es.id_departamento    = ds.id_departamento
+  LEFT JOIN puesto   ds ON es.id_puesto    = ds.id_puesto
   LEFT JOIN direccion      dis ON es.id_direccion      = dis.id_direccion
   LEFT JOIN sucursal       ss ON es.id_sucursal        = ss.id_sucursal`;
 
@@ -114,7 +114,7 @@ const SELECT_JOIN = `
          NULL AS destino_texto,   -- v2: el destino es sucursal_destino o NULL (sin texto libre)
          sa.id_solicitante,
          COALESCE(${NOMBRE("es")}, ${NOMBRE("esol")}) AS nombre_solicitante,
-         ds.nombre_departamento AS puesto_solicitante,
+         ds.nombre_puesto AS puesto_solicitante,
          ss.nombre_sucursal     AS sucursal_solicitante,
          dis.nombre_direccion   AS direccion_solicitante,
          es.num_empleado        AS num_empleado_solicitante,
@@ -263,7 +263,7 @@ const MovimientoInventario = {
     const [rows] = await pool.query(
       `SELECT DATE_FORMAT(m.fecha, '%Y-%m') AS mes,
               m.id_insumo, i.nombre, i.marca, i.modelo, i.stock,
-              COALESCE(dsa.nombre_departamento, dso.nombre_departamento, 'Sin puesto') AS puesto,
+              COALESCE(dsa.nombre_puesto, dso.nombre_puesto, 'Sin puesto') AS puesto,
               COALESCE(ss.nombre_sucursal, 'Sin sucursal') AS sucursal,
               SUM(m.cantidad) AS piezas,
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
@@ -271,10 +271,10 @@ const MovimientoInventario = {
          JOIN insumo i               ON i.id_insumo = m.id_insumo
          LEFT JOIN salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
-         LEFT JOIN departamento dsa  ON dsa.id_departamento = esa.id_departamento
+         LEFT JOIN puesto dsa  ON dsa.id_puesto = esa.id_puesto
          LEFT JOIN solicitud s       ON s.id_solicitud = m.id_solicitud
          LEFT JOIN empleado eso      ON eso.id_empleado = s.id_empleado
-         LEFT JOIN departamento dso  ON dso.id_departamento = eso.id_departamento
+         LEFT JOIN puesto dso  ON dso.id_puesto = eso.id_puesto
          LEFT JOIN sucursal sd       ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal ss       ON ss.id_sucursal = COALESCE(esa.id_sucursal, eso.id_sucursal)
         WHERE m.tipo = 'Salida'
@@ -368,7 +368,7 @@ const MovimientoInventario = {
   frecuencia: async ({ desde, hasta, agrupar = "sucursal", hoy = new Date(), ambito = "todos" }) => {
     const esSoporte = ambito === "soporte";
     const GRUPO = {
-      puesto:   "COALESCE(d.nombre_departamento, 'Sin puesto')",
+      puesto:   "COALESCE(d.nombre_puesto, 'Sin puesto')",
       sucursal: "COALESCE(se.nombre_sucursal, 'Sin sucursal')",
     }[agrupar];
     if (!GRUPO) throw Object.assign(new Error("Agrupación no válida"), { statusCode: 400 });
@@ -380,7 +380,7 @@ const MovimientoInventario = {
          LEFT JOIN salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN solicitud s        ON s.id_solicitud = m.id_solicitud
          LEFT JOIN empleado e         ON e.id_empleado = COALESCE(sa.id_solicitante, s.id_empleado)
-         LEFT JOIN departamento d     ON d.id_departamento = e.id_departamento
+         LEFT JOIN puesto d     ON d.id_puesto = e.id_puesto
          LEFT JOIN sucursal sd        ON sd.id_sucursal = m.id_sucursal_destino
          LEFT JOIN sucursal se        ON se.id_sucursal = e.id_sucursal
         WHERE m.tipo = 'Salida'

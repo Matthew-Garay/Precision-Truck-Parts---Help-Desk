@@ -158,7 +158,7 @@ describe("API de la base de conocimiento", () => {
   test("el borrador solo lo ve el administrador", async () => {
     let r = await llamar(kb.crearArticulo, reqAdmin({ body: articulo({ titulo: "Borrador de VPN", contenido: "Instalar FortiClient", publicado: false }) }));
     assert.equal(r.statusCode, 201, JSON.stringify(r.body));
-    idBorrador = r.body.articulo.id_articulo;
+    idBorrador = r.body.articulo.id_documento;
     assert.equal(r.body.articulo.publicado, false);
     assert.equal(r.body.articulo.autor, "Admin Uno");
 
@@ -172,7 +172,7 @@ describe("API de la base de conocimiento", () => {
 
   test("publicar lo hace visible y buscable sin acentos", async () => {
     let r = await llamar(kb.crearArticulo, reqAdmin({ body: articulo() }));
-    idPublicado = r.body.articulo.id_articulo;
+    idPublicado = r.body.articulo.id_documento;
     r = await llamar(kb.buscarConocimiento, reqUsuario({ queryValidado: { q: "cartucho toner", tipo: "todos", limite: 30 } }));
     assert.equal(r.body.resultados[0].id, idPublicado);
     assert.equal(r.body.resultados[0].tipo, "articulo");
@@ -216,7 +216,7 @@ describe("API de la base de conocimiento", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kb-manuales-"));
     fs.writeFileSync(path.join(dir, "Manual_red.pdf"), pdfDePrueba(["Indice", "Reiniciar el modem del router"]));
     await pool.query(
-      "INSERT INTO manual (nombre, ruta_pdf, id_categoria) VALUES ('Manual de red', '/storage/Manuales/Manual_red.pdf', ?)", [CAT]);
+      "INSERT INTO documento (tipo, titulo, ruta_pdf, id_categoria) VALUES ('manual', 'Manual de red', '/storage/Manuales/Manual_red.pdf', ?)", [CAT]);
     try {
       assert.equal(await Conocimiento.indexarPendientes(dir), 1);
       assert.equal(await Conocimiento.indexarPendientes(dir), 0, "no se vuelve a extraer");
@@ -233,7 +233,7 @@ describe("API de la base de conocimiento", () => {
     assert.equal(r.statusCode, 200);
     r = await llamar(kb.obtenerArticulo, reqAdmin({ params: { id: String(idPublicado) } }));
     assert.equal(r.statusCode, 404);
-    const [[{ n }]] = await pool.query("SELECT COUNT(*) n FROM articulo_voto WHERE id_articulo = ?", [idPublicado]);
+    const [[{ n }]] = await pool.query("SELECT COUNT(*) n FROM documento_voto WHERE id_documento = ?", [idPublicado]);
     assert.equal(n, 0);
   });
 });

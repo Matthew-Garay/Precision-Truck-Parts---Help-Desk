@@ -101,7 +101,7 @@ export const listarManuales = async (_req, res) => {
       ...m,
       url:    `/storage/Manuales/${path.basename(m.ruta_pdf)}`,
       tamaño: await tamanoArchivo(m.ruta_pdf),
-      portada: await fs.promises.access(archivoPortada(m.id_manual)).then(() => urlPortada(m.id_manual), () => null),
+      portada: await fs.promises.access(archivoPortada(m.id_documento)).then(() => urlPortada(m.id_documento), () => null),
     })));
     res.json(result);
   } catch (err) {
@@ -127,7 +127,7 @@ export const subirManual = (req, res) => {
 
     try {
       const { rutaFinal, id } = await procesarArchivo(req.file, nombre, descripcion, idCat);
-      const manual = (await Manual.getAll()).find(m => m.id_manual === id);
+      const manual = (await Manual.getAll()).find(m => m.id_documento === id);
       indexarEnSegundoPlano();
       res.status(201).json({ ok: true, manual: { ...manual, url: urlPublica(rutaFinal) } });
     } catch (e) {

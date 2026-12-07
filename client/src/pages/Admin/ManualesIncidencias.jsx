@@ -80,7 +80,7 @@ function ModalForm({ T, categorias, manual, archivo, onClose, onGuardado }) {
     try {
       let r;
       if (esEdicion) {
-        r = await apiFetch(`/api/manuales/${manual.id_manual}`, {
+        r = await apiFetch(`/api/manuales/${manual.id_documento}`, {
           method: "PUT",
           body: { nombre: form.nombre.trim(), descripcion: form.descripcion.trim(), id_categoria: parseInt(form.id_categoria) },
         });
@@ -505,7 +505,7 @@ export default function ManualesAdmin({ T }) {
         apiFetch("/api/categorias?tipo=manual"),
       ]);
       const dm = await rM.json(); setManuales(Array.isArray(dm) ? dm : []);
-      if (Array.isArray(dm)) generarPortadasPendientes(dm, (id, portada) => setManuales(ms => ms.map(x => x.id_manual === id ? { ...x, portada } : x)));
+      if (Array.isArray(dm)) generarPortadasPendientes(dm, (id, portada) => setManuales(ms => ms.map(x => x.id_documento === id ? { ...x, portada } : x)));
       const dc = await rC.json(); setCategorias(Array.isArray(dc) ? dc : []);
     } catch { setManuales([]); }
     finally { setLoading(false); }
@@ -537,7 +537,7 @@ export default function ManualesAdmin({ T }) {
   const handleEliminar = useCallback(async () => {
     setLoadingElim(true);
     try {
-      const r = await apiFetch(`/api/manuales/${modalElim.id_manual}`, { method: "DELETE" });
+      const r = await apiFetch(`/api/manuales/${modalElim.id_documento}`, { method: "DELETE" });
       if (!r.ok) { const d = await r.json(); throw new Error(d.error); }
       setModalElim(null);
       showToast("ok", "Manual eliminado correctamente.");
@@ -761,7 +761,7 @@ export default function ManualesAdmin({ T }) {
         ) : vistaGrid ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 16 }}>
             {filtrados.map(m => (
-              <CardManual key={m.id_manual} m={m} T={T} onVer={handleVer} onEditar={setModalEditar} onEliminar={setModalElim} />
+              <CardManual key={m.id_documento} m={m} T={T} onVer={handleVer} onEditar={setModalEditar} onEliminar={setModalElim} />
             ))}
           </div>
         ) : (
@@ -782,7 +782,7 @@ export default function ManualesAdmin({ T }) {
               <span style={{ width: 140, flexShrink: 0 }} />
             </div>
             {filtrados.map(m => (
-              <CardManualFila key={m.id_manual} m={m} T={T} onVer={handleVer} onEditar={setModalEditar} onEliminar={setModalElim} />
+              <CardManualFila key={m.id_documento} m={m} T={T} onVer={handleVer} onEditar={setModalEditar} onEliminar={setModalElim} />
             ))}
           </div>
         )}

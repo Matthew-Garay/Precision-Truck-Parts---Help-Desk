@@ -414,7 +414,7 @@ export function SeccionEstadisticas({ T, tickets = [], solicitudes = [], metrica
   // Solo se reflejan las demás áreas. (Mismo criterio que Ticket.getMetricas
   // e HistorialIncidencias.) Se filtra por NOMBRE para ser robusto.
   const DEPTOS_SOPORTE = ["Soporte Técnico", "Auxiliar de Soporte Técnico"];
-  const noSoporte = x => !DEPTOS_SOPORTE.includes(x.nombre_departamento);
+  const noSoporte = x => !DEPTOS_SOPORTE.includes(x.nombre_puesto);
   const tk  = tickets.filter(noSoporte);
   const sol = solicitudes.filter(noSoporte);
 

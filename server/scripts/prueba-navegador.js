@@ -36,8 +36,8 @@ if (!ejecutable) { console.error("No se encontró Edge ni Chrome."); process.exi
 // ── Sesiones de prueba ───────────────────────────────────────────────────────
 const c = await mysql.createConnection({ host: process.env.DB_HOST, port: process.env.DB_PORT, user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME });
 const SQL_EMP = `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno, e.email, e.id_rol, e.token_version,
-                        d.nombre_departamento AS departamento, e.id_departamento, e.id_sucursal, s.nombre_sucursal
-                   FROM empleado e LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
+                        d.nombre_puesto AS departamento, e.id_puesto, e.id_sucursal, s.nombre_sucursal
+                   FROM empleado e LEFT JOIN puesto d ON d.id_puesto = e.id_puesto
                    LEFT JOIN sucursal s ON s.id_sucursal = e.id_sucursal
                   WHERE e.estatus = 'Activo' AND e.eliminado = 0 AND e.id_rol %s 1 ORDER BY e.id_empleado LIMIT 1`;
 const [[admin]] = await c.query(SQL_EMP.replace("%s", "="));
@@ -46,7 +46,7 @@ await c.end();
 const sesion = (e, rol) => ({
   token: jwt.sign({ id_empleado: e.id_empleado, id_rol: e.id_rol, ver: e.token_version }, process.env.JWT_SECRET, { expiresIn: "10m" }),
   usuario: { id_empleado: e.id_empleado, num_empleado: e.num_empleado, nombre: e.nombre, ap_paterno: e.ap_paterno, ap_materno: e.ap_materno,
-             email: e.email, id_rol: e.id_rol, rol, departamento: e.departamento, id_departamento: e.id_departamento,
+             email: e.email, id_rol: e.id_rol, rol, departamento: e.departamento, id_puesto: e.id_puesto,
              id_sucursal: e.id_sucursal, sucursal: e.nombre_sucursal, nombre_sucursal: e.nombre_sucursal },
 });
 

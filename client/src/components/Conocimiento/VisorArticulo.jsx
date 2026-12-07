@@ -6,7 +6,7 @@
  * "¿Te sirvió?". Si el usuario responde que no, se le ofrece crear un reporte.
  *
  * Props:
- *   id              id_articulo a mostrar
+ *   id              id_documento a mostrar
  *   T               tokens de tema
  *   onClose         cierra el panel
  *   onEditar        (opcional, admin) abre el editor con el artículo cargado
@@ -100,7 +100,7 @@ export default function VisorArticulo({ id, T, onClose, onEditar, onCrearReporte
   const votar = async (util) => {
     setVotando(true); setErrorVoto("");
     try {
-      const r = await apiFetch(`/api/conocimiento/articulos/${art.id_articulo}/voto`, { method: "POST", body: { util } });
+      const r = await apiFetch(`/api/conocimiento/articulos/${art.id_documento}/voto`, { method: "POST", body: { util } });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) setErrorVoto(textoError(d, r.status, "No se pudo guardar tu respuesta."));
       else setArt(a => ({ ...a, ...d }));

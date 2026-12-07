@@ -61,7 +61,7 @@ describe("eliminar empleado (físico o lógico según sus registros)", () => {
   test("con solicitud de insumos también se desactiva en lugar de borrarse", async () => {
     const id = await Empleado.crear({
       nombre: "Solicitante", ap_paterno: "Prueba", email: "solicitante@prueba.test",
-      password: "x", id_rol: 2, id_departamento: 2, id_sucursal: 2,
+      password: "x", id_rol: 2, id_puesto: 2, id_sucursal: 2,
     });
     await pool.query(
       "INSERT INTO solicitud (folio_solicitud, id_empleado) VALUES ('SOL-PRUEBA-1', ?)", [id]

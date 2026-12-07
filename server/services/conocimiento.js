@@ -1,10 +1,11 @@
 /**
  * conocimiento.js
  *
- * Acceso a datos de la base de conocimiento:
- *   - Artículos de texto (tabla articulo_conocimiento) y sus votos (articulo_voto).
- *   - Texto extraído de los manuales PDF (columna manual.contenido_texto).
- *   - Índice en memoria con todos los documentos ya preparados para el buscador
+ * Acceso a datos de la base de conocimiento. Artículos y manuales PDF viven en
+ * la tabla `documento` (tipo = 'articulo' | 'manual'); los votos en `documento_voto`.
+ *   - Artículos de texto (Markdown) y sus votos.
+ *   - Texto extraído de los manuales PDF (documento.contenido, con tipo 'manual').
+ *   - Índice en memoria con todos los documentos preparados para el buscador
  *     (se arma una vez y se invalida en cada alta, edición o baja).
  *   - Cola de extracción de texto de los PDF (uno a la vez, en segundo plano).
  *
@@ -27,19 +28,20 @@ const TTL_INDICE = 10 * 60 * 1000;
 
 const invalidar = () => { cache.del(CLAVE_INDICE); cache.del("manual:all"); };
 
-/** Campos de la lista (sin el cuerpo, que puede ser grande). */
+/** Campos de la lista de artículos (sin el cuerpo, que puede ser grande). */
 const SELECT_ARTICULO = `
-  SELECT a.id_articulo, a.titulo, a.resumen, a.etiquetas, a.id_categoria,
+  SELECT a.id_documento, a.titulo, a.resumen, a.etiquetas, a.id_categoria,
          c.nombre_categoria, a.publicado, a.vistas, a.fecha_creacion, a.fecha_cambio,
          a.creado_por, a.editado_por,
          TRIM(CONCAT_WS(' ', ec.nombre, ec.ap_paterno)) AS autor,
          TRIM(CONCAT_WS(' ', ee.nombre, ee.ap_paterno)) AS editor,
-         (SELECT COUNT(*) FROM articulo_voto v WHERE v.id_articulo = a.id_articulo AND v.util = 1) AS votos_util,
-         (SELECT COUNT(*) FROM articulo_voto v WHERE v.id_articulo = a.id_articulo AND v.util = 0) AS votos_no_util
-  FROM articulo_conocimiento a
+         (SELECT COUNT(*) FROM documento_voto v WHERE v.id_documento = a.id_documento AND v.util = 1) AS votos_util,
+         (SELECT COUNT(*) FROM documento_voto v WHERE v.id_documento = a.id_documento AND v.util = 0) AS votos_no_util
+  FROM documento a
   LEFT JOIN categoria c ON c.id_categoria = a.id_categoria
   LEFT JOIN empleado ec ON ec.id_empleado = a.creado_por
-  LEFT JOIN empleado ee ON ee.id_empleado = a.editado_por`;
+  LEFT JOIN empleado ee ON ee.id_empleado = a.editado_por
+  WHERE a.tipo = 'articulo'`;
 
 const aBool = (r) => r && ({ ...r, publicado: !!r.publicado, votos_util: Number(r.votos_util), votos_no_util: Number(r.votos_no_util) });
 
@@ -54,7 +56,7 @@ const Conocimiento = {
 
   listarArticulos: async ({ incluirBorradores = false } = {}) => {
     const [rows] = await pool.query(
-      `${SELECT_ARTICULO} ${incluirBorradores ? "" : "WHERE a.publicado = 1"} ORDER BY a.fecha_cambio DESC`
+      `${SELECT_ARTICULO} ${incluirBorradores ? "" : "AND a.publicado = 1"} ORDER BY a.fecha_cambio DESC`
     );
     return rows.map(aBool);
   },
@@ -63,9 +65,9 @@ const Conocimiento = {
   getArticulo: async (id, idEmpleado = null) => {
     const [[row]] = await pool.query(
       `SELECT x.*, art.contenido,
-              (SELECT util FROM articulo_voto v WHERE v.id_articulo = x.id_articulo AND v.id_empleado = ?) AS mi_voto
-       FROM (${SELECT_ARTICULO} WHERE a.id_articulo = ?) x
-       JOIN articulo_conocimiento art ON art.id_articulo = x.id_articulo`,
+              (SELECT util FROM documento_voto v WHERE v.id_documento = x.id_documento AND v.id_empleado = ?) AS mi_voto
+       FROM (${SELECT_ARTICULO} AND a.id_documento = ?) x
+       JOIN documento art ON art.id_documento = x.id_documento`,
       [idEmpleado, id]
     );
     if (!row) return null;
@@ -74,9 +76,9 @@ const Conocimiento = {
 
   crearArticulo: async ({ titulo, resumen, contenido, etiquetas, id_categoria, publicado }, idEmpleado) => {
     const [r] = await pool.query(
-      `INSERT INTO articulo_conocimiento
-         (titulo, resumen, contenido, etiquetas, id_categoria, publicado, creado_por, editado_por)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO documento
+         (tipo, titulo, resumen, contenido, etiquetas, id_categoria, publicado, creado_por, editado_por)
+       VALUES ('articulo', ?, ?, ?, ?, ?, ?, ?, ?)`,
       [titulo, resumen ?? null, contenido, etiquetas ?? null, id_categoria, publicado ? 1 : 0, idEmpleado, idEmpleado]
     );
     invalidar();
@@ -85,10 +87,10 @@ const Conocimiento = {
 
   actualizarArticulo: async (id, { titulo, resumen, contenido, etiquetas, id_categoria, publicado }, idEmpleado) => {
     const [r] = await pool.query(
-      `UPDATE articulo_conocimiento
+      `UPDATE documento
        SET titulo = ?, resumen = ?, contenido = ?, etiquetas = ?, id_categoria = ?,
            publicado = ?, editado_por = ?, fecha_cambio = NOW()
-       WHERE id_articulo = ?`,
+       WHERE id_documento = ? AND tipo = 'articulo'`,
       [titulo, resumen ?? null, contenido, etiquetas ?? null, id_categoria, publicado ? 1 : 0, idEmpleado, id]
     );
     invalidar();
@@ -96,25 +98,25 @@ const Conocimiento = {
   },
 
   eliminarArticulo: async (id) => {
-    const [r] = await pool.query(`DELETE FROM articulo_conocimiento WHERE id_articulo = ?`, [id]);
+    const [r] = await pool.query(`DELETE FROM documento WHERE id_documento = ? AND tipo = 'articulo'`, [id]);
     invalidar();
     return r.affectedRows > 0;
   },
 
   sumarVista: async (id) => {
-    await pool.query(`UPDATE articulo_conocimiento SET vistas = vistas + 1 WHERE id_articulo = ?`, [id]);
+    await pool.query(`UPDATE documento SET vistas = vistas + 1 WHERE id_documento = ? AND tipo = 'articulo'`, [id]);
   },
 
   /** Registra (o cambia) el voto del empleado y devuelve los totales. */
   votar: async (id, idEmpleado, util) => {
     await pool.query(
-      `INSERT INTO articulo_voto (id_articulo, id_empleado, util) VALUES (?, ?, ?)
+      `INSERT INTO documento_voto (id_documento, id_empleado, util) VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE util = VALUES(util), fecha = NOW()`,
       [id, idEmpleado, util ? 1 : 0]
     );
     const [[t]] = await pool.query(
       `SELECT COALESCE(SUM(util = 1), 0) AS votos_util, COALESCE(SUM(util = 0), 0) AS votos_no_util
-       FROM articulo_voto WHERE id_articulo = ?`,
+       FROM documento_voto WHERE id_documento = ?`,
       [id]
     );
     return { votos_util: Number(t.votos_util), votos_no_util: Number(t.votos_no_util), mi_voto: !!util };
@@ -130,14 +132,16 @@ const Conocimiento = {
     const hit = cache.get(CLAVE_INDICE);
     if (hit) return hit;
     const [arts] = await pool.query(
-      `SELECT a.id_articulo AS id, a.titulo, a.resumen, a.etiquetas, a.contenido AS cuerpo,
+      `SELECT a.id_documento AS id, a.titulo, a.resumen, a.etiquetas, a.contenido AS cuerpo,
               a.id_categoria, c.nombre_categoria, a.publicado, a.vistas, a.fecha_cambio
-       FROM articulo_conocimiento a LEFT JOIN categoria c ON c.id_categoria = a.id_categoria`
+       FROM documento a LEFT JOIN categoria c ON c.id_categoria = a.id_categoria
+       WHERE a.tipo = 'articulo'`
     );
     const [pdfs] = await pool.query(
-      `SELECT m.id_manual AS id, m.nombre AS titulo, m.descripcion AS resumen, m.contenido_texto AS cuerpo,
+      `SELECT m.id_documento AS id, m.titulo AS titulo, m.resumen AS resumen, m.contenido AS cuerpo,
               m.ruta_pdf, m.id_categoria, c.nombre_categoria, m.fecha_cambio
-       FROM manual m LEFT JOIN categoria c ON c.id_categoria = m.id_categoria`
+       FROM documento m LEFT JOIN categoria c ON c.id_categoria = m.id_categoria
+       WHERE m.tipo = 'manual'`
     );
     const docs = [
       ...arts.map(a => prepararDocumento({ ...a, tipo: "articulo", publicado: !!a.publicado, etiquetas: a.etiquetas ?? "" })),
@@ -159,7 +163,7 @@ const Conocimiento = {
   /** Marca un manual para volver a extraer su texto (al reemplazar el PDF). */
   marcarManualPendiente: async (idManual) => {
     await pool.query(
-      `UPDATE manual SET contenido_texto = NULL, fecha_cambio = fecha_cambio WHERE id_manual = ?`,
+      `UPDATE documento SET contenido = NULL, fecha_cambio = fecha_cambio WHERE id_documento = ? AND tipo = 'manual'`,
       [idManual]
     );
     invalidar();
@@ -181,20 +185,22 @@ const Conocimiento = {
       do {
         pendienteOtraVez = false;
         const [rows] = await pool.query(
-          `SELECT id_manual, ruta_pdf FROM manual WHERE contenido_texto IS NULL ORDER BY id_manual`
+          `SELECT id_documento, ruta_pdf FROM documento
+           WHERE tipo = 'manual' AND contenido IS NULL ORDER BY id_documento`
         );
-        for (const { id_manual, ruta_pdf } of rows) {
+        for (const { id_documento, ruta_pdf } of rows) {
           let texto = "";
           try {
             texto = await extraerTextoPdf(path.join(MANUALES_DIR, path.basename(ruta_pdf)));
           } catch (e) {
             // PDF dañado o inexistente: se guarda vacío para no reintentar sin fin.
-            console.warn(`[conocimiento] No se pudo leer el PDF del manual ${id_manual}: ${e.message}`);
+            console.warn(`[conocimiento] No se pudo leer el PDF del manual ${id_documento}: ${e.message}`);
           }
           // fecha_cambio = fecha_cambio: indexar no cuenta como modificar el manual.
           await pool.query(
-            `UPDATE manual SET contenido_texto = ?, fecha_cambio = fecha_cambio WHERE id_manual = ? AND contenido_texto IS NULL`,
-            [texto, id_manual]
+            `UPDATE documento SET contenido = ?, fecha_cambio = fecha_cambio
+             WHERE id_documento = ? AND tipo = 'manual' AND contenido IS NULL`,
+            [texto, id_documento]
           );
           hechos++;
         }

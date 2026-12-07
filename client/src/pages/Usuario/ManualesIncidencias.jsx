@@ -483,7 +483,7 @@ export default function ManualesIncidencias({ T }) {
             gap: 16,
           }}>
             {filtrados.map((m, i) => (
-              <CardManual key={m.id_manual ?? i} m={m} T={T} onVer={setDrawer} />
+              <CardManual key={m.id_documento ?? i} m={m} T={T} onVer={setDrawer} />
             ))}
           </div>
         )}

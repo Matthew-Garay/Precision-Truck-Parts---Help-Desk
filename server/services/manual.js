@@ -1,41 +1,28 @@
 /**
  * manual.js
  *
- * Modelo que encapsula todas las operaciones sobre la tabla "manual".
- * Un manual es un archivo PDF tecnico que los administradores suben al sistema
- * y los empleados pueden consultar desde la seccion de manuales.
+ * Modelo de los manuales PDF técnicos. Viven en la tabla `documento` con
+ * tipo = 'manual' (junto a los artículos; ver conocimiento.js).
+ * Los administradores los suben y los empleados los consultan desde Manuales.
  *
- * Metodos:
+ * Métodos:
  *
  *   getAll()
- *     Retorna todos los manuales ordenados del mas reciente al mas antiguo.
- *     Incluye el nombre de la categoria con JOIN a la tabla categoria.
- *     Campos retornados: id_manual, nombre, descripcion, fecha_subida,
- *     fecha_cambio, ruta_pdf, id_categoria, nombre_categoria.
+ *     Manuales del más reciente al más antiguo, con el nombre de su categoría.
+ *     Campos: id_documento, nombre, descripcion, fecha_subida, fecha_cambio,
+ *     ruta_pdf, id_categoria, nombre_categoria.
  *
  *   crear({ nombre, descripcion, ruta_pdf, id_categoria })
- *     Inserta un nuevo registro de manual en la base de datos.
- *     La ruta_pdf es la ruta relativa al directorio storage (ej. /storage/Manuales/archivo.pdf).
- *     Retorna el id del registro insertado (insertId).
+ *     Inserta un manual. ruta_pdf es relativa a storage (ej. /storage/Manuales/x.pdf).
+ *     Retorna el id insertado.
  *
- *   actualizar(id_manual, { nombre, descripcion, id_categoria })
- *     Actualiza los metadatos del manual: nombre, descripcion y categoria.
- *     No modifica el archivo PDF en disco, solo el registro en base de datos.
- *     Retorna true si se actualizo al menos un registro, false si no existe.
+ *   actualizar(id, { nombre, descripcion, id_categoria })
+ *     Cambia nombre, descripción y categoría. No toca el archivo en disco.
+ *     Retorna true si existía.
  *
- *   getRuta(id_manual)
- *     Retorna solo la ruta_pdf del manual indicado.
- *     Se usa antes de eliminar el manual para saber que archivo borrar del disco.
- *     Retorna null si el manual no existe.
- *
- *   actualizarFechaCambio(id_manual)
- *     Actualiza el campo fecha_cambio al momento actual (NOW()).
- *     Se llama cuando se reemplaza el archivo PDF de un manual existente.
- *
- *   eliminar(id_manual)
- *     Elimina el registro del manual de la base de datos.
- *     No elimina el archivo del disco; eso lo hace el controlador de rutas.
- *     Retorna true si se elimino al menos un registro, false si no existe.
+ *   getRuta(id)           ruta_pdf del manual, o null.
+ *   actualizarFechaCambio(id)
+ *   eliminar(id)          Borra el registro (el archivo lo borra el controlador). Retorna true si existía.
  *
  * @module server/services/manual
  * @requires ../config/db.js
@@ -46,64 +33,67 @@ import pool from '../config/db.js';
 import { cache } from '../config/cache.js';
 
 const TTL_MANUAL = 5 * 60 * 1000; // 5 minutos
+const CLAVE_LISTA = "manual:all";
 
 const Manual = {
 
   getAll: async () => {
-    const hit = cache.get("manual:all");
+    const hit = cache.get(CLAVE_LISTA);
     if (hit) return hit;
     const [rows] = await pool.query(
-      `SELECT m.id_manual, m.nombre, m.descripcion, m.fecha_subida,
-              m.fecha_cambio, m.ruta_pdf, m.id_categoria, c.nombre_categoria
-       FROM manual m
-       LEFT JOIN categoria c ON m.id_categoria = c.id_categoria
-       ORDER BY m.fecha_subida DESC`
+      `SELECT d.id_documento, d.titulo AS nombre, d.resumen AS descripcion,
+              d.fecha_creacion AS fecha_subida, d.fecha_cambio, d.ruta_pdf,
+              d.id_categoria, c.nombre_categoria
+       FROM documento d
+       LEFT JOIN categoria c ON d.id_categoria = c.id_categoria
+       WHERE d.tipo = 'manual'
+       ORDER BY d.fecha_creacion DESC`
     );
-    cache.set("manual:all", rows, TTL_MANUAL);
+    cache.set(CLAVE_LISTA, rows, TTL_MANUAL);
     return rows;
   },
 
   crear: async ({ nombre, descripcion, ruta_pdf, id_categoria }) => {
     const [result] = await pool.query(
-      `INSERT INTO manual (nombre, descripcion, ruta_pdf, id_categoria)
-       VALUES (?, ?, ?, ?)`,
+      `INSERT INTO documento (tipo, titulo, resumen, ruta_pdf, id_categoria, publicado)
+       VALUES ('manual', ?, ?, ?, ?, 1)`,
       [nombre, descripcion || null, ruta_pdf, id_categoria]
     );
-    cache.del("manual:all");
+    cache.del(CLAVE_LISTA);
     return result.insertId;
   },
 
-  actualizar: async (id_manual, { nombre, descripcion, id_categoria }) => {
+  actualizar: async (id_documento, { nombre, descripcion, id_categoria }) => {
     const [result] = await pool.query(
-      `UPDATE manual SET nombre = ?, descripcion = ?, id_categoria = ?
-       WHERE id_manual = ?`,
-      [nombre, descripcion || null, id_categoria, id_manual]
+      `UPDATE documento SET titulo = ?, resumen = ?, id_categoria = ?, fecha_cambio = NOW()
+       WHERE id_documento = ? AND tipo = 'manual'`,
+      [nombre, descripcion || null, id_categoria, id_documento]
     );
-    cache.del("manual:all");
+    cache.del(CLAVE_LISTA);
     return result.affectedRows > 0;
   },
 
-  getRuta: async (id_manual) => {
+  getRuta: async (id_documento) => {
     const [[row]] = await pool.query(
-      `SELECT ruta_pdf FROM manual WHERE id_manual = ? LIMIT 1`,
-      [id_manual]
+      `SELECT ruta_pdf FROM documento WHERE id_documento = ? AND tipo = 'manual' LIMIT 1`,
+      [id_documento]
     );
     return row?.ruta_pdf || null;
   },
 
-  actualizarFechaCambio: async (id_manual) => {
+  actualizarFechaCambio: async (id_documento) => {
     await pool.query(
-      `UPDATE manual SET fecha_cambio = NOW() WHERE id_manual = ?`,
-      [id_manual]
+      `UPDATE documento SET fecha_cambio = NOW() WHERE id_documento = ? AND tipo = 'manual'`,
+      [id_documento]
     );
   },
 
-  eliminar: async (id_manual) => {
+  eliminar: async (id_documento) => {
     const [result] = await pool.query(
-      `DELETE FROM manual WHERE id_manual = ?`,
-      [id_manual]
+      `DELETE FROM documento WHERE id_documento = ? AND tipo = 'manual'`,
+      [id_documento]
     );
-    cache.del("manual:all");
+    cache.del(CLAVE_LISTA);
     return result.affectedRows > 0;
   },
 };

@@ -9,7 +9,7 @@ import { prepararBD, cerrarBD, respuesta, reqAdmin } from "./_bd-prueba.js";
 
 let auth, reset, schemas;
 const llamar = async (fn, req) => { const res = respuesta(); await fn(reqAdmin(req), res); return res; };
-const base = { nombre: "Persona", ap_paterno: "Nueva", id_rol: 2, id_departamento: 1 };
+const base = { nombre: "Persona", ap_paterno: "Nueva", id_rol: 2, id_puesto: 1 };
 
 describe("alta de empleado con acceso por correo", () => {
   before(async () => {

@@ -132,14 +132,14 @@ const Solicitud = {
     const [rows] = await pool.query(
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno),'[Empleado eliminado]') AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               su.nombre_sucursal,
               GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres,
               SUM(si.cantidad) AS total_piezas,
               COUNT(si.id_solicitud_insumo) AS total_insumos
        FROM solicitud s
        LEFT JOIN empleado e          ON s.id_empleado    = e.id_empleado
-       LEFT JOIN departamento d      ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d      ON e.id_puesto = d.id_puesto
        LEFT JOIN sucursal su         ON e.id_sucursal    = su.id_sucursal
        LEFT JOIN solicitud_insumo si ON s.id_solicitud   = si.id_solicitud
        LEFT JOIN insumo i            ON si.id_insumo     = i.id_insumo
@@ -163,12 +163,12 @@ const Solicitud = {
               sd.nombre_sucursal AS nombre_sucursal_destino,
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
               e.id_sucursal AS id_sucursal_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               su.nombre_sucursal,
               di.nombre_direccion AS direccion
        FROM solicitud s
        LEFT JOIN empleado e     ON s.id_empleado          = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento      = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto      = d.id_puesto
        LEFT JOIN sucursal su    ON e.id_sucursal          = su.id_sucursal
        LEFT JOIN direccion di   ON e.id_direccion         = di.id_direccion
        LEFT JOIN sucursal so    ON s.id_sucursal_origen   = so.id_sucursal
@@ -246,7 +246,7 @@ const Solicitud = {
     if (prioridad)            { where.push("s.prioridad = ?");                                                                                              params.push(prioridad); }
     if (empleado)             { where.push(`(${NOMBRE_EMP} LIKE ?)`);                                                       params.push(`%${String(empleado).replace(/\s+/g, ' ').trim()}%`); }
     if (busqueda)             { where.push(`(${NOMBRE_EMP} LIKE ? OR s.folio_solicitud LIKE ?)`);                           params.push(`%${busqueda}%`, `%${busqueda}%`); }
-    if (area)                 { where.push("d.nombre_departamento = ?");                                                                                    params.push(area); }
+    if (area)                 { where.push("d.nombre_puesto = ?");                                                                                    params.push(area); }
     if (sucursal)             { where.push("su.nombre_sucursal = ?");                                                                                       params.push(sucursal); }
     if (fecha_inicio) { where.push("DATE(s.fecha) >= ?"); params.push(fecha_inicio); }
     if (fecha_fin)    { where.push("DATE(s.fecha) <= ?"); params.push(fecha_fin); }
@@ -256,7 +256,7 @@ const Solicitud = {
       `SELECT COUNT(DISTINCT s.id_solicitud) AS total
        FROM solicitud s
        LEFT JOIN empleado e     ON s.id_empleado      = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento  = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto  = d.id_puesto
        LEFT JOIN sucursal su    ON e.id_sucursal      = su.id_sucursal
        ${whereSQL}`,
       params
@@ -264,7 +264,7 @@ const Solicitud = {
     const [rows] = await pool.query(
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               su.nombre_sucursal,
               di.nombre_direccion AS direccion,
               COUNT(si.id_solicitud_insumo) AS total_insumos,
@@ -274,7 +274,7 @@ const Solicitud = {
               GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres
        FROM solicitud s
        LEFT JOIN empleado e     ON s.id_empleado      = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento  = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto  = d.id_puesto
        LEFT JOIN sucursal su    ON e.id_sucursal      = su.id_sucursal
        LEFT JOIN direccion di   ON e.id_direccion     = di.id_direccion
        LEFT JOIN solicitud_insumo si ON s.id_solicitud     = si.id_solicitud
@@ -413,13 +413,13 @@ const Solicitud = {
     const [rows] = await pool.query(
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
               IFNULL(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')),'[Empleado eliminado]') AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               di.nombre_direccion AS direccion,
               COUNT(si.id_solicitud_insumo) AS total_insumos,
               GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres
        FROM solicitud s
        LEFT JOIN empleado e     ON s.id_empleado     = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        LEFT JOIN solicitud_insumo si ON s.id_solicitud = si.id_solicitud
        LEFT JOIN insumo i            ON si.id_insumo   = i.id_insumo
@@ -442,7 +442,7 @@ const Solicitud = {
     const [rows] = await pool.query(
       `SELECT s.id_solicitud, s.folio_solicitud, s.fecha, s.estatus, s.prioridad,
               TRIM(CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,''))) AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               di.nombre_direccion AS direccion,
               su.nombre_sucursal,
               so.nombre_sucursal AS nombre_sucursal_origen,
@@ -453,7 +453,7 @@ const Solicitud = {
               GROUP_CONCAT(CONCAT(i.nombre,'|',si.cantidad,'|',IFNULL(si.aprobado,1),'|',IFNULL(i.imagen_url,'')) ORDER BY i.nombre SEPARATOR ';;') AS items_detalle
        FROM solicitud s
        JOIN empleado e          ON s.id_empleado     = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
        LEFT JOIN sucursal su    ON e.id_sucursal     = su.id_sucursal
        LEFT JOIN sucursal so    ON s.id_sucursal_origen  = so.id_sucursal

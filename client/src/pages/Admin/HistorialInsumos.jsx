@@ -136,7 +136,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
         const DEPTOS_SOPORTE = ["Soporte Técnico", "Auxiliar de Soporte Técnico"];
         const conteo = {};
         for (const s of combo) {
-          const a = s.es_salida ? s.puesto : s.nombre_departamento;
+          const a = s.es_salida ? s.puesto : s.nombre_puesto;
           if (!a || a === "Salida manual" || a.startsWith("Registró:") || DEPTOS_SOPORTE.includes(a)) continue;
           conteo[a] = (conteo[a] || 0) + 1;
         }
@@ -201,7 +201,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
 
         setOptsCache({
           usuarios:   uniq(nombres.length ? nombres : lista.map(s => s.nombre_empleado)),
-          areas:      uniq(areasCat.length ? areasCat.map(a => a.nombre_departamento) : lista.map(s => s.nombre_departamento)),
+          areas:      uniq(areasCat.length ? areasCat.map(a => a.nombre_puesto) : lista.map(s => s.nombre_puesto)),
           sucursales: uniq(sucsCat.length ? sucsCat.map(s => s.nombre_sucursal) : lista.map(s => s.nombre_sucursal)),
         });
       } catch {
@@ -261,7 +261,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
           nombre_empleado: s.entrega || s.nombre_empleado || "",
           // Las salidas manuales no tienen área: se deja vacío para que
           // no contamine el ranking "Top Puestos" ni reportes.
-          nombre_departamento: "",
+          nombre_puesto: "",
           direccion: s.direccion || "",
           nombre_sucursal: s.nombre_sucursal || destino || s.destino || "",
           nombre_sucursal_origen: origen || null,
@@ -545,7 +545,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
                             <span className="w-2 h-2 rounded-full" style={{ background: PCOLOR[s.prioridad] || "#94a3b8" }} />
                             <span style={{ color: PCOLOR[s.prioridad] || T.textMuted }}>{s.prioridad}</span>
                           </span>
-                          <span className="text-[calc(10px+var(--fs-boost))]" style={{ color: T.textFaint }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="text-[calc(10px+var(--fs-boost))]" style={{ color: T.textFaint }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_puesto || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </div>
                         <div className="flex items-center justify-between pt-1" style={{ borderTop: `1px solid ${T.border}` }}>
                           <span className="text-[calc(9px+var(--fs-boost))]" style={{ color: T.textFaint }}>{fmt(s.fecha)}</span>
@@ -607,7 +607,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
                         </td>
                         <td className="px-2 py-1.5" style={{ maxWidth: "160px" }}>
                           <span className="block truncate text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color: T.text }}>{s.nombre_empleado || "-"}</span>
-                          <span className="block text-[calc(9px+var(--fs-boost))] truncate" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="block text-[calc(9px+var(--fs-boost))] truncate" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_puesto || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </td>
                         <td className="px-2 py-1.5">
                           <span className="flex items-center gap-1 mt-0.5">
@@ -686,7 +686,7 @@ export default function HistorialInsumos({ T, versionInventario = 0 }) {
                         </td>
                         <td className="px-2 py-1.5">
                           <span className="block text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color: T.text }}>{s.nombre_empleado || "-"}</span>
-                          <span className="block text-[calc(9px+var(--fs-boost))]" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_departamento || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
+                          <span className="block text-[calc(9px+var(--fs-boost))]" style={{ color: T.textMuted }}>{s.direccion ? `${s.direccion} · ` : ""}{s.nombre_puesto || (s.es_salida && s.registrado_por ? `Registró: ${s.registrado_por}` : "—")}</span>
                         </td>
                         <td className="px-2 py-1.5 text-[calc(10px+var(--fs-boost))]" style={{ color: T.textMuted }}>{s.nombre_sucursal || "-"}</td>
                         <td className="px-2 py-1.5">

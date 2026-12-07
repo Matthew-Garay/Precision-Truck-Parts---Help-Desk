@@ -158,13 +158,13 @@ export const getTicketByFolio = async (req, res) => {
     const [rows] = await pool.query(
       `SELECT t.*,
               CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')) AS nombre_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               c.nombre_categoria,
               s.nombre_sucursal,
               TRIM(CONCAT(tec.nombre,' ',tec.ap_paterno,IF(tec.ap_materno IS NOT NULL AND tec.ap_materno != '',CONCAT(' ',tec.ap_materno),''))) AS resuelto_por
        FROM ticket t
        JOIN empleado e      ON t.id_empleado    = e.id_empleado
-       JOIN departamento d  ON e.id_departamento = d.id_departamento
+       JOIN puesto d  ON e.id_puesto = d.id_puesto
        JOIN categoria c     ON t.id_categoria   = c.id_categoria
        LEFT JOIN sucursal s  ON e.id_sucursal    = s.id_sucursal
        LEFT JOIN empleado tec ON tec.id_empleado = t.id_tecnico
@@ -249,7 +249,7 @@ export const crearTicket = async (req, res) => {
         prioridad,
         id_empleado:     parseInt(id_empleado),
         nombre_empleado: emp.nombre_empleado,
-        departamento:    emp.nombre_departamento,
+        departamento:    emp.nombre_puesto,
       });
     } catch (emitErr) { console.error("[emit ticket:nuevo]", emitErr.message); }
   } catch (err) {

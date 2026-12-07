@@ -128,7 +128,7 @@ export default function ConfiguracionPerfilShared({ T, usuario, onUsuarioActuali
         .then(emp => {
           if (!emp?.id_empleado) return;
           setPerfil(prev => {
-            const next = { ...prev, num_empleado: emp.num_empleado, nombre: emp.nombre, ap_paterno: emp.ap_paterno, ap_materno: emp.ap_materno || "", email: emp.email, departamento: emp.nombre_departamento, nombre_sucursal: emp.nombre_sucursal || null, nombre_direccion: emp.nombre_direccion || null };
+            const next = { ...prev, num_empleado: emp.num_empleado, nombre: emp.nombre, ap_paterno: emp.ap_paterno, ap_materno: emp.ap_materno || "", email: emp.email, departamento: emp.nombre_puesto, nombre_sucursal: emp.nombre_sucursal || null, nombre_direccion: emp.nombre_direccion || null };
             if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
             setNombre(emp.nombre       || "");
             setApPaterno(emp.ap_paterno || "");

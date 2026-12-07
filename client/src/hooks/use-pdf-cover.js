@@ -44,23 +44,23 @@ const enCurso = new Set();
 
 /**
  * Genera y sube las portadas que faltan. Secuencial, sin bloquear la pantalla.
- * alGenerar(id_manual, url) se llama por cada portada subida con éxito.
+ * alGenerar(id_documento, url) se llama por cada portada subida con éxito.
  */
 export async function generarPortadasPendientes(manuales, alGenerar) {
   for (const m of manuales) {
-    if (m.portada || !m.url || enCurso.has(m.id_manual)) continue;
-    enCurso.add(m.id_manual);
+    if (m.portada || !m.url || enCurso.has(m.id_documento)) continue;
+    enCurso.add(m.id_documento);
     try {
       const blob = await renderPortada(urlProtegido(m.url));
-      const r = await apiUploadBinario(`/api/manuales/${m.id_manual}/portada`, blob);
+      const r = await apiUploadBinario(`/api/manuales/${m.id_documento}/portada`, blob);
       if (r.ok) {
         const d = await r.json();
-        alGenerar(m.id_manual, d.portada);
+        alGenerar(m.id_documento, d.portada);
       }
     } catch {
       /* PDF ilegible o sin conexión: la tarjeta muestra su nombre y se reintenta al recargar */
     } finally {
-      enCurso.delete(m.id_manual);
+      enCurso.delete(m.id_documento);
     }
   }
 }

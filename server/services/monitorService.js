@@ -247,10 +247,10 @@ async function operacion() {
   );
   const [porDepto] = await pool.query(
     `SELECT nombre, COUNT(*) AS total FROM (
-       SELECT COALESCE(d.nombre_departamento, 'Sin departamento') AS nombre
+       SELECT COALESCE(d.nombre_puesto, 'Sin departamento') AS nombre
          FROM ticket t
          JOIN empleado e ON e.id_empleado = t.id_empleado
-         LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
+         LEFT JOIN puesto d ON d.id_puesto = e.id_puesto
         WHERE t.estatus = 'En proceso'
      ) x GROUP BY nombre ORDER BY total DESC LIMIT 12`
   );
@@ -472,9 +472,9 @@ export async function conectadosAhora() {
   const filas = agruparSockets(socketsVivos());
   if (!filas.length) return [];
   const [rows] = await pool.query(
-    `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.rol AS nombre_rol, d.nombre_departamento, s.nombre_sucursal
+    `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.rol AS nombre_rol, d.nombre_puesto, s.nombre_sucursal
        FROM empleado e
-       LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
+       LEFT JOIN puesto d ON d.id_puesto = e.id_puesto
        LEFT JOIN sucursal s     ON s.id_sucursal     = e.id_sucursal
       WHERE e.id_empleado IN (?)`, [filas.map(f => f.id_empleado)]);
   const datos = new Map(rows.map(r => [r.id_empleado, r]));
@@ -487,7 +487,7 @@ export async function conectadosAhora() {
         id_empleado: f.id_empleado,
         nombre: `${r.nombre} ${r.ap_paterno}`.trim(),
         rol: r.nombre_rol === "Administrador" ? "Administrador" : "Usuario",
-        departamento: r.nombre_departamento ?? null,
+        departamento: r.nombre_puesto ?? null,
         sucursal: r.nombre_sucursal ?? null,
         ips: f.ips,
         agente: f.agente,

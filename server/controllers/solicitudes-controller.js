@@ -164,7 +164,7 @@ export const crearSolicitud = async (req, res) => {
         prioridad,
         total_insumos:   insumos.length,
         nombre_empleado: emp.nombre_empleado,
-        departamento:    emp.nombre_departamento,
+        departamento:    emp.nombre_puesto,
       });
     } catch (emitErr) { console.error("[emit solicitud:nueva]", emitErr.message); }
     res.status(201).json({ ok: true, ...result });
@@ -656,11 +656,11 @@ export const actualizarEstatusSolicitud = async (req, res) => {
       `SELECT s.id_empleado, s.folio_solicitud,
               CONCAT(e.nombre,' ',e.ap_paterno) AS nombre_empleado,
               e.email AS email_empleado,
-              d.nombre_departamento,
+              d.nombre_puesto,
               GROUP_CONCAT(i.nombre ORDER BY i.nombre SEPARATOR ', ') AS insumos_nombres
        FROM solicitud s
        JOIN empleado e ON s.id_empleado = e.id_empleado
-       LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
+       LEFT JOIN puesto d ON e.id_puesto = d.id_puesto
        LEFT JOIN solicitud_insumo si ON s.id_solicitud = si.id_solicitud
        LEFT JOIN insumo i ON si.id_insumo = i.id_insumo
        WHERE s.id_solicitud = ?
@@ -674,7 +674,7 @@ export const actualizarEstatusSolicitud = async (req, res) => {
         getIO().to("admins").emit("solicitud:actualizada", {
           ...payload,
           nombre_empleado: sol.nombre_empleado,
-          departamento:    sol.nombre_departamento,
+          departamento:    sol.nombre_puesto,
         });
       } catch (emitErr) { console.error("[emit solicitud:actualizada]", emitErr.message); }
 

@@ -240,7 +240,7 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
       onSaved?.(d, {
         items,
         solicitante: nombreSolicitante || "",
-        solicitante_puesto:   (empSel?.nombre_departamento || empSel?.nombre_rol || "").trim(),
+        solicitante_puesto:   (empSel?.nombre_puesto || empSel?.nombre_rol || "").trim(),
         solicitante_sucursal: (empSel?.nombre_sucursal || "").trim(),
         solicitante_direccion: (empSel?.nombre_direccion || "").trim(),
         solicitante_num:      (empSel?.num_empleado || "").trim(),
@@ -543,7 +543,7 @@ function ModalBusquedaPersona({ empleados = [], sucursales = [], isDark = false,
   const puestos = useMemo(() => {
     const set = new Set();
     for (const e of empleados) {
-      const p = (e.nombre_rol || e.nombre_departamento || "").trim();
+      const p = (e.nombre_rol || e.nombre_puesto || "").trim();
       if (p) set.add(p);
     }
     return [...set].sort((a, b) => a.localeCompare(b, "es"));
@@ -554,10 +554,10 @@ function ModalBusquedaPersona({ empleados = [], sucursales = [], isDark = false,
     const term = q.trim().toLowerCase();
     return empleados.filter(e => {
       if (fSucursal && String(e.id_sucursal ?? "") !== String(fSucursal)) return false;
-      if (fPuesto && (e.nombre_rol || e.nombre_departamento || "").trim() !== fPuesto) return false;
+      if (fPuesto && (e.nombre_rol || e.nombre_puesto || "").trim() !== fPuesto) return false;
       if (term) {
         const completo = nombreEmpleado(e).toLowerCase();
-        const extra = [e.email, e.num_empleado, e.nombre_departamento, e.nombre_rol]
+        const extra = [e.email, e.num_empleado, e.nombre_puesto, e.nombre_rol]
           .filter(Boolean).join(" ").toLowerCase();
         if (!completo.includes(term) && !extra.includes(term)) return false;
       }

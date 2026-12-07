@@ -162,7 +162,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
         setOptsCache({
           tecnicos:   uniq([...admins.map(a => a?.nombre_completo), ...lista.map(t => t.resuelto_por)]),
           usuarios:   uniq(nombres.length ? nombres : lista.map(t => t.nombre_empleado)),
-          areas:      uniq(areasCat.length ? areasCat.map(a => a.nombre_departamento) : lista.map(t => t.nombre_departamento)),
+          areas:      uniq(areasCat.length ? areasCat.map(a => a.nombre_puesto) : lista.map(t => t.nombre_puesto)),
           sucursales: uniq(sucsCat.length ? sucsCat.map(s => s.nombre_sucursal) : lista.map(t => t.nombre_sucursal)),
         });
       } catch {
@@ -396,7 +396,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
                 // ese equipo atiende, no solicita. (Mismo criterio que
                 // DashboardShared y Ticket.getMetricas.)
                 const DEPTOS_SOPORTE = ["Soporte Técnico", "Auxiliar de Soporte Técnico"];
-                sl.forEach(t => { if (t.nombre_departamento && !DEPTOS_SOPORTE.includes(t.nombre_departamento)) conteo[t.nombre_departamento] = (conteo[t.nombre_departamento]||0)+1; });
+                sl.forEach(t => { if (t.nombre_puesto && !DEPTOS_SOPORTE.includes(t.nombre_puesto)) conteo[t.nombre_puesto] = (conteo[t.nombre_puesto]||0)+1; });
                 const top = Object.entries(conteo).sort((a,b)=>b[1]-a[1]).slice(0,3);
                 const maxN = top[0]?.[1]||1;
                 const rankColors = [T.orange,"#3b82f6","#8b5cf6"];
@@ -546,7 +546,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
                         </td>
                         <td className="px-2 py-1.5">
                           <span className="block text-[calc(10px+var(--fs-boost))] font-semibold truncate" style={{ color:T.text, maxWidth:"110px" }}>{t.nombre_empleado||"-"}</span>
-                          <span className="block text-[calc(9px+var(--fs-boost))] truncate" style={{ color:T.textMuted, maxWidth:"110px" }}>{t.nombre_departamento||"-"}</span>
+                          <span className="block text-[calc(9px+var(--fs-boost))] truncate" style={{ color:T.textMuted, maxWidth:"110px" }}>{t.nombre_puesto||"-"}</span>
                         </td>
                         <td className="px-2 py-1.5 text-[calc(9px+var(--fs-boost))] whitespace-nowrap" style={{ color:T.textMuted }}>{fmt(t.fecha_subido)}</td>
                         <td className="px-2 py-1.5">
@@ -618,7 +618,7 @@ export default function HistorialIncidencias({ T, usuario = {}, onVerTicket, onR
 
                       <td className="px-2 py-1.5">
                         <span className="block text-[calc(10px+var(--fs-boost))] font-semibold" style={{ color:T.text }}>{t.nombre_empleado||"-"}</span>
-                        <span className="block text-[calc(9px+var(--fs-boost))]" style={{ color:T.textMuted }}>{t.nombre_departamento||"-"}</span>
+                        <span className="block text-[calc(9px+var(--fs-boost))]" style={{ color:T.textMuted }}>{t.nombre_puesto||"-"}</span>
                       </td>
 
                       <td className="px-2 py-1.5 text-[calc(10px+var(--fs-boost))]" style={{ color:t.resuelto_por?T.text:T.textFaint }}>

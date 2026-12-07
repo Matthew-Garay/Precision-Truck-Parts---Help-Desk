@@ -158,7 +158,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
     const map = {
       nombre:   e => normalizar(`${e.nombre} ${e.ap_paterno} ${e.ap_materno || ""}`),
       id:       e => e.num_empleado || "",
-      depto:    e => normalizar(e.nombre_departamento),
+      depto:    e => normalizar(e.nombre_puesto),
       direccion: e => normalizar(e.nombre_direccion),
       sucursal: e => normalizar(e.nombre_sucursal),
       rol:      e => normalizar(e.nombre_rol),
@@ -261,7 +261,7 @@ export function TablaEmpleados({ empleados, filtrosKey, T, isDark, onEditar, onH
                     </span>
                   </td>
                   <td style={{ ...tdS, color: T.textMuted }}>
-                    {emp.nombre_departamento || "—"}
+                    {emp.nombre_puesto || "—"}
                   </td>
                   <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_direccion || "—"}</td>
                   <td className="emp-opc" style={{ ...tdS, color: T.textMuted }}>{emp.nombre_sucursal || "—"}</td>

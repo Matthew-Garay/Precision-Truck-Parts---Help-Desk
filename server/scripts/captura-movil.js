@@ -22,9 +22,9 @@ const ejecutable = ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msed
 const MOVIL = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 const c = await mysql.createConnection({ host: process.env.DB_HOST, port: process.env.DB_PORT, user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME });
-const SQL = `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.email, e.id_rol, e.token_version, d.nombre_departamento AS departamento,
-                    e.id_departamento, e.id_sucursal, s.nombre_sucursal FROM empleado e
-               LEFT JOIN departamento d ON d.id_departamento = e.id_departamento LEFT JOIN sucursal s ON s.id_sucursal = e.id_sucursal
+const SQL = `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.email, e.id_rol, e.token_version, d.nombre_puesto AS departamento,
+                    e.id_puesto, e.id_sucursal, s.nombre_sucursal FROM empleado e
+               LEFT JOIN puesto d ON d.id_puesto = e.id_puesto LEFT JOIN sucursal s ON s.id_sucursal = e.id_sucursal
               WHERE e.estatus = 'Activo' AND e.eliminado = 0 AND e.id_rol %s 1 ORDER BY e.id_empleado LIMIT 1`;
 const [[admin]] = await c.query(SQL.replace("%s", "="));
 const [[usuario]] = await c.query(SQL.replace("%s", "<>"));

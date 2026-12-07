@@ -22,8 +22,8 @@ describe("frecuencia de consumo", () => {
     M    = (await import("../services/movimiento-inventario.js")).default;
     await pool.query("UPDATE insumo SET stock = 100 WHERE id_insumo IN (1, 2)");
     // El empleado 3 es "Asistente de Contraloría" (puesto).
-    await pool.query("INSERT INTO departamento (id_departamento, nombre_departamento) VALUES (3, 'Asistente de Contraloría')");
-    await pool.query("UPDATE empleado SET id_departamento = 3 WHERE id_empleado = 3");
+    await pool.query("INSERT INTO puesto (id_puesto, nombre_puesto) VALUES (3, 'Asistente de Contraloría')");
+    await pool.query("UPDATE empleado SET id_puesto = 3 WHERE id_empleado = 3");
     // Tóner (insumo 1) cada 28 días: 1 pieza, y una vez se entregó en dos partes (05/10 y 06/10).
     for (const f of ["2026-08-10", "2026-09-07", "2026-10-05"]) await salida(`${f}T10:00`, 1, 1);
     await salida("2026-10-06T10:00", 1, 1);

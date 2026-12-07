@@ -17,8 +17,8 @@ const ejecutable = ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msed
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"].find(p => fs.existsSync(p));
 
 const c = await mysql.createConnection({ host: process.env.DB_HOST, port: process.env.DB_PORT, user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME });
-const [[admin]] = await c.query(`SELECT e.id_empleado, e.nombre, e.ap_paterno, e.email, e.id_rol, e.token_version, d.nombre_departamento AS departamento
-  FROM empleado e LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
+const [[admin]] = await c.query(`SELECT e.id_empleado, e.nombre, e.ap_paterno, e.email, e.id_rol, e.token_version, d.nombre_puesto AS departamento
+  FROM empleado e LEFT JOIN puesto d ON d.id_puesto = e.id_puesto
   WHERE e.estatus = 'Activo' AND e.eliminado = 0 AND e.id_rol = 1 ORDER BY e.id_empleado LIMIT 1`);
 await c.end();
 const token = jwt.sign({ id_empleado: admin.id_empleado, id_rol: admin.id_rol, ver: admin.token_version }, process.env.JWT_SECRET, { expiresIn: "10m" });

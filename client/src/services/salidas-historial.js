@@ -58,7 +58,7 @@ export function parsearMotivoSalida(motivo) {
 /**
  * Agrupa los movimientos (uno por renglón/insumo) en UN registro por folio,
  * con forma de solicitud para poder mezclarlos en la misma tabla:
- * folio_solicitud, nombre_empleado, nombre_departamento, nombre_sucursal,
+ * folio_solicitud, nombre_empleado, nombre_puesto, nombre_sucursal,
  * prioridad, estatus, total_insumos, total_piezas, insumos_nombres, fecha.
  * Devuelve la lista ordenada por fecha descendente.
  */
@@ -109,10 +109,10 @@ export function agruparSalidas(rows = []) {
         motivoTexto:     p.texto,
         nombre_sucursal: m.nombre_sucursal_destino || p.destino || "",
         // En la columna "Empleado / Área": quién se lleva el material.
-        // nombre_departamento se deja VACÍO a propósito: las salidas
+        // nombre_puesto se deja VACÍO a propósito: las salidas
         // manuales no tienen área real y NO deben contarse en "Top Puestos".
         nombre_empleado:     p.entrega || p.recibe || registró,
-        nombre_departamento: "",
+        nombre_puesto: "",
         registrado_por:      registró,
         // "—" para que la columna de prioridad muestre un guion neutro en vez
         // de un punto gris sin texto (una salida manual no tiene prioridad).

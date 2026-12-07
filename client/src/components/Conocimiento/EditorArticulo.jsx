@@ -48,7 +48,7 @@ Qué ve el usuario o qué mensaje aparece.
 
 export default function EditorArticulo({ T, categorias, articulo, onClose, onGuardado }) {
   const isDark = T.isDark;
-  const editando = !!articulo?.id_articulo;
+  const editando = !!articulo?.id_documento;
   const [form, setForm] = useState({
     titulo:       articulo?.titulo ?? "",
     resumen:      articulo?.resumen ?? "",
@@ -140,7 +140,7 @@ export default function EditorArticulo({ T, categorias, articulo, onClose, onGua
     try {
       const body = { ...form, id_categoria: Number(form.id_categoria) };
       const r = await apiFetch(
-        editando ? `/api/conocimiento/articulos/${articulo.id_articulo}` : "/api/conocimiento/articulos",
+        editando ? `/api/conocimiento/articulos/${articulo.id_documento}` : "/api/conocimiento/articulos",
         { method: editando ? "PUT" : "POST", body }
       );
       const d = await r.json().catch(() => ({}));

@@ -74,14 +74,14 @@ export default function Personal({ T }) {
       const heno = normalizar(`${e.nombre} ${e.ap_paterno} ${e.ap_materno || ""} ${e.email || ""} ${e.num_empleado || ""}`).replace(/\s+/g, " ");
       if (!heno.includes(q)) return false;
     }
-    if (filtros.departamento !== "Todos" && String(e.id_departamento) !== filtros.departamento) return false;
+    if (filtros.departamento !== "Todos" && String(e.id_puesto) !== filtros.departamento) return false;
     if (filtros.sucursal !== "Todos" && String(e.id_sucursal) !== filtros.sucursal) return false;
     if (filtros.estatus !== "Todos" && e.estatus !== filtros.estatus) return false;
     return true;
   });
   const camposFiltro = [
     { key: "busqueda", label: "Búsqueda Rápida", type: "search", placeholder: "Nombre, correo o núm. de empleado..." },
-    { key: "departamento", label: "Puesto", type: "select", opts: [{ value: "Todos", label: "Todos" }, ...departamentos.map(d => ({ value: String(d.id_departamento), label: d.nombre_departamento }))] },
+    { key: "departamento", label: "Puesto", type: "select", opts: [{ value: "Todos", label: "Todos" }, ...departamentos.map(d => ({ value: String(d.id_puesto), label: d.nombre_puesto }))] },
     { key: "sucursal", label: "Sucursal", type: "select", minWidth: "130px", opts: [{ value: "Todos", label: "Todas" }, ...sucursales.map(s => ({ value: String(s.id_sucursal), label: s.nombre_sucursal }))] },
     { key: "estatus", label: "Estatus", type: "select", opts: ["Todos", "Activo", "Inactivo"] },
   ];
@@ -93,8 +93,8 @@ export default function Personal({ T }) {
     const pass = String(form.password_nueva ?? "").trim();
     const numEmp = String(form.num_empleado ?? "").trim();
     const body = esEditar
-      ? { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal !== "" ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion !== "" ? Number(form.id_direccion) : null, estatus: form.estatus, ...(pass ? { password_nueva: pass } : {}) }
-      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), ...(form.enviar_acceso ? { enviar_acceso: true } : { password: pass }), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion ? Number(form.id_direccion) : null };
+      ? { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), id_rol: Number(form.id_rol), id_puesto: Number(form.id_puesto), id_sucursal: form.id_sucursal !== "" ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion !== "" ? Number(form.id_direccion) : null, estatus: form.estatus, ...(pass ? { password_nueva: pass } : {}) }
+      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), ...(form.enviar_acceso ? { enviar_acceso: true } : { password: pass }), id_rol: Number(form.id_rol), id_puesto: Number(form.id_puesto), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion ? Number(form.id_direccion) : null };
     const res = await apiFetch(url, { method: esEditar ? "PUT" : "POST", body });
     const data = await res.json();
     if (!res.ok) throw new Error((data.errores?.[0]?.mensaje) || data.error || "Error al guardar");

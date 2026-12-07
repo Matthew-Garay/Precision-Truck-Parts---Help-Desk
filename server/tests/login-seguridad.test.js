@@ -54,7 +54,7 @@ describe("inicio de sesión: seguridad", () => {
     const hash = await bcrypt.hash(PASSWORD, 4);
     await pool.query("UPDATE empleado SET password = ? WHERE id_empleado = 3", [hash]);
     await pool.query(
-      `INSERT INTO empleado (id_empleado, nombre, ap_paterno, email, password, estatus, id_rol, id_departamento, id_sucursal)
+      `INSERT INTO empleado (id_empleado, nombre, ap_paterno, email, password, estatus, id_rol, id_puesto, id_sucursal)
        VALUES (4, 'Inactivo', 'Cuatro', ?, ?, 'Inactivo', 2, 2, 2),
               (5, 'Limite', 'Cinco', ?, ?, 'Activo', 2, 2, 2)`,
       [CORREO_INACTIVO, hash, CORREO_LIMITE, hash]);

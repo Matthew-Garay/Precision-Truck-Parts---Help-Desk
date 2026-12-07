@@ -13,7 +13,7 @@ export const ORANGE = "#F47920";
 
 const FORM_VACIO = {
   num_empleado: "", nombre: "", ap_paterno: "", ap_materno: "",
-  email: "", password_nueva: "", enviar_acceso: true, id_rol: "", id_departamento: "",
+  email: "", password_nueva: "", enviar_acceso: true, id_rol: "", id_puesto: "",
   id_sucursal: "", id_direccion: "", estatus: "Activo",
 };
 
@@ -46,7 +46,7 @@ export function Field({ label, htmlFor, required, children, textFaint }) {
 export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcciones = [], roles, sucursales, onGuardar, onCerrar }) {
   const isEdit = modo === "editar";
   const tk = useTokens(T, isDark);
-  const [form, setForm] = useState({ ...FORM_VACIO, ...(isEdit ? { ...empleado, password_nueva: "", num_empleado: empleado.num_empleado ?? "", id_sucursal: empleado.id_sucursal != null ? String(empleado.id_sucursal) : "", id_rol: String(empleado.id_rol ?? ""), id_departamento: String(empleado.id_departamento ?? ""), id_direccion: String(empleado.id_direccion ?? "") } : {}) });
+  const [form, setForm] = useState({ ...FORM_VACIO, ...(isEdit ? { ...empleado, password_nueva: "", num_empleado: empleado.num_empleado ?? "", id_sucursal: empleado.id_sucursal != null ? String(empleado.id_sucursal) : "", id_rol: String(empleado.id_rol ?? ""), id_puesto: String(empleado.id_puesto ?? ""), id_direccion: String(empleado.id_direccion ?? "") } : {}) });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -87,7 +87,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
       if (passErr) return setError(passErr);
     }
     if (!form.id_rol) return setError("Selecciona un rol.");
-    if (!form.id_departamento) return setError("Selecciona un puesto.");
+    if (!form.id_puesto) return setError("Selecciona un puesto.");
     setSaving(true); setError("");
     try {
       await onGuardar(form, modo, empleado?.id_empleado);
@@ -221,10 +221,10 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               <Field htmlFor="fe-depto" label="Puesto" required textFaint={tk.textFaint}>
-                <select id="fe-depto" value={form.id_departamento} onChange={e => set("id_departamento", e.target.value)} style={selectStyle}>
+                <select id="fe-depto" value={form.id_puesto} onChange={e => set("id_puesto", e.target.value)} style={selectStyle}>
                   <option value="">Selecciona un puesto</option>
                   {departamentos.map(d => (
-                    <option key={d.id_departamento} value={String(d.id_departamento)}>{d.nombre_departamento}</option>
+                    <option key={d.id_puesto} value={String(d.id_puesto)}>{d.nombre_puesto}</option>
                   ))}
                 </select>
               </Field>
