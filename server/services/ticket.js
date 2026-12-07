@@ -182,20 +182,25 @@ const Ticket = {
 
   /**
    * registrarCambio
-   *   Inserta una fila en `ticket_historial` con el antes/despues de un campo.
+   *   Inserta una fila en `bitacora` (entidad 'ticket') con el antes/despues de un campo.
+   *   En v2 la bitácora exige autor (id_empleado NOT NULL): sin autor no se registra.
    *   Nunca lanza error: el historial es informativo y no debe tumbar la
    *   operacion principal (que ya se confirmo en la base).
    */
   registrarCambio: async (id_ticket, id_empleado, campo_cambiado, valor_anterior, valor_nuevo) => {
     const norm = v => (v === null || v === undefined || v === "" ? null : String(v));
+    if (!id_empleado) {
+      console.warn("[bitacora] cambio de ticket sin autor, no se registra:", campo_cambiado);
+      return;
+    }
     try {
       await pool.query(
-        `INSERT INTO ticket_historial (id_ticket, id_empleado, campo_cambiado, valor_anterior, valor_nuevo)
-         VALUES (?, ?, ?, ?, ?)`,
-        [id_ticket, id_empleado ?? null, campo_cambiado, norm(valor_anterior), norm(valor_nuevo)]
+        `INSERT INTO bitacora (entidad, id_registro, campo, valor_anterior, valor_nuevo, id_empleado)
+         VALUES ('ticket', ?, ?, ?, ?, ?)`,
+        [id_ticket, campo_cambiado, norm(valor_anterior), norm(valor_nuevo), id_empleado]
       );
     } catch (err) {
-      console.warn("[ticket_historial] no se pudo registrar el cambio:", err.message);
+      console.warn("[bitacora] no se pudo registrar el cambio de ticket:", err.message);
     }
   },
 
@@ -251,7 +256,7 @@ const Ticket = {
   },
 
   editarPorUsuario: async (id_ticket, { titulo, descripcion, prioridad, id_categoria, estatus, comentarios, actor = null }) => {
-    // Valores previos para dejar el antes/despues en `ticket_historial`
+    // Valores previos para dejar el antes/despues en `bitacora`
     const [[prev]] = await pool.query(
       `SELECT titulo, prioridad, estatus FROM ticket WHERE id_ticket = ? LIMIT 1`,
       [id_ticket]
@@ -322,7 +327,7 @@ const Ticket = {
       `SELECT e.id_empleado,
               CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')) AS nombre_completo
        FROM empleado e
-       WHERE e.id_rol = 1 AND e.estatus = 'Activo'
+       WHERE e.rol = 'Administrador' AND e.estatus = 'Activo'
        ORDER BY e.nombre ASC`
     );
     cache.set("ticket:tecnicos", rows, CACHE_TTL_ADMINS);
@@ -495,7 +500,7 @@ const Ticket = {
       `SELECT e.id_empleado,
               CONCAT(e.nombre,' ',e.ap_paterno,' ',IFNULL(e.ap_materno,'')) AS nombre_completo
        FROM empleado e
-       WHERE e.id_rol = 1 AND e.estatus = 'Activo'
+       WHERE e.rol = 'Administrador' AND e.estatus = 'Activo'
        ORDER BY e.nombre ASC`
     );
     cache.set("ticket:admins", rows, CACHE_TTL_ADMINS);
@@ -594,7 +599,7 @@ const Ticket = {
          ON t.id_tecnico = tec.id_empleado
          AND (t.estatus IN ('Resuelto','No Resuelto','Cancelado'))
          ${ticketFilter}
-       WHERE tec.id_rol = 1 AND tec.estatus = 'Activo'
+       WHERE tec.rol = 'Administrador' AND tec.estatus = 'Activo'
        GROUP BY tec.id_empleado
        ORDER BY resueltos DESC`,
       params

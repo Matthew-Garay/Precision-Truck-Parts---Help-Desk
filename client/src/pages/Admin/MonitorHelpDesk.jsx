@@ -33,14 +33,11 @@ import MonitorArchivos from "../../components/Monitor/MonitorArchivos.jsx";
 import MonitorOperacionResumen from "../../components/Monitor/MonitorOperacionResumen.jsx";
 import MonitorBitacora from "../../components/Monitor/MonitorBitacora.jsx";
 import {
-  EVENTOS_INC, EVENTOS_SOL, ESTILOS_MONITOR, descargar, construirCsv,
+  EVENTOS_INC, EVENTOS_SOL, ESTILOS_MONITOR,
 } from "../../components/Monitor/monitor-utils.js";
 
 /** GET JSON o error con el código HTTP. */
 const pedir = (ruta) => apiFetch(ruta).then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))));
-
-/** Nombre de archivo de diagnóstico con fecha y hora local. */
-const nombreDiagnostico = (ext) => `diagnostico-helpdesk-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.${ext}`;
 
 export default function MonitorHelpDesk() {
   const navigate = useNavigate();
@@ -115,16 +112,6 @@ export default function MonitorHelpDesk() {
     else document.documentElement.requestFullscreen?.();
   };
 
-  const exportarJson = () => {
-    if (!sistema) return;
-    const payload = { generado_en: new Date().toISOString(), monitor_tickets: mon, sistema, historial: { rango, muestras: historial } };
-    descargar(nombreDiagnostico("json"), "application/json", JSON.stringify(payload, null, 2));
-  };
-  const exportarCsv = () => {
-    if (!sistema) return;
-    descargar(nombreDiagnostico("csv"), "text/csv;charset=utf-8", construirCsv(sistema));
-  };
-
   const hora = new Date(ahora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const actualizado = sistema
     ? new Date(sistema.generado_en).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
@@ -137,7 +124,7 @@ export default function MonitorHelpDesk() {
       <MonitorBarra
         T={T} dark={dark} toggleDark={toggleDark} sistema={sistema} hora={hora}
         intervalo={intervalo} onIntervalo={setIntervalo} cargando={cargandoAhora} onRefrescar={cargar}
-        onJson={exportarJson} onCsv={exportarCsv} onPanel={() => navigate("/admin/dashboard")}
+        onPanel={() => navigate("/admin/dashboard")}
         pantallaCompleta={pantallaCompleta} onPantalla={alternarPantalla} parcial={Object.keys(errores).length > 0}
       />
       <MonitorSemaforo T={T} sistema={sistema} />

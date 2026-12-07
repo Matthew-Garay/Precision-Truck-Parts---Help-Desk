@@ -83,12 +83,23 @@ const TTL_CATALOGO = 10 * 60 * 1000; // 10 minutos — catálogos casi estático
 const TTL_NOMBRE   =  5 * 60 * 1000; // 5 minutos
 const TTL_EMPLEADOS = 2 * 60 * 1000; // 2 minutos
 
+// Esquema v2: el rol es un ENUM en empleado.rol y la baja lógica es fecha_eliminacion.
+// La API sigue entregando id_rol (1 = Administrador, 2 = Usuario) y eliminado (0/1),
+// así que se derivan aquí para no cambiar el contrato con el frontend.
+const ROLES = Object.freeze([
+  Object.freeze({ id_rol: 1, nombre_rol: "Administrador" }),
+  Object.freeze({ id_rol: 2, nombre_rol: "Usuario" }),
+]);
+export const rolDeId = (id_rol) => (Number(id_rol) === 1 ? "Administrador" : "Usuario");
+const SEL_ID_ROL    = "CASE e.rol WHEN 'Administrador' THEN 1 ELSE 2 END AS id_rol";
+const SEL_ELIMINADO = "CASE WHEN e.fecha_eliminacion IS NULL THEN 0 ELSE 1 END AS eliminado";
+
 const Empleado = {
   findByEmail: async (email) => {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.password, e.estatus, e.id_rol, e.id_departamento,
-              e.id_sucursal, e.token_version, e.eliminado, e.foto_actualizada,
+              e.email, e.password, e.estatus, ${SEL_ID_ROL}, e.id_departamento,
+              e.id_sucursal, e.token_version, ${SEL_ELIMINADO}, e.foto_actualizada,
               d.nombre_departamento, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
@@ -103,8 +114,8 @@ const Empleado = {
   findById: async (id) => {
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.estatus, e.id_rol, e.id_departamento,
-              e.id_sucursal, e.id_direccion, e.eliminado, e.foto_actualizada,
+              e.email, e.estatus, ${SEL_ID_ROL}, e.rol AS nombre_rol, e.id_departamento,
+              e.id_sucursal, e.id_direccion, ${SEL_ELIMINADO}, e.foto_actualizada,
               d.nombre_departamento, s.nombre_sucursal, di.nombre_direccion
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
@@ -155,12 +166,22 @@ const Empleado = {
   eliminar: async (id, idAdmin) => {
     const [r] = await pool.query(
       `UPDATE empleado
-          SET eliminado = 1, estatus = 'Inactivo', fecha_eliminacion = NOW(),
-              id_elimino = ?, token_version = token_version + 1
-        WHERE id_empleado = ? AND eliminado = 0`,
-      [idAdmin ?? null, id]
+          SET estatus = 'Inactivo', fecha_eliminacion = NOW(),
+              token_version = token_version + 1
+        WHERE id_empleado = ? AND fecha_eliminacion IS NULL`,
+      [id]
     );
     if (r.affectedRows === 0) return false;
+    // Quién dio de baja queda en la bitácora (antes era empleado.id_elimino).
+    if (idAdmin != null) {
+      await pool.query(
+        `INSERT INTO bitacora (entidad, id_registro, campo, valor_anterior, valor_nuevo, motivo, id_empleado)
+         SELECT 'empleado', e.id_empleado, 'fecha_eliminacion', NULL,
+                DATE_FORMAT(e.fecha_eliminacion, '%Y-%m-%d %H:%i:%s'), NULL, ?
+           FROM empleado e WHERE e.id_empleado = ?`,
+        [idAdmin, id]
+      );
+    }
     olvidarVersionToken(id);
     await pool.query(
       "UPDATE historial_acceso SET fecha_salida = NOW() WHERE id_empleado = ? AND fecha_salida IS NULL",
@@ -181,19 +202,21 @@ const Empleado = {
    * El historial de accesos (login) no cuenta: se borra junto con el empleado.
    */
   contarRegistros: async (id) => {
+    // Esquema v2: el historial de cambios vive en bitacora (polimórfica, sin FK
+    // sobre id_registro, pero sí sobre id_empleado con RESTRICT).
     const [[row]] = await pool.query(
       `SELECT
          (SELECT COUNT(*) FROM ticket WHERE id_empleado = ? OR id_tecnico = ?)
-       + (SELECT COUNT(*) FROM ticket_historial WHERE id_empleado = ?)                      AS tickets,
+       + (SELECT COUNT(*) FROM bitacora WHERE id_empleado = ? AND entidad = 'ticket')        AS tickets,
          (SELECT COUNT(*) FROM solicitud WHERE id_empleado = ?)
-       + (SELECT COUNT(*) FROM salida_interna WHERE id_registro = ? OR id_responsable = ? OR id_solicitante = ?) AS solicitudes,
+       + (SELECT COUNT(*) FROM salida_interna WHERE id_solicitante = ?)                      AS solicitudes,
          (SELECT COUNT(*) FROM ticket_evidencia WHERE id_subio = ?)
        + (SELECT COUNT(*) FROM solicitud WHERE observacion_por = ?)
-       + (SELECT COUNT(*) FROM salida_cambio WHERE id_empleado = ?)
-       + (SELECT COUNT(*) FROM salida_anulacion WHERE id_anulo = ?)
+       + (SELECT COUNT(*) FROM salida_interna WHERE id_registro = ?)
+       + (SELECT COUNT(*) FROM bitacora WHERE id_empleado = ? AND entidad <> 'ticket')
        + (SELECT COUNT(*) FROM movimiento_inventario WHERE id_empleado = ?)
-       + (SELECT COUNT(*) FROM manual WHERE subido_por = ?)                                AS otros`,
-      Array(13).fill(id)
+       + (SELECT COUNT(*) FROM articulo_conocimiento WHERE creado_por = ? OR editado_por = ?) AS otros`,
+      [id, id, id, id, id, id, id, id, id, id, id, id]
     );
     return {
       tickets: Number(row?.tickets) || 0,
@@ -221,23 +244,17 @@ const Empleado = {
   /** Administradores activos y no eliminados (para no dejar el sistema sin admin). */
   contarAdminsActivos: async () => {
     const [[row]] = await pool.query(
-      "SELECT COUNT(*) AS n FROM empleado WHERE id_rol = 1 AND estatus = 'Activo' AND eliminado = 0"
+      "SELECT COUNT(*) AS n FROM empleado WHERE rol = 'Administrador' AND estatus = 'Activo' AND fecha_eliminacion IS NULL"
     );
     return Number(row?.n) || 0;
   },
 
-  registrarEntrada: async (id_empleado, ip = null) => {
-    let result;
-    try {
-      [result] = await pool.query(
-        `INSERT INTO historial_acceso (id_empleado, ip) VALUES (?, ?)`,
-        [id_empleado, ip ? String(ip).slice(0, 45) : null]
-      );
-    } catch (err) {
-      // Migración 016 sin aplicar (no existe la columna ip): el login no debe caerse por eso.
-      if (err?.code !== "ER_BAD_FIELD_ERROR") throw err;
-      [result] = await pool.query(`INSERT INTO historial_acceso (id_empleado) VALUES (?)`, [id_empleado]);
-    }
+  // v2 no guarda la IP en historial_acceso (la columna se eliminó).
+  registrarEntrada: async (id_empleado) => {
+    const [result] = await pool.query(
+      `INSERT INTO historial_acceso (id_empleado) VALUES (?)`,
+      [id_empleado]
+    );
     return result.insertId;
   },
 
@@ -270,15 +287,14 @@ const Empleado = {
     if (hit) return hit;
     const [rows] = await pool.query(
       `SELECT e.id_empleado, e.num_empleado, e.nombre, e.ap_paterno, e.ap_materno,
-              e.email, e.estatus, e.id_rol, e.id_departamento, e.id_sucursal,
+              e.email, e.estatus, ${SEL_ID_ROL}, e.id_departamento, e.id_sucursal,
               e.id_direccion, di.nombre_direccion, e.foto_actualizada,
-              d.nombre_departamento, r.nombre_rol, s.nombre_sucursal
+              d.nombre_departamento, e.rol AS nombre_rol, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON e.id_departamento = d.id_departamento
-       LEFT JOIN rol r          ON e.id_rol          = r.id_rol
        LEFT JOIN sucursal s     ON e.id_sucursal     = s.id_sucursal
        LEFT JOIN direccion di   ON e.id_direccion    = di.id_direccion
-       WHERE e.eliminado = 0   -- borrado lógico: los eliminados no se listan
+       WHERE e.fecha_eliminacion IS NULL   -- borrado lógico: los eliminados no se listan
        ORDER BY e.id_empleado ASC`
     );
     const lista = rows.map(r => ({ ...r, foto_url: urlFoto(r.id_empleado, r.foto_actualizada) }));
@@ -329,16 +345,13 @@ const Empleado = {
     return nombre;
   },
 
-  getRoles: async () => {
-    const hit = cache.get("cat:roles");
-    if (hit) return hit;
-    const [rows] = await pool.query(`SELECT id_rol, nombre_rol FROM rol ORDER BY id_rol ASC`);
-    cache.set("cat:roles", rows, TTL_CATALOGO);
-    return rows;
-  },
+  // Catálogo fijo: el rol ya no es una tabla sino el ENUM empleado.rol.
+  getRoles: async () => ROLES.map(r => ({ ...r })),
 
   updateAdmin: async (id, campos) => {
-    const { nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal, estatus, password, num_empleado } = campos;
+    const { nombre, ap_paterno, ap_materno, email, id_departamento, id_sucursal, estatus, password, num_empleado } = campos;
+    // id_rol (API) -> rol (ENUM). Solo se toca si el campo viene en la petición.
+    const rolNuevo = campos.id_rol != null ? rolDeId(campos.id_rol) : null;
     // Dirección: se actualiza aparte (null la quita) solo si el campo viene en la petición.
     if (Object.prototype.hasOwnProperty.call(campos, "id_direccion"))
       await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [campos.id_direccion ?? null, id]);
@@ -358,14 +371,14 @@ const Empleado = {
              ap_paterno      = COALESCE(?, ap_paterno),
              ap_materno      = COALESCE(?, ap_materno),
              email           = COALESCE(?, email),
-             id_rol          = COALESCE(?, id_rol),
+             rol             = COALESCE(?, rol),
              id_departamento = COALESCE(?, id_departamento),
              id_sucursal     = ?,
              estatus         = COALESCE(?, estatus),
              password        = COALESCE(?, password)
          WHERE id_empleado = ?`,
         [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
-         id_rol ?? null, id_departamento ?? null, id_sucursal ?? null,
+         rolNuevo, id_departamento ?? null, id_sucursal ?? null,
          estatus ?? null, password ?? null, id]
       );
     } else {
@@ -376,13 +389,13 @@ const Empleado = {
              ap_paterno      = COALESCE(?, ap_paterno),
              ap_materno      = COALESCE(?, ap_materno),
              email           = COALESCE(?, email),
-             id_rol          = COALESCE(?, id_rol),
+             rol             = COALESCE(?, rol),
              id_departamento = COALESCE(?, id_departamento),
              estatus         = COALESCE(?, estatus),
              password        = COALESCE(?, password)
          WHERE id_empleado = ?`,
         [paramsNum, nombre ?? null, ap_paterno ?? null, ap_materno ?? null, email ?? null,
-         id_rol ?? null, id_departamento ?? null,
+         rolNuevo, id_departamento ?? null,
          estatus ?? null, password ?? null, id]
       );
     }
@@ -392,9 +405,9 @@ const Empleado = {
   crear: async ({ num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, id_direccion }) => {
     const ne = typeof num_empleado === "string" ? num_empleado.trim() : num_empleado;
     const [result] = await pool.query(
-      `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal, estatus)
+      `INSERT INTO empleado (num_empleado, nombre, ap_paterno, ap_materno, email, password, rol, id_departamento, id_sucursal, estatus)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Activo')`,
-      [ne || null, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal ?? null]
+      [ne || null, nombre, ap_paterno, ap_materno, email, password, rolDeId(id_rol), id_departamento, id_sucursal ?? null]
     );
     if (id_direccion) await pool.query("UPDATE empleado SET id_direccion = ? WHERE id_empleado = ?", [id_direccion, result.insertId]);
     cache.del("empleados:all");

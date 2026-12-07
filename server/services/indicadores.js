@@ -112,7 +112,7 @@ const Indicadores = {
     const [consumoSucursal] = await pool.query(
       `SELECT COALESCE(s.nombre_sucursal, 'Sin sucursal') AS etiqueta, SUM(m.cantidad) AS piezas
          FROM movimiento_inventario m
-         LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
+         LEFT JOIN salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN solicitud sol     ON sol.id_solicitud = m.id_solicitud
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
          LEFT JOIN empleado eso      ON eso.id_empleado = sol.id_empleado

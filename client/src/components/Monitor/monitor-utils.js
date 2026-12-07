@@ -2,14 +2,14 @@
  * monitor-utils.js — Constantes, colores, formatos y CSV del Monitor HelpDesk.
  *
  * Funciones puras sin React: los componentes del monitor las importan para
- * colorear métricas según umbrales, formatear tiempos y exportar diagnósticos.
+ * colorear métricas según umbrales y formatear tiempos.
  *
  * Paleta: ámbar de marca (T.orange) para acentos y alertas clave; azul y
  * morado para métricas del sistema; verde, ámbar y rojo sólo para estados
  * operativos y umbrales.
  *
  * @module client/components/Monitor/monitor-utils
- * @exports constantes, colores, formatos, saludGlobal, construirCsv, descargar, ESTILOS_MONITOR
+ * @exports constantes, colores, formatos, saludGlobal, ESTILOS_MONITOR
  */
 
 
@@ -81,54 +81,16 @@ export function duracion(s) {
 }
 
 
-/** Descarga un texto como archivo. */
-export function descargar(nombre, tipo, contenido) {
-  const blob = new Blob([contenido], { type: tipo });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nombre;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-const celdaCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-
-/** CSV con secciones: servicios, incidencias abiertas, conectados, accesos fallidos y eventos. BOM UTF-8 incluido. */
-export function construirCsv(sistema) {
-  const filas = [];
-  filas.push(["SERVICIOS"]);
-  filas.push(["servicio", "estado", "latencia_ms", "detalle"]);
-  (sistema.servicios ?? []).forEach(s => filas.push([s.nombre, s.estado, s.ms, s.detalle]));
-  filas.push([]);
-  filas.push(["INCIDENCIAS ABIERTAS"]);
-  filas.push(["folio", "titulo", "prioridad", "solicitante", "tecnico", "minutos_abiertos"]);
-  (sistema.operacion?.incidencias_abiertas ?? []).forEach(t =>
-    filas.push([t.folio_ticket, t.titulo, t.prioridad, t.solicitante, t.tecnico ?? "Sin asignar", t.minutos_abierto]));
-  filas.push([]);
-  filas.push(["CONECTADOS"]);
-  filas.push(["persona", "rol", "ips", "navegador", "sistema", "pestanas", "desde"]);
-  (sistema.conectados ?? []).forEach(c =>
-    filas.push([c.nombre, c.rol, (c.ips ?? []).join(" "), c.agente?.navegador, c.agente?.sistema, c.pestanas, c.desde]));
-  filas.push([]);
-  filas.push(["ACCESOS FALLIDOS"]);
-  filas.push(["ip", "correo", "intentos", "ultimo_intento"]);
-  (sistema.fallidos?.recientes ?? []).forEach(f => filas.push([f.ip, f.correo, f.intentos, f.hora]));
-  filas.push([]);
-  filas.push(["EVENTOS"]);
-  filas.push(["fecha", "nivel", "modulo", "mensaje"]);
-  (sistema.eventos ?? []).forEach(e => filas.push([e.fecha, e.nivel, e.modulo, e.mensaje]));
-  return "﻿" + filas.map(f => f.map(celdaCsv).join(",")).join("\r\n");
-}
-
 /**
  * CSS del monitor del servidor: barra, semáforo, cuerpo con lateral fijo de
  * 280 px y renglones de ficha. Bajo 1100 px todo pasa a una columna.
  */
 export const ESTILOS_MONITOR = `
-.mon-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
-@media (max-width:639px){.mon-barra{position:static}}
-.mon-barra-izq,.mon-barra-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mon-barra{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+.mon-barra-izq{display:flex;align-items:center;gap:16px;flex:1 1 420px;flex-wrap:wrap;min-width:0}
+.mon-barra-der{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.mon-barra-logo{height:44px;width:auto;flex-shrink:0}
+@media (max-width:639px){.mon-barra{position:static}.mon-barra-izq{flex:1 1 100%;gap:12px}.mon-barra-logo{height:34px}.mon-barra-der{width:100%;justify-content:space-between;gap:6px}.mon-barra-hora{order:-1}}
 .mon-sem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:640px){.mon-sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1280px){.mon-sem{grid-template-columns:repeat(8,minmax(0,1fr))}}

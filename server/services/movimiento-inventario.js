@@ -61,20 +61,28 @@ const FILTRO_CONSUMIBLES = `AND i.id_categoria IN (SELECT c.id_categoria FROM ca
 
 // FROM compartido por el listado y su COUNT(*): asi los filtros que tocan
 // tablas unidas (solicitante de la salida, folio, etc.) funcionan en ambos.
+// v_movimiento_inventario (v2) entrega id_sucursal_origen/destino ya resueltos:
+// salen de la salida interna o de la solicitud, porque el movimiento ya no los guarda.
 const FROM_JOIN = `
-  FROM movimiento_inventario m
+  FROM v_movimiento_inventario m
   LEFT JOIN insumo         i  ON m.id_insumo           = i.id_insumo
   LEFT JOIN sucursal       so ON m.id_sucursal_origen  = so.id_sucursal
   LEFT JOIN sucursal       sd ON m.id_sucursal_destino = sd.id_sucursal
   LEFT JOIN solicitud      s  ON m.id_solicitud        = s.id_solicitud
   LEFT JOIN empleado       esol ON s.id_empleado       = esol.id_empleado
-  LEFT JOIN v_salida_interna sa ON m.id_salida         = sa.id_salida
+  LEFT JOIN salida_interna sa ON m.id_salida           = sa.id_salida
   LEFT JOIN empleado       e  ON m.id_empleado         = e.id_empleado
   LEFT JOIN empleado       es ON sa.id_solicitante     = es.id_empleado
   LEFT JOIN departamento   ds ON es.id_departamento    = ds.id_departamento
   LEFT JOIN direccion      dis ON es.id_direccion      = dis.id_direccion
-  LEFT JOIN sucursal       ss ON es.id_sucursal        = ss.id_sucursal
-  LEFT JOIN empleado       er ON sa.id_responsable     = er.id_empleado`;
+  LEFT JOIN sucursal       ss ON es.id_sucursal        = ss.id_sucursal`;
+
+// Motivo de anulación y fecha: en v2 viven en bitacora (entidad salida_interna,
+// campo estatus, valor_nuevo 'Anulada'). Subconsulta correlacionada: una sola fila.
+const ANULACION = (campo) => `(SELECT b.${campo} FROM bitacora b
+             WHERE b.entidad = 'salida_interna' AND b.id_registro = sa.id_salida
+               AND b.campo = 'estatus' AND b.valor_nuevo = 'Anulada'
+             ORDER BY b.fecha DESC, b.id_bitacora DESC LIMIT 1)`;
 
 // Los datos de una salida interna viven en `salida_interna` (normalizado) y
 // ya NO dentro de `motivo`. Para no romper pantallas que solo muestran texto,
@@ -82,7 +90,7 @@ const FROM_JOIN = `
 const SELECT_JOIN = `
   SELECT m.id_movimiento, m.tipo, m.cantidad, m.stock_anterior, m.stock_nuevo,
          m.id_sucursal_origen, m.id_sucursal_destino, m.id_solicitud, m.id_salida,
-         m.id_empleado, m.uso, m.fecha, m.fecha_registro,
+         m.id_empleado, NULL AS uso, m.fecha, m.fecha_registro,
          COALESCE(m.motivo,
            CASE
              WHEN sa.id_salida IS NOT NULL THEN CONCAT('[', sa.folio_salida, '] Salida interna',
@@ -91,9 +99,7 @@ const SELECT_JOIN = `
            END) AS motivo,
          m.id_insumo,
          i.nombre AS nombre_insumo, i.descripcion, i.marca, i.modelo, i.imagen_url,
-         -- Piezas con número de serie que salieron con este movimiento (fase 4)
-         (SELECT GROUP_CONCAT(u.num_serie ORDER BY u.num_serie SEPARATOR ', ')
-            FROM insumo_unidad u WHERE u.id_mov_salida = m.id_movimiento) AS series,
+         NULL AS series,   -- control por pieza (insumo_unidad) retirado en v2
          so.nombre_sucursal AS nombre_sucursal_origen,
          sd.nombre_sucursal AS nombre_sucursal_destino,
          s.folio_solicitud,
@@ -102,34 +108,35 @@ const SELECT_JOIN = `
          sa.folio_salida,
          sa.prioridad      AS prioridad_salida,
          sa.estatus        AS estatus_salida,
-         sa.motivo_anulacion,
-         sa.fecha_anulacion,
+         ${ANULACION("motivo")} AS motivo_anulacion,
+         ${ANULACION("fecha")}  AS fecha_anulacion,
          sa.justificacion,
-         sa.destino_texto,
+         NULL AS destino_texto,   -- v2: el destino es sucursal_destino o NULL (sin texto libre)
          sa.id_solicitante,
-         COALESCE(${NOMBRE("es")}, ${NOMBRE("esol")}, sa.solicitante_texto) AS nombre_solicitante,
+         COALESCE(${NOMBRE("es")}, ${NOMBRE("esol")}) AS nombre_solicitante,
          ds.nombre_departamento AS puesto_solicitante,
          ss.nombre_sucursal     AS sucursal_solicitante,
          dis.nombre_direccion   AS direccion_solicitante,
          es.num_empleado        AS num_empleado_solicitante,
-         sa.id_responsable,
-         COALESCE(${NOMBRE("er")}, sa.responsable_texto) AS nombre_responsable
+         NULL AS id_responsable,  -- v2 no guarda responsable
+         NULL AS nombre_responsable
   ${FROM_JOIN}`;
 
 const MovimientoInventario = {
 
   registrar: async (conn, {
     id_insumo, tipo, cantidad, stock_anterior, stock_nuevo,
-    id_sucursal_origen = null, id_sucursal_destino = null,
     id_solicitud = null, id_salida = null, id_empleado = null, motivo = null, fecha = null,
   }) => {
+    // Las sucursales de origen/destino no se guardan aquí en v2: salen del documento
+    // (salida_interna o solicitud) a través de v_movimiento_inventario.
     const columns = [
       "id_insumo", "tipo", "cantidad", "stock_anterior", "stock_nuevo",
-      "id_sucursal_origen", "id_sucursal_destino", "id_solicitud", "id_salida", "id_empleado", "motivo"
+      "id_solicitud", "id_salida", "id_empleado", "motivo"
     ];
     const values = [
       id_insumo, tipo, Math.abs(cantidad), stock_anterior ?? 0, stock_nuevo ?? 0,
-      id_sucursal_origen, id_sucursal_destino, id_solicitud, id_salida, id_empleado, motivo || null
+      id_solicitud, id_salida, id_empleado, motivo || null
     ];
     // fecha solo se incluye cuando se envía explícitamente; si se omite,
     // MySQL aplica el DEFAULT (CURRENT_TIMESTAMP) de la columna NOT NULL.
@@ -196,7 +203,7 @@ const MovimientoInventario = {
                         where.push(`(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ?
                                      OR m.motivo LIKE ? OR IFNULL(s.folio_solicitud,'') LIKE ?
                                      OR IFNULL(sa.folio_salida,'') LIKE ? OR IFNULL(sa.justificacion,'') LIKE ?
-                                     OR IFNULL(${NOMBRE("es")}, IFNULL(sa.solicitante_texto,'')) LIKE ?)`);
+                                     OR IFNULL(${NOMBRE("es")}, '') LIKE ?)`);
                         params.push(like, like, like, like, like, like, like, like); }
     if (id_sucursal)  { where.push("(m.id_sucursal_origen = ? OR m.id_sucursal_destino = ?)");
                         params.push(id_sucursal, id_sucursal); }
@@ -260,9 +267,9 @@ const MovimientoInventario = {
               COALESCE(ss.nombre_sucursal, 'Sin sucursal') AS sucursal,
               SUM(m.cantidad) AS piezas,
               GROUP_CONCAT(DISTINCT COALESCE(CONCAT('SAL', m.id_salida), CONCAT('SOL', m.id_solicitud), CONCAT('MOV', m.id_movimiento))) AS ops
-         FROM movimiento_inventario m
+         FROM v_movimiento_inventario m
          JOIN insumo i               ON i.id_insumo = m.id_insumo
-         LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
+         LEFT JOIN salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN empleado esa      ON esa.id_empleado = sa.id_solicitante
          LEFT JOIN departamento dsa  ON dsa.id_departamento = esa.id_departamento
          LEFT JOIN solicitud s       ON s.id_solicitud = m.id_solicitud
@@ -273,9 +280,9 @@ const MovimientoInventario = {
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
-          ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
+          ${esSoporte ? "AND 1 = 0" : ""}
           ${FILTRO_CONSUMIBLES}
-        GROUP BY mes, m.id_insumo, puesto, sucursal
+        GROUP BY mes, m.id_insumo, i.nombre, i.marca, i.modelo, i.stock, puesto, sucursal
         ORDER BY mes, piezas DESC`,
       [desde, hasta]
     );
@@ -368,9 +375,9 @@ const MovimientoInventario = {
     const [rows] = await pool.query(
       `SELECT ${GRUPO} AS grupo, m.id_insumo, i.nombre, i.marca, i.modelo, i.stock,
               DATE_FORMAT(m.fecha, '%Y-%m-%d') AS dia, SUM(m.cantidad) AS piezas
-         FROM movimiento_inventario m
+         FROM v_movimiento_inventario m
          JOIN insumo i                ON i.id_insumo = m.id_insumo
-         LEFT JOIN v_salida_interna sa ON sa.id_salida = m.id_salida
+         LEFT JOIN salida_interna sa ON sa.id_salida = m.id_salida
          LEFT JOIN solicitud s        ON s.id_solicitud = m.id_solicitud
          LEFT JOIN empleado e         ON e.id_empleado = COALESCE(sa.id_solicitante, s.id_empleado)
          LEFT JOIN departamento d     ON d.id_departamento = e.id_departamento
@@ -379,9 +386,9 @@ const MovimientoInventario = {
         WHERE m.tipo = 'Salida'
           AND (sa.id_salida IS NULL OR sa.estatus = 'Activa')
           AND m.fecha >= ? AND m.fecha < DATE_ADD(?, INTERVAL 1 DAY)
-          ${esSoporte ? "AND m.uso = 'soporte_interno'" : ""}
+          ${esSoporte ? "AND 1 = 0" : ""}
           ${FILTRO_CONSUMIBLES}
-        GROUP BY grupo, m.id_insumo, dia
+        GROUP BY grupo, m.id_insumo, i.nombre, i.marca, i.modelo, i.stock, dia
         ORDER BY grupo, m.id_insumo, dia`,
       [desde, hasta]
     );

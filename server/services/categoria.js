@@ -3,9 +3,9 @@
  *
  * Modelo que encapsula las operaciones sobre la tabla "categoria".
  * Las categorias clasifican los tickets, manuales e insumos del sistema. En
- * que modulos se ofrece cada una vive en la tabla categoria_ambito (un renglon
- * por modulo; migracion 006). La API conserva los campos en_tickets,
- * en_insumos y en_manuales, ahora calculados desde categoria_ambito.
+ * que modulos se ofrece cada una vive en tres banderas de la tabla categoria
+ * (en_ticket, en_insumo, en_manual; esquema v2). La API conserva los campos
+ * en_tickets, en_insumos y en_manuales.
  *
  * Metodos:
  *
@@ -42,12 +42,10 @@ const Categoria = {
     if (hit) return hit;
     const [rows] = await pool.query(
       `SELECT c.id_categoria, c.nombre_categoria,
-              MAX(a.ambito = 'ticket') AS en_tickets,
-              MAX(a.ambito = 'insumo') AS en_insumos,
-              MAX(a.ambito = 'manual') AS en_manuales
+              c.en_ticket AS en_tickets,
+              c.en_insumo AS en_insumos,
+              c.en_manual AS en_manuales
          FROM categoria c
-         LEFT JOIN categoria_ambito a ON a.id_categoria = c.id_categoria
-        GROUP BY c.id_categoria, c.nombre_categoria
         ORDER BY c.id_categoria`
     );
     cache.set("categoria:all", rows, TTL_CATALOGO);
@@ -58,12 +56,12 @@ const Categoria = {
     if (!AMBITOS.has(tipo)) throw Object.assign(new Error("Tipo de categoria no valido"), { status: 400 });
     const hit = cache.get(`categoria:tipo:${tipo}`);
     if (hit) return hit;
+    const columna = { ticket: "en_ticket", insumo: "en_insumo", manual: "en_manual" }[tipo];
     const [rows] = await pool.query(
       `SELECT c.id_categoria, c.nombre_categoria
          FROM categoria c
-         JOIN categoria_ambito a ON a.id_categoria = c.id_categoria AND a.ambito = ?
-        ORDER BY c.id_categoria`,
-      [tipo]
+        WHERE c.${columna} = 1
+        ORDER BY c.id_categoria`
     );
     cache.set(`categoria:tipo:${tipo}`, rows, TTL_CATALOGO);
     return rows;

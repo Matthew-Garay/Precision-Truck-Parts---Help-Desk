@@ -450,8 +450,6 @@ export const schemaSalidaInsumo = z.object({
     series:    listaSeries,
   })).min(1, "Debe incluir al menos un insumo").max(100).nullish(),
   series:    listaSeries,
-  destino:     z.string().trim().max(200).optional().nullable().default(null),
-  responsable: z.string().trim().max(200).optional().nullable().default(null),
   motivo:      z.string().trim().max(500).optional().nullable().default(null),
   // Fecha manual de la salida. Acepta SOLO fecha (YYYY-MM-DD) o fecha con
   // hora (YYYY-MM-DDTHH:MM o YYYY-MM-DD HH:MM) porque el formato nuevo
@@ -470,8 +468,6 @@ export const schemaSalidaInsumo = z.object({
       return d.getTime() <= Date.now() + 86_400_000;
     }, "La fecha no puede ser futura")
     .optional().nullable().default(null),
-  // Quien entrega / solicitante interno (texto libre, se imprime en la hoja).
-  solicitante: z.string().trim().max(200).optional().nullable().default(null),
   // ── Formato nuevo ─────────────────────────────────────────────────
   // Ruta del material: sucursales de origen y destino (lo que antes era
   // un simple campo libre "destino").
@@ -486,7 +482,7 @@ export const schemaSalidaInsumo = z.object({
   // conserva por compatibilidad con hojas viejas.
   id_destino:          z.number({ coerce: true }).int().positive().optional().nullable().default(null),
   id_sucursal_destino: z.number({ coerce: true }).int().positive().optional().nullable().default(null),
-  id_responsable:      z.number({ coerce: true }).int().positive().optional().nullable().default(null),
+  // v2: el solicitante es obligatorio (lo valida el controlador con un mensaje claro).
   id_solicitante:      z.number({ coerce: true }).int().positive().optional().nullable().default(null),
 }).refine(
   (d) => (Array.isArray(d.items) && d.items.length > 0) || (d.id_insumo && d.cantidad),
@@ -556,12 +552,8 @@ const textoOpcional = (max) =>
     .optional()
     .transform(v => (v === undefined ? undefined : (v || null)));
 
-// Etiqueta física del insumo: opcional; vacía se guarda como NULL (no "N/A").
-const textoEtiqueta = z.string().trim().max(50, "La etiqueta no puede pasar de 50 caracteres").nullable().optional();
-
 export const schemaInsumo = z.object({
   num_serie:    textoOpcional(100),
-  etiqueta:     textoEtiqueta,
   nombre:       z.string().trim().min(1, "Nombre requerido").max(150),
   descripcion:  textoOpcional(1000),
   marca:        textoOpcional(100),
@@ -583,7 +575,6 @@ export const schemaInsumo = z.object({
 // Todos los campos son opcionales: solo se actualizan los que se envían.
 export const schemaActualizarInsumo = z.object({
   num_serie:    textoOpcional(100).optional(),
-  etiqueta:     textoEtiqueta,
   nombre:       z.string().trim().min(1, "Nombre requerido").max(150).optional(),
   descripcion:  textoOpcional(1000).optional(),
   marca:        textoOpcional(100).optional(),

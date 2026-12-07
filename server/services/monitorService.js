@@ -472,7 +472,7 @@ export async function conectadosAhora() {
   const filas = agruparSockets(socketsVivos());
   if (!filas.length) return [];
   const [rows] = await pool.query(
-    `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.id_rol, d.nombre_departamento, s.nombre_sucursal
+    `SELECT e.id_empleado, e.nombre, e.ap_paterno, e.rol AS nombre_rol, d.nombre_departamento, s.nombre_sucursal
        FROM empleado e
        LEFT JOIN departamento d ON d.id_departamento = e.id_departamento
        LEFT JOIN sucursal s     ON s.id_sucursal     = e.id_sucursal
@@ -486,7 +486,7 @@ export async function conectadosAhora() {
       return {
         id_empleado: f.id_empleado,
         nombre: `${r.nombre} ${r.ap_paterno}`.trim(),
-        rol: r.id_rol === 1 ? "Administrador" : "Usuario",
+        rol: r.nombre_rol === "Administrador" ? "Administrador" : "Usuario",
         departamento: r.nombre_departamento ?? null,
         sucursal: r.nombre_sucursal ?? null,
         ips: f.ips,

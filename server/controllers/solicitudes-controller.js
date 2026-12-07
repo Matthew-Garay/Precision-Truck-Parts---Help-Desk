@@ -115,7 +115,6 @@ import pool      from '../config/db.js';
 import { esSoporteOAdmin } from '../middlewares/auth-middleware.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
 import { errDetalle, esAdmin, toPosId, validarRutaSucursales } from './comun.js';
-import Unidad from '../services/unidad.js';
 
 export const crearSolicitud = async (req, res) => {
   const { prioridad, id_empleado, insumos, observaciones_generales } = req.body;
@@ -586,17 +585,13 @@ export const actualizarEstatusSolicitud = async (req, res) => {
             cantidad:           r.cantidad_aprobada,
             stock_anterior:     inv.stock,
             stock_nuevo,
-            id_sucursal_origen,
-            id_sucursal_destino,
+            // Las sucursales de la entrega salen de la solicitud (v_movimiento_inventario).
             id_solicitud:       id,
             id_empleado:        idAdmin,
             // Sin motivo: el folio ya está en la solicitud ligada (id_solicitud);
             // al leer se muestra "Entrega de material por solicitud SOL-…".
             motivo:             null,
           });
-          // Insumo por pieza: salen las piezas con más tiempo en almacén (queda registrada la serie).
-          if (await Unidad.controla(conn, r.id_insumo))
-            await Unidad.registrarSalida(conn, { id_insumo: r.id_insumo, nombre: r.nombre_insumo, series: null, cantidad: r.cantidad_aprobada, id_movimiento });
         }
 
         // 6. Cerrar la solicitud y sellar la fecha de atención
@@ -794,13 +789,10 @@ export const cancelarSolicitud = async (req, res) => {
     if (!(await Solicitud.cancelar(id, req.usuario.id_empleado)))
       return res.status(409).json({ error: "La solicitud ya fue atendida y no se puede cancelar" });
     try {
-      getIO().to("admins").emit("solicitud:actualizada", { id_solicitud: id, folio_solicitud: sol.folio_solicitud, estatus: "Cancelado" });
+      getIO().to("admins").emit("solicitud:actualizada", { id_solicitud: id, folio_solicitud: sol.folio_solicitud, estatus: "Rechazado" });
     } catch { /* sin socket (pruebas) */ }
-    res.json({ ok: true, estatus: "Cancelado" });
+    res.json({ ok: true, estatus: "Rechazado" });
   } catch (err) {
-    // 1265: la base aún no tiene el estatus "Cancelado" (migración 018 sin aplicar).
-    if (err?.errno === 1265)
-      return res.status(503).json({ error: "Cancelar aún no está disponible: falta actualizar la base de datos (migración 018)." });
     res.status(500).json({ error: "Error al cancelar la solicitud", ...errDetalle(err) });
   }
 };

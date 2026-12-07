@@ -20,7 +20,6 @@ import { getIO } from '../config/socket-instance.js';
 import pool      from '../config/db.js';
 import { generarFolio } from '../utils/helpers.js';
 import { errDetalle, toPosId } from './comun.js';
-import Unidad from '../services/unidad.js';
 
 const errorDeCaptura = (err) => [400, 404, 409].includes(err?.statusCode) ? err.statusCode : null;
 
@@ -61,7 +60,7 @@ export const registrarEntradaInsumo = async (req, res) => {
       await conn.beginTransaction();
 
       const [[ins]] = await conn.query(
-        "SELECT id_insumo, nombre, stock, control_serie FROM insumo WHERE id_insumo = ? FOR UPDATE", [id_insumo]
+        "SELECT id_insumo, nombre, stock FROM insumo WHERE id_insumo = ? FOR UPDATE", [id_insumo]
       );
       if (!ins) {
         await conn.rollback();
@@ -83,13 +82,9 @@ export const registrarEntradaInsumo = async (req, res) => {
         fecha: fechaMySQL,
       });
 
-      // Insumo controlado por pieza: cada pieza que entra trae su número de serie.
-      let series = null;
-      if (Number(ins.control_serie) === 1)
-        series = await Unidad.registrarEntrada(conn, { id_insumo, nombre: ins.nombre, series: req.body.series, cantidad, id_movimiento });
-
+      // El control de serie por pieza (insumo_unidad) se retiró en v2.
       await conn.commit();
-      resultado = { id_movimiento, id_insumo, nombre_insumo: ins.nombre, imagen_url: ins.imagen_url || null, stock_anterior, stock_nuevo, ...(series ? { series } : {}) };
+      resultado = { id_movimiento, id_insumo, nombre_insumo: ins.nombre, imagen_url: ins.imagen_url || null, stock_anterior, stock_nuevo };
     } catch (err) {
       await conn.rollback();
       throw err;
@@ -157,10 +152,6 @@ export const editarEntrada = async (req, res) => {
       if (mov.tipo !== "Entrada") {
         await conn.rollback();
         return res.status(409).json({ error: "Solo se pueden editar entradas. Las salidas se corrigen con una entrada o un ajuste." });
-      }
-      if (await Unidad.controla(conn, mov.id_insumo)) {
-        await conn.rollback();
-        return res.status(409).json({ error: "Este insumo se controla por número de serie: la entrada no se puede editar. Registra una salida o una entrada nueva con las series correctas." });
       }
       // Una entrada ligada a una salida es la DEVOLUCIÓN automática de una
       // salida anulada: editarla descuadraría la anulación.
@@ -233,35 +224,37 @@ export const editarEntrada = async (req, res) => {
  * Registra una SALIDA INTERNA manual de insumos (uso interno, sin solicitud):
  * descuenta stock en transacción y deja un movimiento tipo 'Salida' por cada
  * renglón en `movimiento_inventario`. Todo lo que el admin escribe en la hoja
- * (destino, responsable, motivo libre) viaja dentro del campo `motivo`
- * estructurado, sin migración de BD:
- *   "[SAL-202610-001] Uso interno · Destino: Taller · Recibe: Juan · <motivo>"
+ * se guarda en salida_interna (solicitante obligatorio, destino = sucursal o
+ * NULL, justificación). En v2 ya no hay texto libre de destino ni responsable.
  *
  * Acepta un renglón ({ id_insumo, cantidad }) o varios ({ items: [...] }).
  * Falla con 409 si algún renglón pide más stock del disponible; en ese caso
  * NO descuenta nada (rollback total).
  */
 export const registrarSalidaInsumo = async (req, res) => {
-  const { id_insumo, cantidad, items, destino, responsable, motivo, fecha, solicitante,
-    id_destino, id_responsable, id_solicitante, id_sucursal_origen, id_sucursal_destino,
+  // v2: destino y responsable ya no son texto libre (no hay columnas); el
+  // solicitante es obligatorio (salida_interna.id_solicitante NOT NULL).
+  const { id_insumo, cantidad, items, motivo, fecha,
+    id_destino, id_solicitante, id_sucursal_origen, id_sucursal_destino,
     justificacion, prioridad } = req.body;
   const renglones = Array.isArray(items) && items.length > 0
-    ? items.map(r => ({ id_insumo: parseInt(r.id_insumo, 10), cantidad: parseInt(r.cantidad, 10), series: Array.isArray(r.series) ? r.series : null }))
-    : [{ id_insumo: parseInt(id_insumo, 10), cantidad: parseInt(cantidad, 10), series: Array.isArray(req.body.series) ? req.body.series : null }];
+    ? items.map(r => ({ id_insumo: parseInt(r.id_insumo, 10), cantidad: parseInt(r.cantidad, 10) }))
+    : [{ id_insumo: parseInt(id_insumo, 10), cantidad: parseInt(cantidad, 10) }];
 
   if (renglones.some(r => !Number.isFinite(r.id_insumo) || r.id_insumo <= 0 || !Number.isFinite(r.cantidad) || r.cantidad <= 0))
     return res.status(400).json({ error: "Cada renglón debe traer insumo y cantidad válidos" });
 
   // Un mismo insumo puede repetirse en la hoja: se consolidan cantidades
   const consolidado = new Map();
-  const seriesPorInsumo = new Map();   // insumos por pieza: series elegidas
-  for (const r of renglones) {
+  for (const r of renglones)
     consolidado.set(r.id_insumo, (consolidado.get(r.id_insumo) || 0) + r.cantidad);
-    if (r.series) seriesPorInsumo.set(r.id_insumo, [...(seriesPorInsumo.get(r.id_insumo) || []), ...r.series]);
-  }
   const lista = [...consolidado.entries()].map(([id_insumo, cantidad]) => ({ id_insumo, cantidad }));
 
   const idAdmin = req.usuario?.id_empleado ?? null;
+
+  const idSolicitante = toPosId(id_solicitante);
+  if (!idSolicitante)
+    return res.status(400).json({ error: "Elige a quién se entrega el material (solicitante de la lista)" });
 
   // Validar que el empleado autenticado exista en la tabla empleado.
   // Si no existe, el INSERT en movimiento_inventario fallaría con FK violation (500);
@@ -315,6 +308,16 @@ export const registrarSalidaInsumo = async (req, res) => {
     }
   }
 
+  if (idSucOrigenRaw != null && idSucOrigenRaw === toPosId(id_destino ?? id_sucursal_destino))
+    return res.status(400).json({ error: "La sucursal de origen y la de destino no pueden ser la misma" });
+
+  const [[solExiste]] = await pool.query(
+    "SELECT id_empleado FROM empleado WHERE id_empleado = ? LIMIT 1",
+    [idSolicitante]
+  );
+  if (!solExiste)
+    return res.status(400).json({ error: "El solicitante elegido no existe" });
+
   try {
     const conn = await pool.getConnection();
     let resultado = null;
@@ -349,24 +352,17 @@ export const registrarSalidaInsumo = async (req, res) => {
 
       const idSucOrigen     = toPosId(id_sucursal_origen);
       const idSucDestino    = toPosId(id_destino ?? id_sucursal_destino);
-      const idSolicitante   = toPosId(id_solicitante);
-      const idResponsable   = toPosId(id_responsable);
-      // Texto libre solo cuando no se eligió un empleado/sucursal de la lista.
-      const solicitanteTxt  = idSolicitante ? null : (String(solicitante ?? "").trim() || null);
-      const responsableTxt  = idResponsable ? null : (String(responsable ?? "").trim() || null);
-      const destinoTxt      = idSucDestino  ? null : (String(destino ?? "").trim() || null);
       const justTxt         = (String(justificacion ?? "").trim() || String(motivo ?? "").trim() || null);
       const PRIORIDADES     = ["Baja", "Media", "Alta", "Urgente"];
       const prioTxt         = PRIORIDADES.includes(String(prioridad ?? "").trim()) ? String(prioridad).trim() : "Media";
 
       const [cab] = await conn.query(
         `INSERT INTO salida_interna
-           (folio_salida, fecha, prioridad, id_sucursal_origen, id_sucursal_destino, destino_texto,
-            id_solicitante, solicitante_texto, id_responsable, responsable_texto, justificacion, id_registro)
-         VALUES (?, COALESCE(?, NOW()), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [folio, fechaMySQL, prioTxt, idSucOrigen, idSucDestino, destinoTxt,
-         idSolicitante, solicitanteTxt, idResponsable, responsableTxt,
-         justTxt, idAdmin]
+           (folio_salida, fecha, prioridad, id_sucursal_origen, id_sucursal_destino,
+            id_solicitante, justificacion, id_registro)
+         VALUES (?, COALESCE(?, NOW()), ?, ?, ?, ?, ?, ?)`,
+        [folio, fechaMySQL, prioTxt, idSucOrigen, idSucDestino,
+         idSolicitante, justTxt, idAdmin]
       );
       const idSalida = cab.insertId;
       const movs = [];
@@ -407,20 +403,11 @@ export const registrarSalidaInsumo = async (req, res) => {
           stock_anterior,
           stock_nuevo,
           id_empleado: idAdmin,
-          id_sucursal_origen:  idSucOrigen,
-          id_sucursal_destino: idSucDestino,
           id_salida:   idSalida,
           motivo:      null,        // los datos de la salida están en salida_interna
           fecha: fechaMySQL,
         });
-        // Insumo controlado por pieza: se elige qué número de serie sale.
-        let series = null;
-        if (await Unidad.controla(conn, idIns)) {
-          if (!seriesPorInsumo.has(idIns))
-            throw Object.assign(new Error(`Elige qué número(s) de serie de "${ins.nombre}" salen`), { statusCode: 400 });
-          series = await Unidad.registrarSalida(conn, { id_insumo: idIns, nombre: ins.nombre, series: seriesPorInsumo.get(idIns), cantidad: cant, id_movimiento });
-        }
-        movs.push({ id_movimiento, id_insumo: idIns, nombre_insumo: ins.nombre, descripcion: ins.descripcion ?? null, marca: ins.marca ?? null, modelo: ins.modelo ?? null, imagen_url: ins.imagen_url ?? null, cantidad: cant, stock_anterior, stock_nuevo, ...(series ? { series } : {}) });
+        movs.push({ id_movimiento, id_insumo: idIns, nombre_insumo: ins.nombre, descripcion: ins.descripcion ?? null, marca: ins.marca ?? null, modelo: ins.modelo ?? null, imagen_url: ins.imagen_url ?? null, cantidad: cant, stock_anterior, stock_nuevo });
       }
 
       await conn.commit();
@@ -573,8 +560,8 @@ export const anularSalida = async (req, res) => {
     try {
       await conn.beginTransaction();
       const [[sal]] = await conn.query(
-        `SELECT s.id_salida, s.folio_salida, s.fecha, IF(a.id_salida IS NULL, 'Activa', 'Anulada') AS estatus
-           FROM salida_interna s LEFT JOIN salida_anulacion a ON a.id_salida = s.id_salida
+        `SELECT s.id_salida, s.folio_salida, s.fecha, s.estatus
+           FROM salida_interna s
           WHERE s.id_salida = ? FOR UPDATE`, [id]
       );
       if (!sal) { await conn.rollback(); return res.status(404).json({ error: "Salida no encontrada" }); }
@@ -584,7 +571,7 @@ export const anularSalida = async (req, res) => {
       }
 
       const [renglones] = await conn.query(
-        `SELECT id_movimiento, id_insumo, cantidad, id_sucursal_origen, id_sucursal_destino
+        `SELECT id_movimiento, id_insumo, cantidad
            FROM movimiento_inventario
           WHERE id_salida = ? AND tipo = 'Salida'
           ORDER BY id_insumo, id_movimiento`,
@@ -608,20 +595,24 @@ export const anularSalida = async (req, res) => {
           cantidad: r.cantidad,
           stock_anterior,
           stock_nuevo,
-          // El material regresa: la ruta va al revés que la salida.
-          id_sucursal_origen:  r.id_sucursal_destino,
-          id_sucursal_destino: r.id_sucursal_origen,
+          // La ruta de la salida (origen/destino) se toma de salida_interna; la
+          // reversa no guarda sentido propio en v2.
           id_salida:   id,
           id_empleado: idAdmin,
           motivo: `Anulación de ${sal.folio_salida}: ${motivo}`.slice(0, 500),
         });
-        await Unidad.devolverSalida(conn, r.id_movimiento);   // piezas con serie regresan al almacén
         devueltos.push({ id_insumo: r.id_insumo, nombre: ins.nombre, imagen_url: ins.imagen_url || null, cantidad: r.cantidad, stock_nuevo });
       }
 
-      // La anulación vive en salida_anulacion (migración 007): existir = anulada.
+      // v2: la anulación es un estatus de la cabecera; el motivo y quién la hizo
+      // quedan en bitacora (entidad salida_interna, campo estatus).
       await conn.query(
-        "INSERT INTO salida_anulacion (id_salida, motivo, id_anulo) VALUES (?, ?, ?)",
+        "UPDATE salida_interna SET estatus = 'Anulada' WHERE id_salida = ? AND estatus = 'Activa'",
+        [id]
+      );
+      await conn.query(
+        `INSERT INTO bitacora (entidad, id_registro, campo, valor_anterior, valor_nuevo, motivo, id_empleado)
+         VALUES ('salida_interna', ?, 'estatus', 'Activa', 'Anulada', ?, ?)`,
         [id, motivo, idAdmin]
       );
       await conn.commit();
@@ -633,7 +624,7 @@ export const anularSalida = async (req, res) => {
       conn.release();
     }
   } catch (err) {
-    // Dos anulaciones al mismo tiempo: la segunda choca con la PK de salida_anulacion.
+    // Dos anulaciones al mismo tiempo: FOR UPDATE serializa, pero por si acaso.
     if (err?.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "La salida ya estaba anulada" });
     console.error("[salidas] Error al anular salida:", err);
     return res.status(500).json({ error: "Error al anular la salida", ...errDetalle(err) });
@@ -652,7 +643,8 @@ export const anularSalida = async (req, res) => {
  * Corrige la fecha física de una salida interna capturada mal, sin tocar la
  * base de datos a mano. Cambia la fecha de la cabecera y de sus renglones de
  * inventario (para que el historial y el reporte de consumo cuadren) y deja
- * el cambio en `salida_cambio` con valor anterior/nuevo, motivo y quién.
+ * el cambio en `bitacora` (entidad salida_interna, campo fecha) con valor
+ * anterior/nuevo, motivo y quién.
  *
  * Reglas:
  *   - La salida no debe estar anulada (409).
@@ -686,8 +678,8 @@ export const corregirFechaSalida = async (req, res) => {
     try {
       await conn.beginTransaction();
       const [[sal]] = await conn.query(
-        `SELECT s.id_salida, s.folio_salida, s.fecha, IF(a.id_salida IS NULL, 'Activa', 'Anulada') AS estatus
-           FROM salida_interna s LEFT JOIN salida_anulacion a ON a.id_salida = s.id_salida
+        `SELECT s.id_salida, s.folio_salida, s.fecha, s.estatus
+           FROM salida_interna s
           WHERE s.id_salida = ? FOR UPDATE`, [id]
       );
       if (!sal) { await conn.rollback(); return res.status(404).json({ error: "Salida no encontrada" }); }
@@ -724,8 +716,8 @@ export const corregirFechaSalida = async (req, res) => {
       );
       const hora = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
       await conn.query(
-        `INSERT INTO salida_cambio (id_salida, campo, valor_anterior, valor_nuevo, motivo, id_empleado)
-         VALUES (?, 'fecha', ?, ?, ?, ?)`,
+        `INSERT INTO bitacora (entidad, id_registro, campo, valor_anterior, valor_nuevo, motivo, id_empleado)
+         VALUES ('salida_interna', ?, 'fecha', ?, ?, ?, ?)`,
         [id, `${dmy(antes)} ${hora(antes)}`, `${dmy(nueva)} ${hora(nueva)}`, motivo, idAdmin]
       );
       await conn.commit();
@@ -754,12 +746,12 @@ export const getCambiosSalida = async (req, res) => {
   if (!id) return res.status(400).json({ error: "Salida inválida" });
   try {
     const [rows] = await pool.query(
-      `SELECT c.id_cambio, c.campo, c.valor_anterior, c.valor_nuevo, c.motivo, c.fecha,
+      `SELECT c.id_bitacora AS id_cambio, c.campo, c.valor_anterior, c.valor_nuevo, c.motivo, c.fecha,
                TRIM(CONCAT_WS(' ', e.nombre, e.ap_paterno, e.ap_materno)) AS empleado
-          FROM salida_cambio c
+          FROM bitacora c
           LEFT JOIN empleado e ON e.id_empleado = c.id_empleado
-         WHERE c.id_salida = ?
-         ORDER BY c.fecha DESC, c.id_cambio DESC`,
+         WHERE c.entidad = 'salida_interna' AND c.id_registro = ? AND c.campo = 'fecha'
+         ORDER BY c.fecha DESC, c.id_bitacora DESC`,
       [id]
     );
     res.json(rows);

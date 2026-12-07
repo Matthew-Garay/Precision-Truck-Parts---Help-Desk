@@ -125,18 +125,18 @@ export const getHistorialTicket = async (req, res) => {
     const { id_rol, id_empleado } = req.usuario;
     if (id_rol !== 1 && ticket.id_empleado !== id_empleado)
       return res.status(403).json({ error: "Acceso no autorizado" });
-    /* La tabla real es `ticket_historial` y su columna de fecha es `fecha`
-       (no `historial_ticket` / `fecha_cambio`: esos nombres no existen y
-       hacian que este endpoint devolviera siempre []). */
+    /* v2: el historial de tickets vive en `bitacora` (entidad 'ticket'). La API
+       sigue entregando id_historial / campo_cambiado / fecha_cambio. */
     try {
       const [rows] = await pool.query(
-        `SELECT h.id_historial, h.campo_cambiado, h.valor_anterior, h.valor_nuevo,
+        `SELECT h.id_bitacora AS id_historial, h.campo AS campo_cambiado,
+                h.valor_anterior, h.valor_nuevo,
                 h.fecha AS fecha_cambio,
                 TRIM(CONCAT(e.nombre,' ',e.ap_paterno)) AS nombre_empleado
-         FROM ticket_historial h
+         FROM bitacora h
          JOIN empleado e ON h.id_empleado = e.id_empleado
-         WHERE h.id_ticket = ?
-         ORDER BY h.fecha ASC`,
+         WHERE h.entidad = 'ticket' AND h.id_registro = ?
+         ORDER BY h.fecha ASC, h.id_bitacora ASC`,
         [id_ticket]
       );
       res.json(rows);

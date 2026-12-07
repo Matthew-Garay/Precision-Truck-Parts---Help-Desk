@@ -94,7 +94,7 @@ const HASH_REFERENCIA = bcrypt.hashSync("referencia-sin-uso-" + Math.random(), 1
 export const refreshToken = async (req, res) => {
   try {
     const [[emp]] = await pool.query(
-      "SELECT id_empleado, id_rol, token_version, estatus FROM empleado WHERE id_empleado = ? LIMIT 1",
+      "SELECT id_empleado, CASE rol WHEN 'Administrador' THEN 1 ELSE 2 END AS id_rol, token_version, estatus FROM empleado WHERE id_empleado = ? LIMIT 1",
       [req.usuario.id_empleado]
     );
     if (!emp) return res.status(401).json({ error: "Usuario no encontrado" });
@@ -146,7 +146,7 @@ export const login = async (req, res) => {
       return res.status(403).json({ error: "Usuario inactivo, contacta al administrador" });
 
     await Empleado.cerrarSesionesHuerfanas(empleado.id_empleado);
-    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado, req.ip);
+    const id_acceso = await Empleado.registrarEntrada(empleado.id_empleado);
 
     // El token lleva la version vigente: si despues el usuario cierra sesion,
     // `token_version` sube y este token deja de servir.

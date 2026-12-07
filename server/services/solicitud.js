@@ -38,7 +38,7 @@
  *   actualizarEstatus(id_solicitud, estatus)
  *     Actualiza el estatus de una solicitud validando que el valor pertenezca
  *     al conjunto de estatus permitidos (En proceso, Aceptado, Rechazado).
- *     Cancelado solo lo pone el propio solicitante con cancelar().
+ *     La cancelación del solicitante (cancelar()) queda como Rechazado en v2.
  *     No descuenta stock; eso lo hace el controlador en una transaccion propia.
  *     Retorna true si se afecto al menos un registro.
  *
@@ -186,7 +186,7 @@ const Solicitud = {
               si.aprobado,
               si.descripcion AS justificacion,
               i.id_insumo, IFNULL(i.nombre,'[Insumo eliminado]') AS nombre,
-              i.marca, i.modelo, i.num_serie, i.etiqueta, IFNULL(i.stock,0) AS stock, i.estado,
+              i.marca, i.modelo, i.num_serie, IFNULL(i.stock,0) AS stock, i.estado,
               i.imagen_url, i.descripcion, i.id_categoria,
               c.nombre_categoria
        FROM solicitud_insumo si
@@ -309,7 +309,7 @@ const Solicitud = {
        FROM (
          SELECT 'SOL' AS origen, estatus, prioridad FROM solicitud
          UNION ALL
-         SELECT 'SAL', 'Entregado', prioridad FROM v_salida_interna WHERE estatus = 'Activa'
+         SELECT 'SAL', 'Entregado', prioridad FROM salida_interna WHERE estatus = 'Activa'
        ) t`
     );
     const n = (v) => Number(v) || 0;
@@ -319,12 +319,18 @@ const Solicitud = {
     return m;
   },
 
-  /** Cancelación del propio solicitante: solo si es suya y sigue "En proceso" (atómico). */
+  /**
+   * Cancelación del propio solicitante: solo si es suya y sigue "En proceso" (atómico).
+   * v2: solicitud.estatus no admite 'Cancelado' (solo En proceso / Aceptado / Rechazado),
+   * así que la cancelación queda como 'Rechazado' con la observación del solicitante.
+   */
   cancelar: async (id_solicitud, id_empleado) => {
     const [r] = await pool.query(
-      `UPDATE solicitud SET estatus = 'Cancelado', fecha_atencion = NOW()
+      `UPDATE solicitud
+          SET estatus = 'Rechazado', fecha_atencion = NOW(),
+              observacion = 'Cancelada por el solicitante', observacion_por = ?, observacion_fecha = NOW()
         WHERE id_solicitud = ? AND id_empleado = ? AND estatus = 'En proceso'`,
-      [id_solicitud, id_empleado]
+      [id_empleado, id_solicitud, id_empleado]
     );
     return r.affectedRows > 0;
   },
