@@ -24,7 +24,8 @@
  */
 import { useState, useEffect, useRef, useCallback } from "react";
 import DOMPurify from "dompurify";
-import { ArrowLeft, Tag, Calendar, User, CheckCircle2, XCircle, ImageOff, ZoomIn, X, MessageSquare, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
+import { ArrowLeft, Tag, Calendar, User, CheckCircle2, XCircle, ImageOff, ZoomIn, X, MessageSquare, ChevronLeft, ChevronRight, Pencil, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import Modal from '../../components/Modal.jsx';
 import API, { apiFetch, textoError, textoExcepcion, urlEvidencia } from '../../services/api-client.js';
 import { useSocket } from '../../hooks/use-socket.js';
@@ -65,6 +66,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
       return partes.length > 0 ? partes.join(' ') : null;
     } catch { return null; }
   };
+  const navigate = useNavigate();
   const [imgs,        setImgs]        = useState([]);
   const [visor,       setVisor]       = useState(null);
   const [comentario,  setComentario]  = useState(ticket.comentarios || "");
@@ -150,9 +152,9 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
     : estatus === "En proceso"
       ? `${nombreTecnicoActual || "Un técnico"} está atendiendo tu reporte. Si necesita algo de ti te contactará; mantente al pendiente de tus notificaciones.`
     : estatus === "Resuelto"
-      ? `Soporte Técnico marcó tu reporte como resuelto. Si el problema sigue, crea un reporte nuevo y menciona este${folioTxt}. No olvides calificar la atención: nos ayuda a mejorar.`
+      ? `Soporte Técnico marcó tu reporte como resuelto. Si el problema sigue, usa «Sigue fallando»: se abre un reporte nuevo ligado a este${folioTxt}. No olvides calificar la atención: nos ayuda a mejorar.`
     : estatus === "No Resuelto"
-      ? `Soporte Técnico cerró este reporte sin solución. Si el problema sigue, crea un reporte nuevo y menciona este${folioTxt}.`
+      ? `Soporte Técnico cerró este reporte sin solución. Si el problema sigue, usa «Sigue fallando» para abrir uno nuevo ligado a este${folioTxt}.`
     : estatus === "Cancelado"
       ? "Cancelaste este reporte, así que Soporte Técnico ya no lo atenderá. Si lo necesitas de nuevo, crea un reporte nuevo."
     : null;
@@ -427,6 +429,14 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                     className="vt-btn flex items-center gap-1.5 font-medium px-3 py-1.5 rounded-full transition-all active:scale-95"
                     style={{ fontSize: FS.cuerpo, background: isDark?"rgba(244,121,32,0.1)":"rgba(244,121,32,0.08)", color:T.orange, border:`1px solid rgba(244,121,32,0.25)` }}>
                     <Pencil size={11}/> Editar
+                  </button>
+                )}
+                {!esAdmin && (estatus === "Resuelto" || estatus === "No Resuelto") && (
+                  <button type="button"
+                    onClick={() => navigate("/usuario/nuevo", { state: { titulo: `Sigue fallando: ${ticketLocal.titulo ?? ""}`, referencia: ticketLocal.folio_ticket } })}
+                    className="vt-btn flex items-center gap-1.5 font-medium px-3 py-1.5 rounded-full transition-all active:scale-95"
+                    style={{ fontSize: FS.cuerpo, background: isDark?"rgba(244,121,32,0.1)":"rgba(244,121,32,0.08)", color:T.orange, border:`1px solid rgba(244,121,32,0.25)` }}>
+                    <RotateCcw size={11}/> Sigue fallando
                   </button>
                 )}
                 {!esAdmin && estatus === "En proceso" && (

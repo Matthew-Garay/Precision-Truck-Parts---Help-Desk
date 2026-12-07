@@ -61,11 +61,23 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
   const editorRef = useRef(null);
   const location  = useLocation();
 
-  // Precargar imágenes arrastradas desde otras páginas (ej. Manuales)
+  // Precargar imágenes arrastradas desde otras páginas (ej. Manuales) y, desde
+  // "Sigue fallando" de un ticket cerrado, el título y la referencia al folio.
   useEffect(() => {
     const previas = location.state?.evidencias;
     if (Array.isArray(previas) && previas.length) {
       setForm(f => ({ ...f, evidencias: previas.slice(0, MAX_IMGS) }));
+      window.history.replaceState({}, "");
+    }
+    const { titulo, referencia } = location.state ?? {};
+    if (titulo || referencia) {
+      const html = referencia ? `<p>Sigue fallando lo que reporté en el ticket ${escaparHtml(referencia)}. </p>` : "";
+      if (editorRef.current && html) editorRef.current.innerHTML = html;
+      setForm(f => ({
+        ...f,
+        titulo: titulo ? String(titulo).slice(0, 200) : f.titulo,
+        ...(html ? { descripcion: html, palabras: contarPalabras(editorRef.current?.innerText || "") } : {}),
+      }));
       window.history.replaceState({}, "");
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
