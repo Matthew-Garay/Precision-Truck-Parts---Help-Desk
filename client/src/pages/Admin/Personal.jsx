@@ -94,10 +94,14 @@ export default function Personal({ T }) {
     const numEmp = String(form.num_empleado ?? "").trim();
     const body = esEditar
       ? { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal !== "" ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion !== "" ? Number(form.id_direccion) : null, estatus: form.estatus, ...(pass ? { password_nueva: pass } : {}) }
-      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), password: pass, id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion ? Number(form.id_direccion) : null };
+      : { num_empleado: numEmp ? numEmp : null, nombre: form.nombre.trim(), ap_paterno: form.ap_paterno.trim(), ap_materno: form.ap_materno.trim(), email: form.email.trim(), ...(form.enviar_acceso ? { enviar_acceso: true } : { password: pass }), id_rol: Number(form.id_rol), id_departamento: Number(form.id_departamento), id_sucursal: form.id_sucursal ? Number(form.id_sucursal) : null, id_direccion: form.id_direccion ? Number(form.id_direccion) : null };
     const res = await apiFetch(url, { method: esEditar ? "PUT" : "POST", body });
     const data = await res.json();
     if (!res.ok) throw new Error((data.errores?.[0]?.mensaje) || data.error || "Error al guardar");
+    if (!esEditar && form.enviar_acceso) {
+      if (data.acceso_enviado) toast.success(`Cuenta creada. Se envió el acceso a ${form.email.trim()}.`);
+      else toast.warning("Cuenta creada, pero no hay correo configurado: asígnale una contraseña desde Editar.");
+    }
     cargar();
     setTimeout(() => setModal(null), 1200);
   };

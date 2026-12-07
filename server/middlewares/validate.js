@@ -281,11 +281,16 @@ export const schemaCrearEmpleado = z.object({
   ap_paterno:      z.string().trim().min(1).max(80).transform(nombrePropio),
   ap_materno:      z.string().trim().max(80).transform(nombrePropio).optional().default(""),
   email:           zEmailCorporativo,
-  password:        passwordPolicy,
+  // Con enviar_acceso la persona elige su contraseña con el código que recibe por correo.
+  password:        passwordPolicy.optional(),
+  enviar_acceso:   z.boolean().optional(),
   id_rol:          z.number({ coerce: true }).int().positive(),
   id_departamento: z.number({ coerce: true }).int().positive(),
   id_sucursal:     z.number({ coerce: true }).int().positive().nullable().optional(),
   id_direccion:    z.union([z.number({ coerce: true }).int().positive(), z.literal(""), z.null()]).transform(v => (v === "" || v === null) ? null : Number(v)).optional(),
+}).refine(d => d.enviar_acceso === true || Boolean(d.password), {
+  message: "La contraseña es requerida (o marca «Enviar acceso por correo»)",
+  path: ["password"],
 });
 
 export const schemaUpdateEmpleadoAdmin = z.object({

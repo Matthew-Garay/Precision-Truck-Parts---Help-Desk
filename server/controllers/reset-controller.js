@@ -108,6 +108,30 @@ const deleteToken       = (email) => { tokens.delete(email); guardarTokens(token
 const incrementIntentos = (email) => { const e = tokens.get(email); if (e) { e.intentos++; guardarTokens(tokens); } };
 const marcarVerificado  = (email) => { const e = tokens.get(email); if (e) { e.verificado = true; guardarTokens(tokens); } };
 
+/**
+ * Genera un código de 6 dígitos para el empleado, lo guarda (hash bcrypt) con
+ * la vigencia indicada y lo envía por correo. Lo usan la recuperación (10 min)
+ * y el alta con "enviar acceso por correo" (48 h).
+ */
+export async function emitirCodigoAcceso(empleado, ttlMs = TTL, vigencia = "10 minutos") {
+  const email = normalizeEmail(empleado.email);
+  const codigo = String(crypto.randomInt(100000, 1000000));
+  setToken(email, {
+    codigoHash:  await bcrypt.hash(codigo, 10),
+    id_empleado: empleado.id_empleado,
+    expiraEn:    Date.now() + ttlMs,
+    intentos:    0,
+    verificado:  false,
+  });
+  await enviarCodigoRecuperacion({ to: empleado.email, nombre: `${empleado.nombre} ${empleado.ap_paterno}`, codigo, vigencia });
+}
+
+/** Código pendiente de un correo (sin el código): solo para pruebas y diagnóstico. */
+export const codigoPendiente = (email) => {
+  const e = getToken(normalizeEmail(email));
+  return e ? { expiraEn: e.expiraEn, intentos: e.intentos } : null;
+};
+
 // -- POST /api/auth/recuperar ---------------------------------
 export const solicitarRecuperacion = async (req, res) => {
   const emailRaw = req.body?.email;
@@ -123,22 +147,7 @@ export const solicitarRecuperacion = async (req, res) => {
     const OK_MSG = { ok: true, message: "Si el correo existe, recibirás un código en breve." };
     if (!empleado || empleado.estatus?.toLowerCase() !== "activo") return res.json(OK_MSG);
 
-    const codigo     = String(crypto.randomInt(100000, 999999));
-    const codigoHash = await bcrypt.hash(codigo, 10);
-
-    setToken(email, {
-      codigoHash,
-      id_empleado: empleado.id_empleado,
-      expiraEn:    Date.now() + TTL,
-      intentos:    0,
-      verificado:  false,
-    });
-
-    await enviarCodigoRecuperacion({
-      to:     empleado.email,
-      nombre: `${empleado.nombre} ${empleado.ap_paterno}`,
-      codigo,
-    });
+    await emitirCodigoAcceso(empleado);
     res.json(OK_MSG);
   } catch (err) {
     console.error("Error en recuperacion:", err);

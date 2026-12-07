@@ -79,6 +79,9 @@ import { validarEmailCorporativo } from '../middlewares/validate.js';
 import { isProd } from '../utils/helpers.js';
 import { registrarLoginFallido } from '../services/telemetria.js';
 import { olvidarVersionToken } from '../middlewares/auth-middleware.js';
+import crypto from "crypto";
+import { emitirCodigoAcceso } from './reset-controller.js';
+import { smtpConfigurado } from '../config/mailer.js';
 import { urlFoto, borrarFotoEmpleado } from '../services/foto-empleado.js';
 import { emitirSesion, borrarSesion, tokenDePeticion } from '../utils/sesion-cookie.js';
 
@@ -325,7 +328,11 @@ export const updateEmpleadoAdmin = async (req, res) => {
 };
 
 export const crearEmpleado = async (req, res) => {
-  const { num_empleado, nombre, ap_paterno, ap_materno, email, password, id_rol, id_departamento, id_sucursal } = req.body;
+  const { num_empleado, nombre, ap_paterno, ap_materno, email, id_rol, id_departamento, id_sucursal } = req.body;
+  // "Enviar acceso por correo": el admin no elige la contraseña; se genera una
+  // aleatoria que nadie conoce y la persona crea la suya con el código (48 h).
+  const enviarAcceso = req.body.enviar_acceso === true;
+  const password = enviarAcceso ? `${crypto.randomBytes(24).toString("base64url")}Aa1!` : req.body.password;
   if (!nombre || !ap_paterno || !email || !password || !id_rol || !id_departamento)
     return res.status(400).json({ error: "Todos los campos son requeridos" });
   if (password.length < 8)
@@ -337,7 +344,16 @@ export const crearEmpleado = async (req, res) => {
     const hash = await bcrypt.hash(password, 12);
     const id = await Empleado.crear({ num_empleado, nombre, ap_paterno, ap_materno: ap_materno || "", email, password: hash, id_rol: parseInt(id_rol), id_departamento: parseInt(id_departamento), id_sucursal: id_sucursal ? parseInt(id_sucursal) : null, id_direccion: req.body.id_direccion ? parseInt(req.body.id_direccion) : null });
     const nuevo = await Empleado.findById(id);
-    res.status(201).json({ ok: true, empleado: nuevo });
+    let acceso_enviado = false;
+    if (enviarAcceso) {
+      try {
+        await emitirCodigoAcceso({ ...nuevo, email }, 48 * 3600e3, "48 horas");
+        acceso_enviado = smtpConfigurado();
+      } catch (err) {
+        console.error("[empleados] No se pudo enviar el acceso por correo:", err.message);
+      }
+    }
+    res.status(201).json({ ok: true, empleado: nuevo, ...(enviarAcceso ? { acceso_enviado } : {}) });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
       // El empleado eliminado conserva su correo y número (borrado lógico):

@@ -13,7 +13,7 @@ export const ORANGE = "#F47920";
 
 const FORM_VACIO = {
   num_empleado: "", nombre: "", ap_paterno: "", ap_materno: "",
-  email: "", password_nueva: "", id_rol: "", id_departamento: "",
+  email: "", password_nueva: "", enviar_acceso: true, id_rol: "", id_departamento: "",
   id_sucursal: "", id_direccion: "", estatus: "Activo",
 };
 
@@ -80,8 +80,9 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
     const emailErr = emailCorporativoValido(form.email);
     if (emailErr) return setError(emailErr);
     const pass = form.password_nueva.trim();
-    if (!isEdit && !pass) return setError("La contraseña es requerida.");
-    if (pass) {
+    const conAcceso = !isEdit && form.enviar_acceso;
+    if (!isEdit && !conAcceso && !pass) return setError("Escribe una contraseña o marca «Enviar acceso por correo».");
+    if (pass && !conAcceso) {
       const passErr = validarPassword(pass);
       if (passErr) return setError(passErr);
     }
@@ -174,6 +175,19 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
                 Dominios permitidos: {dominiosPermitidos().map(d => `@${d}`).join(", ")}
               </p>
             </Field>
+            {!isEdit && (
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer", fontSize: FS.cuerpo, color: tk.textMain }}>
+                <input type="checkbox" checked={form.enviar_acceso} onChange={e => set("enviar_acceso", e.target.checked)}
+                  style={{ marginTop: 2, width: 15, height: 15, accentColor: T.orange, cursor: "pointer" }} />
+                <span>
+                  Enviar acceso por correo
+                  <span style={{ display: "block", fontSize: FS.secundario, color: tk.textMuted }}>
+                    La persona recibe un código (vigente 48 h) y elige su contraseña. Nadie más la conoce.
+                  </span>
+                </span>
+              </label>
+            )}
+            {(isEdit || !form.enviar_acceso) && (
             <Field htmlFor="fe-pass" label={isEdit ? "Nueva contraseña (opcional)" : "Contraseña"} required={!isEdit} textFaint={tk.textFaint}>
               <div style={{ position: "relative" }}>
                 <input id="fe-pass" type={showPass ? "text" : "password"} value={form.password_nueva}
@@ -182,6 +196,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
                   style={{ ...inp, paddingRight: "34px" }} onFocus={onFocus} onBlur={onBlur} />
                 <button
                   type="button"
+                  aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
                   onClick={() => setShowPass(!showPass)}
                   style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 4, color: tk.textMuted }}
                 >
@@ -195,6 +210,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
                 </p>
               )}
             </Field>
+            )}
             <Field htmlFor="fe-dir" label="Dirección" textFaint={tk.textFaint}>
               <select id="fe-dir" value={form.id_direccion} onChange={e => set("id_direccion", e.target.value)} style={selectStyle}>
                 <option value="">Sin dirección</option>

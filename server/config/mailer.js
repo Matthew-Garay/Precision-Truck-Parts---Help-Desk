@@ -167,7 +167,8 @@ export async function verificarSmtp() {
   return transporter.verify();
 }
 
-export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
+/** vigencia: texto del tiempo de validez (10 minutos al recuperar, 48 horas en el alta). */
+export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = "10 minutos" }) {
   if (!process.env.SMTP_USER) return;
 
   const partes   = nombre.trim().split(/\s+/);
@@ -244,7 +245,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo }) {
               `<p style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:#111111;text-align:center;letter-spacing:0;">${codigoStr}</p>` +
 
               `<p class="r-t-sub" style="margin:0 0 8px 0;font-size:12px;color:#888888;text-align:left;line-height:1.6;">` +
-                `Codigo valido por 10 minutos` +
+                `Codigo valido por ${esc(vigencia)}` +
               `</p>` +
               `<p class="r-t-sub" style="margin:0 0 28px 0;font-size:12px;color:#888888;text-align:left;line-height:1.6;">` +
                 `Solicitado el ${ahora}` +
