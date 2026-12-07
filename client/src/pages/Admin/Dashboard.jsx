@@ -37,13 +37,14 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react"
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Package, FileText, BookOpen, Settings,
-  LogOut, Menu, X, Sun, Moon, ClipboardList, TrendingUp, BarChart3, Tv
+  Menu, Sun, Moon, ClipboardList, TrendingUp, BarChart3, Tv
 } from "lucide-react";
 import { hoyISO } from '../../utils/fechas.js';
 import { apiFetch, API_ROUTES } from '../../services/api-client.js';
 import { useTheme } from '../../context/theme-context.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 import { SeccionEstadisticas, SeccionMetricas, KanbanBoard, PanelDerecho } from '../../components/DashboardShared.jsx';
+import MenuLateral from '../../components/MenuLateral.jsx';
 import CampanaNotificaciones from '../../components/CampanaNotificaciones.jsx';
 import { useTicketNotification } from '../../hooks/use-ticket-notification.js';
 // Cada pantalla se descarga solo cuando se abre (antes todas venían en el
@@ -69,60 +70,6 @@ const NAV = [
   { icon: Settings,        label: "Configuración",           path: "/admin/configuracion" },
 ];
 
-function SidebarContent({ T, activo, onNavigate, onClose, onLogout }) {
-  return (
-    <div className="relative flex flex-col h-full" style={{ fontFamily: "var(--font-sans, 'Inter','Segoe UI',sans-serif)" }}>
-      <div className="flex flex-col items-center justify-center px-4"
-        style={{ borderBottom: `1px solid rgba(255,255,255,0.06)`, paddingTop: "clamp(16px,2.5vh,28px)", paddingBottom: "clamp(14px,2vh,24px)" }}>
-        <button onClick={() => onNavigate("/admin/dashboard")} className="focus:outline-none" style={{ cursor: "pointer" }}>
-          <img src="/assets/img/logo.png" alt="Precision HelpDesk"
-            className="object-contain"
-            style={{ height: "clamp(72px,10vh,110px)", width: "auto", maxWidth: "200px", mixBlendMode: "screen" }} />
-        </button>
-      </div>
-      {onClose && (
-        <button onClick={onClose} className="absolute top-4 right-4 transition-colors"
-          style={{ color: T.sidebarText }}
-          onMouseEnter={e => e.currentTarget.style.color = "#fff"}
-          onMouseLeave={e => e.currentTarget.style.color = T.sidebarText}>
-          <X size={17} />
-        </button>
-      )}
-      <p className="px-5 pb-2 font-bold uppercase tracking-[0.18em]"
-        style={{ color: "rgba(255,255,255,0.45)", fontSize: "var(--fs-label)", paddingTop: "clamp(8px,1.5vh,20px)" }}>Menú principal</p>
-      <div style={{ height: "1px", background: "rgba(255,255,255,0.18)", marginLeft: "20px", marginRight: "20px", marginBottom: "6px" }} />
-      <nav className="flex flex-col gap-0.5 flex-1 px-3">
-        {NAV.map((item, i) => (
-          <button key={i} onClick={() => { onNavigate(item.path); onClose?.(); }}
-            className="flex items-center gap-3 px-3 rounded-xl transition-all w-full text-left"
-            style={{
-              background: activo === i ? `linear-gradient(135deg, ${T.orange}, #d97400)` : "transparent",
-              color: activo === i ? "#fff" : T.sidebarText,
-              boxShadow: activo === i ? `0 4px 12px rgba(244,121,32,0.35)` : "none",
-              paddingTop: "clamp(6px,0.9vh,10px)",
-              paddingBottom: "clamp(6px,0.9vh,10px)",
-              fontFamily: "var(--font-sans, 'Inter','Segoe UI',sans-serif)",
-            }}
-            onMouseEnter={e => { if (activo !== i) { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; e.currentTarget.style.color = "#fff"; }}}
-            onMouseLeave={e => { if (activo !== i) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = T.sidebarText; }}}>
-            <item.icon size={16} strokeWidth={activo === i ? 2.5 : 1.8} style={{ flexShrink: 0, width: "var(--icon-nav)", height: "var(--icon-nav)" }} />
-            <span style={{ fontSize: "var(--fs-nav)", fontWeight: activo === i ? 700 : 500, lineHeight: "1.3", flex: 1 }}>{item.label}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="px-3 pb-4 pt-2" style={{ borderTop: `1px solid rgba(255,255,255,0.06)` }}>
-        <button className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all w-full"
-          style={{ color: T.sidebarText, fontFamily: "var(--font-sans, 'Inter','Segoe UI',sans-serif)" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.1)"; e.currentTarget.style.color = "#ef4444"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = T.sidebarText; }}
-          onClick={onLogout}>
-          <LogOut size={16} strokeWidth={1.8} style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: "var(--fs-nav)", fontWeight: 500 }}>Cerrar sesión</span>
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function DashboardContent({ T, usuario, tickets = [], solicitudes = [], metricas, metricasSol, onVerTicket, onVerSolicitud }) {
   return (
@@ -336,7 +283,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
       {/* Sidebar desktop — visible en lg+ */}
       <aside className="hidden lg:flex flex-shrink-0 flex-col sticky top-0 h-[100dvh] overflow-hidden"
         style={{ width: "var(--sidebar-w)", minWidth: 0, background: "#000000", boxShadow: "2px 0 12px rgba(0,0,0,0.15)" }}>
-        <SidebarContent T={T} activo={activo} onNavigate={onNavigate} onLogout={onLogout} />
+        <MenuLateral T={T} nav={NAV} inicio="/admin/dashboard" activo={activo} onNavigate={onNavigate} onLogout={onLogout} />
       </aside>
 
       {/* Sidebar mobile — drawer off-canvas */}
@@ -345,7 +292,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
           <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
           <aside className="fixed top-0 left-0 z-50 flex flex-col h-[100dvh] overflow-y-auto lg:hidden"
             style={{ width: "min(260px, 80vw)", background: "#000000" }}>
-            <SidebarContent T={T} activo={activo} onNavigate={onNavigate} onClose={() => setSidebarOpen(false)} onLogout={onLogout} />
+            <MenuLateral T={T} nav={NAV} inicio="/admin/dashboard" activo={activo} onNavigate={onNavigate} onClose={() => setSidebarOpen(false)} onLogout={onLogout} />
           </aside>
         </>
       )}
@@ -370,7 +317,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
             <button
               className="lg:hidden flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0"
               style={{ background: T.surfaceAlt, color: T.textMuted, border: `1px solid ${T.border}` }}
-              onClick={() => setSidebarOpen(true)}
+              onClick={() => setSidebarOpen(true)} aria-label="Abrir menú" aria-expanded={sidebarOpen}
             >
               <Menu size={17} />
             </button>

@@ -433,7 +433,11 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                 )}
                 {!esAdmin && (estatus === "Resuelto" || estatus === "No Resuelto") && (
                   <button type="button"
-                    onClick={() => navigate("/usuario/nuevo", { state: { titulo: `Sigue fallando: ${ticketLocal.titulo ?? ""}`, referencia: ticketLocal.folio_ticket } })}
+                    onClick={() => {
+                      // Primero se cierra la vista del ticket: el panel la conserva al cambiar de ruta.
+                      onVolver?.();
+                      navigate("/usuario/nuevo", { state: { titulo: `Sigue fallando: ${ticketLocal.titulo ?? ""}`, referencia: ticketLocal.folio_ticket } });
+                    }}
                     className="vt-btn flex items-center gap-1.5 font-medium px-3 py-1.5 rounded-full transition-all active:scale-95"
                     style={{ fontSize: FS.cuerpo, background: isDark?"rgba(244,121,32,0.1)":"rgba(244,121,32,0.08)", color:T.orange, border:`1px solid rgba(244,121,32,0.25)` }}>
                     <RotateCcw size={11}/> Sigue fallando
