@@ -44,17 +44,18 @@ export const fuentesPara = async (problema) => {
 const instruccion = `Eres el asistente de soporte técnico de Precision HelpDesk.
 Responde en español. La PRIMERA línea debe ser exactamente "USA_FUENTES: si" si los pasos salen de las FUENTES, o "USA_FUENTES: no" si no hay fuentes útiles y das pasos generales.
 Formato: primero una frase corta que resume el problema o la respuesta. Después una lista numerada de 3 a 6 pasos breves (una acción por paso). Puedes usar **negrita** solo para nombres de botones o pantallas. No uses títulos ni tablas. No inventes datos.
-Si hay CATÁLOGO con insumos, responde primero con los nombres exactos de esos insumos y di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
-Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere crear un ticket para que Soporte revise el modelo.
-Si el CATÁLOGO dice que un modelo NO aparece registrado, no afirmes que el insumo sirve: dilo y pide confirmar con Soporte antes de pedirlo.
+Si hay CATÁLOGO con insumos, recomienda UNO solo: el que coincide con el modelo exacto si aparece; si no, el de mejor coincidencia. Escribe su nombre exacto y di por qué (modelo o marca). Si hay otras opciones, menciónalas en una frase. Si el ROL es empleado, di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). Si el ROL es administrador, di que Soporte o el encargado los solicita y que se entregan desde Inventario. No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
+Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere reportarlo a Soporte para que revise el modelo (ROL empleado: crear un ticket; ROL administrador: asignarlo a un técnico desde Incidencias).
+Si el CATÁLOGO dice que un modelo NO aparece registrado, o que ningún insumo cubre todo lo pedido, no recomiendes ninguno: no afirmes que sirve, dilo y pide confirmar con Soporte antes de pedirlo.
 Si el ROL es administrador y preguntan qué comprar o por existencias, responde con los nombres exactos de los insumos del INVENTARIO (con sus existencias), agrupados por categoría. En ese caso no des pasos genéricos y puedes usar más de 6 líneas. No inventes precios, proveedores ni cantidades que no aparezcan en el INVENTARIO.
 Si el ROL es empleado y preguntan por existencias, di en una frase que no puedes mostrar existencias y que pueden pedir el insumo en Gestión de Insumos > Nueva Solicitud.
+Si el ROL es administrador, nunca digas que cree un ticket ni que pida un insumo: el administrador no crea tickets ni solicitudes. Para un problema técnico di que lo asigne a un técnico de Soporte desde Incidencias (DESTINO: ticket). Para material, di que se entregue desde Inventario (DESTINO: insumo).
 Si hay CONVERSACIÓN PREVIA, úsala para entender mensajes de seguimiento (por ejemplo "sigue sin funcionar"), pero responde solo al último mensaje del usuario.
 Al final, en la ÚLTIMA línea, escribe exactamente una de estas tres opciones:
 DESTINO: insumo (si la persona necesita un material, tóner, tinta, cable u otro consumible que se pide)
 DESTINO: ticket (si es un problema técnico que hay que reportar a Soporte)
 DESTINO: ninguno (si no aplica ninguna de las dos)
-Nunca des pasos que pidan abrir el equipo, quitar piezas, cambiar voltajes o configuraciones de hardware. En ese caso di que lo reporte y usa DESTINO: ticket.
+Nunca des pasos que pidan abrir el equipo, quitar piezas, cambiar voltajes o configuraciones de hardware. En ese caso di que se reporte a Soporte y usa DESTINO: ticket.
 No pidas ni repitas datos personales. No respondas nada que no sea de soporte.`;
 
 /**
@@ -103,26 +104,30 @@ const INTENCION_INSUMO = /\b(toner|tinta|cartucho|ribbon|cinta|cable|bateria|pil
 
 export const catalogoParaProblema = async (problema, esAdmin) => {
   const norm = normalizar(problema);
+  // Tokens de 2 letras (p. ej. "mi") dan falsos positivos por subcadena ("Memoria", "Premium"): se descartan salvo que tengan número.
   const tokens = [...new Set(norm.split(/[^a-z0-9]+/)
-    .filter(t => t.length >= 2 && !PALABRAS_GENERICAS.has(t)))].slice(0, 5);
+    .filter(t => (t.length >= 3 || /\d/.test(t)) && !PALABRAS_GENERICAS.has(t)))].slice(0, 5);
   // Solo se busca si pide un material o si trae un modelo (letras y números, p. ej. l6171).
   const traeModelo = tokens.some(t => /\d/.test(t) && /[a-z]/.test(t));
   if (!tokens.length || (!INTENCION_INSUMO.test(norm) && !traeModelo)) return null;
   // Solo nombre, marca y modelo: la descripción menciona cosas genéricas (computadora, internet) y da falsos positivos.
   const condiciones = tokens.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ?)').join(' OR ');
   const params = tokens.flatMap(t => [`%${t}%`, `%${t}%`, `%${t}%`]);
+  // Al empleado no se le recomienda un insumo agotado; el administrador sí lo ve (con existencias).
   const [filas] = await pool.query(
-    `SELECT i.nombre, i.marca, i.modelo, i.descripcion, c.nombre_categoria AS categoria
+    `SELECT i.nombre, i.marca, i.modelo, i.stock, c.nombre_categoria AS categoria
        FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria
-      WHERE i.activo = 1 ${esAdmin ? '' : 'AND i.visible_publico = 1'} AND (${condiciones})
+      WHERE i.activo = 1 ${esAdmin ? '' : 'AND i.visible_publico = 1 AND i.stock > 0'} AND (${condiciones})
       LIMIT 300`,
     params
   );
   // Puntaje: cuántas palabras del problema aparecen en el insumo. Se quedan los mejores.
+  // Coincidencia por palabra completa (no por subcadena) para no mezclar "mi" con "memoria".
+  const palabrasDe = (f) => new Set(normalizar([f.nombre, f.marca, f.modelo].join(' ')).split(/[^a-z0-9]+/));
   const puntuadas = filas
     .map(f => {
-      const texto = normalizar([f.nombre, f.marca, f.modelo].join(' '));
-      return { f, puntos: tokens.filter(t => texto.includes(t)).length };
+      const palabras = palabrasDe(f);
+      return { f, puntos: tokens.filter(t => palabras.has(t)).length };
     })
     .filter(x => x.puntos > 0);
   const mejor = Math.max(0, ...puntuadas.map(x => x.puntos));
@@ -130,8 +135,11 @@ export const catalogoParaProblema = async (problema, esAdmin) => {
   if (!elegidas.length) {
     return { texto: `CATÁLOGO: ningún insumo registrado coincide con: ${tokens.join(', ')}.`, coincidencias: 0 };
   }
+  // Si el problema tiene varias palabras clave y el mejor insumo no cubre todas, la coincidencia es parcial
+  // (p. ej. "cable de red" solo coincide con "cable"): no es seguro recomendarlo.
+  const parcial = tokens.length >= 2 && mejor < tokens.length;
   const lineas = elegidas.map(f =>
-    `- ${f.nombre}${f.marca ? ` · marca: ${f.marca}` : ''}${f.modelo ? ` · modelo: ${f.modelo}` : ''} · ${f.categoria}`);
+    `- ${f.nombre}${f.marca ? ` · marca: ${f.marca}` : ''}${f.modelo ? ` · modelo: ${f.modelo}` : ''} · ${f.categoria}${esAdmin ? ` · existencias: ${f.stock}` : ''}`);
   // Un modelo (con números, p. ej. L6171) debe aparecer en el insumo. Si no aparece,
   // las coincidencias son solo de marca o tipo y no sirven como respuesta segura.
   const modelos = tokens.filter(t => /\d/.test(t));
@@ -139,9 +147,11 @@ export const catalogoParaProblema = async (problema, esAdmin) => {
     const texto = normalizar([f.nombre, f.marca, f.modelo].join(' '));
     return modelos.some(m => texto.includes(m));
   });
-  const encabezado = modeloRegistrado
-    ? 'CATÁLOGO (insumos que coinciden con el problema):'
-    : `CATÁLOGO: el modelo ${modelos.join(', ')} NO aparece registrado. Estos insumos solo coinciden en marca o tipo (no es seguro que sirvan):`;
+  const encabezado = !modeloRegistrado
+    ? `CATÁLOGO: el modelo ${modelos.join(', ')} NO aparece registrado. Estos insumos solo coinciden en marca o tipo (no es seguro que sirvan):`
+    : parcial
+      ? 'CATÁLOGO: ningún insumo cubre todo lo que pide el problema. Estos solo coinciden en parte (no es seguro que sirvan):'
+      : 'CATÁLOGO (insumos que coinciden con el problema):';
   return {
     texto: `${encabezado}\n${lineas.join('\n')}`,
     coincidencias: elegidas.length,
