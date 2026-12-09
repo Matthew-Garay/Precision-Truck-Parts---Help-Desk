@@ -56,7 +56,7 @@ function RespuestaFormateada({ texto, T }) {
   );
 }
 
-export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVerManual, compacto = false }) {
+export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVerInventario, onVerIncidencias, onVerManual, compacto = false }) {
   const isDark = T.isDark;
   const [mensajes, setMensajes] = useState([]);
   const [texto, setTexto] = useState("");
@@ -162,12 +162,17 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
                 </div>
               )}
               {(() => {
-                // Insumo → Gestión de Insumos. Problema técnico → reporte. Sin destino claro → reporte.
+                // Empleado: insumo → solicitud; problema técnico → reporte.
+                // Administrador (sin esas acciones): ir a Inventario o a Incidencias.
                 const accion = m.destino === "insumo" && onPedirInsumo
                   ? { texto: "Pedir este insumo", fn: onPedirInsumo }
                   : onCrearReporte
                     ? { texto: m.destino === "ticket" ? "Hacer reporte" : "No funcionó: hacer reporte", fn: onCrearReporte }
-                    : null;
+                    : m.destino === "insumo" && onVerInventario
+                      ? { texto: "Ver inventario", fn: onVerInventario }
+                      : m.destino === "ticket" && onVerIncidencias
+                        ? { texto: "Ver incidencias", fn: onVerIncidencias }
+                        : null;
                 return accion ? (
                   <button type="button" onClick={accion.fn}
                     style={{ marginTop: 10, height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.text, fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer" }}>

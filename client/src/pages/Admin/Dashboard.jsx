@@ -37,7 +37,7 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react"
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Package, FileText, BookOpen, Settings,
-  Menu, Sun, Moon, ClipboardList, TrendingUp, BarChart3, Tv, FilePlus
+  Menu, Sun, Moon, ClipboardList, TrendingUp, BarChart3, Tv
 } from "lucide-react";
 import { hoyISO } from '../../utils/fechas.js';
 import { apiFetch, API_ROUTES } from '../../services/api-client.js';
@@ -59,8 +59,6 @@ const ManualesIncidencias = lazy(() => import('./ManualesIncidencias.jsx'));
 const ConfiguracionPerfil = lazy(() => import('./ConfiguracionPerfil.jsx'));
 const HistorialInsumos = lazy(() => import('./HistorialInsumos.jsx'));
 // Mismas pantallas que el usuario: el administrador también crea reportes y solicitudes.
-const NuevoReporte = lazy(() => import('../Usuario/NuevoReporte.jsx'));
-const SolicitudInsumo = lazy(() => import('../Usuario/SolicitudInsumo.jsx'));
 const RendimientoTecnicos = lazy(() => import('./RendimientoTecnicos.jsx'));
 
 const NAV = [
@@ -71,8 +69,6 @@ const NAV = [
   { icon: TrendingUp,      label: "Rendimiento Técnicos",    path: "/admin/rendimiento"   },
   { icon: Users,           label: "Personal",                path: "/admin/personal"      },
   { icon: BookOpen,        label: "Manuales de Incidencias", path: "/admin/manuales"      },
-  { icon: FilePlus,        label: "Nuevo Reporte",           path: "/admin/nuevo"         },
-  { icon: Package,         label: "Solicitar Insumo",        path: "/admin/solicitar"     },
   { icon: Settings,        label: "Configuración",           path: "/admin/configuracion" },
 ];
 
@@ -397,10 +393,6 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
           ) : activo === 6 ? (
             <div className="h-full overflow-y-auto" style={{ scrollBehavior: "smooth", overscrollBehavior: "contain" }}><ManualesIncidencias T={T} /></div>
           ) : activo === 7 ? (
-            <div className="h-full overflow-y-auto"><NuevoReporte T={T} solicitante={nombreCompleto} area={departamento} usuario={usuario} /></div>
-          ) : activo === 8 ? (
-            <div className="h-full overflow-hidden"><SolicitudInsumo T={T} usuario={usuario} /></div>
-          ) : activo === 9 ? (
             <div className="h-full overflow-y-auto"><ConfiguracionPerfil T={T} usuario={usuario} onUsuarioActualizado={onUsuarioActualizado} /></div>
           ) : (
             <div className="flex items-center justify-center flex-col gap-3 py-20">
@@ -421,7 +413,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
         tickets={tickets} fotoUrl={usuario.foto_url}
         etiquetaRol="Activo" />
 
-      <AsistenteFlotante T={T} onCrearReporte={() => onNavigate('/admin/nuevo')} onPedirInsumo={() => onNavigate('/admin/solicitar')} onVerManual={(x) => onNavigate(`/admin/manuales?doc=${encodeURIComponent(x.id)}`)} />
+      <AsistenteFlotante T={T} onVerInventario={() => onNavigate('/admin/inventario')} onVerIncidencias={() => onNavigate('/admin/historial')} onVerManual={(x) => onNavigate(`/admin/manuales?doc=${encodeURIComponent(x.id)}`)} />
     </div>
   );
 }
