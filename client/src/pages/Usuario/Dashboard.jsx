@@ -370,7 +370,7 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
       <PanelDerecho T={T} nombre={nombreCompleto} departamento={departamento} sucursal={usuario.sucursal || usuario.nombre_sucursal || "-"}
         tickets={tickets} fotoUrl={usuario.foto_url} etiquetaRol="Usuario activo" />
 
-      <AsistenteFlotante T={T} onCrearReporte={() => onNavigate('/usuario/nuevo')} />
+      <AsistenteFlotante T={T} onCrearReporte={() => onNavigate('/usuario/nuevo')} onPedirInsumo={() => onNavigate('/usuario/solicitar')} />
     </div>
   );
 }

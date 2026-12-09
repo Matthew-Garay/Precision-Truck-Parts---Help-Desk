@@ -16,7 +16,7 @@
 import Conocimiento from './conocimiento.js';
 import pool from '../config/db.js';
 import { buscar } from '../utils/busqueda-conocimiento.js';
-import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta } from '../utils/asistente-texto.js';
+import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino } from '../utils/asistente-texto.js';
 import { STOCK_BAJO } from '../utils/stock.js';
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -39,9 +39,16 @@ export const fuentesPara = async (problema) => {
 const instruccion = `Eres el asistente de soporte técnico de Precision HelpDesk.
 Responde en español. La PRIMERA línea debe ser exactamente "USA_FUENTES: si" si los pasos salen de las FUENTES, o "USA_FUENTES: no" si no hay fuentes útiles y das pasos generales.
 Después, una lista numerada de 3 a 6 pasos breves y concretos. No inventes datos.
+Si hay CATÁLOGO con insumos, responde primero con los nombres exactos de esos insumos y di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
+Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere crear un ticket para que Soporte revise el modelo.
+Si el CATÁLOGO dice que un modelo NO aparece registrado, no afirmes que el insumo sirve: dilo y pide confirmar con Soporte antes de pedirlo.
 Si el ROL es administrador y preguntan qué comprar o por existencias, responde con los nombres exactos de los insumos del INVENTARIO (con sus existencias), agrupados por categoría. En ese caso no des pasos genéricos y puedes usar más de 6 líneas. No inventes precios, proveedores ni cantidades que no aparezcan en el INVENTARIO.
 Si el ROL es empleado y preguntan por existencias, di en una frase que no puedes mostrar existencias y que pueden pedir el insumo en Gestión de Insumos > Nueva Solicitud.
 Si hay CONVERSACIÓN PREVIA, úsala para entender mensajes de seguimiento (por ejemplo "sigue sin funcionar"), pero responde solo al último mensaje del usuario.
+Al final, en la ÚLTIMA línea, escribe exactamente una de estas tres opciones:
+DESTINO: insumo (si la persona necesita un material, tóner, tinta, cable u otro consumible que se pide)
+DESTINO: ticket (si es un problema técnico que hay que reportar a Soporte)
+DESTINO: ninguno (si no aplica ninguna de las dos)
 No pidas ni repitas datos personales. No respondas nada que no sea de soporte.`;
 
 /**
@@ -69,6 +76,63 @@ export const inventarioParaAdmin = async () => {
     `- ${f.nombre}${f.marca ? ` (${f.marca}${f.modelo ? ' ' + f.modelo : ''})` : ''} · ${f.categoria} · existencias: ${f.stock}`);
   return `INVENTARIO (activos: ${resumen.total}; sin stock: ${resumen.sin_stock}; stock bajo: ${resumen.bajo}):\n` +
     (lineas.length ? lineas.join('\n') : 'Sin insumos sin stock ni con stock bajo.');
+};
+
+// Palabras que no sirven para buscar un insumo concreto (son de categoría o de relleno).
+const PALABRAS_GENERICAS = new Set([
+  'que', 'para', 'como', 'los', 'las', 'del', 'con', 'por', 'una', 'uno', 'unos', 'hay', 'tiene', 'tienen',
+  'sirve', 'compatible', 'compatibles', 'necesito', 'quiero', 'donde', 'cual', 'son', 'el', 'la', 'de', 'en',
+  'toner', 'tinta', 'cartucho', 'ribbon', 'insumo', 'insumos', 'consumible', 'consumibles', 'existencia', 'existencias',
+]);
+
+const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * Busca en el catálogo los insumos que coinciden con las palabras del problema
+ * (nombre, marca, modelo o descripción). Empleados solo ven insumos visibles y sin existencias.
+ * Devuelve null si el problema no tiene palabras buscables.
+ */
+export const catalogoParaProblema = async (problema, esAdmin) => {
+  const tokens = [...new Set(normalizar(problema).split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 2 && !PALABRAS_GENERICAS.has(t)))].slice(0, 5);
+  if (!tokens.length) return null;
+  const condiciones = tokens.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ? OR i.descripcion LIKE ?)').join(' OR ');
+  const params = tokens.flatMap(t => [`%${t}%`, `%${t}%`, `%${t}%`, `%${t}%`]);
+  const [filas] = await pool.query(
+    `SELECT i.nombre, i.marca, i.modelo, i.descripcion, c.nombre_categoria AS categoria
+       FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria
+      WHERE i.activo = 1 ${esAdmin ? '' : 'AND i.visible_publico = 1'} AND (${condiciones})
+      LIMIT 300`,
+    params
+  );
+  // Puntaje: cuántas palabras del problema aparecen en el insumo. Se quedan los mejores.
+  const puntuadas = filas
+    .map(f => {
+      const texto = normalizar([f.nombre, f.marca, f.modelo, f.descripcion].join(' '));
+      return { f, puntos: tokens.filter(t => texto.includes(t)).length };
+    })
+    .filter(x => x.puntos > 0);
+  const mejor = Math.max(0, ...puntuadas.map(x => x.puntos));
+  const elegidas = puntuadas.filter(x => x.puntos === mejor).slice(0, 6).map(x => x.f);
+  if (!elegidas.length) {
+    return { texto: `CATÁLOGO: ningún insumo registrado coincide con: ${tokens.join(', ')}.`, coincidencias: 0 };
+  }
+  const lineas = elegidas.map(f =>
+    `- ${f.nombre}${f.marca ? ` · marca: ${f.marca}` : ''}${f.modelo ? ` · modelo: ${f.modelo}` : ''} · ${f.categoria}`);
+  // Un modelo (con números, p. ej. L6171) debe aparecer en el insumo. Si no aparece,
+  // las coincidencias son solo de marca o tipo y no sirven como respuesta segura.
+  const modelos = tokens.filter(t => /\d/.test(t));
+  const modeloRegistrado = modelos.length === 0 || elegidas.some(f => {
+    const texto = normalizar([f.nombre, f.marca, f.modelo, f.descripcion].join(' '));
+    return modelos.some(m => texto.includes(m));
+  });
+  const encabezado = modeloRegistrado
+    ? 'CATÁLOGO (insumos que coinciden con el problema):'
+    : `CATÁLOGO: el modelo ${modelos.join(', ')} NO aparece registrado. Estos insumos solo coinciden en marca o tipo (no es seguro que sirvan):`;
+  return {
+    texto: `${encabezado}\n${lineas.join('\n')}`,
+    coincidencias: elegidas.length,
+  };
 };
 
 /** Llama a Gemini y devuelve el texto de la respuesta. */
@@ -148,14 +212,27 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
       console.error('[asistente] No se pudo leer el inventario:', err.message);
     }
   }
-  const { pasos, usaFuentes } = interpretarRespuesta(
-    await llamarGemini(`ROL: ${esAdmin ? 'administrador' : 'empleado'}\n\n${bloqueHistorial}${bloqueInventario}PROBLEMA:\n${problema}\n\n${bloqueFuentes}`)
-  );
+  let bloqueCatalogo = '';
+  let usaCatalogo = false;
+  try {
+    const cat = await catalogoParaProblema(problema, esAdmin);
+    if (cat) {
+      bloqueCatalogo = `${cat.texto}\n\n`;
+      usaCatalogo = cat.coincidencias > 0;
+    }
+  } catch (err) {
+    console.error('[asistente] No se pudo leer el catálogo:', err.message);
+  }
+  const crudo = await llamarGemini(`ROL: ${esAdmin ? 'administrador' : 'empleado'}\n\n${bloqueHistorial}${bloqueCatalogo}${bloqueInventario}PROBLEMA:\n${problema}\n\n${bloqueFuentes}`);
+  const { texto: sinDestino, destino } = extraerDestino(crudo);
+  const { pasos, usaFuentes } = interpretarRespuesta(sinDestino);
   const usadas = usaFuentes ? fuentes : [];
   const usaInventario = Boolean(bloqueInventario);
   return {
     pasos,
-    generico: usadas.length === 0 && !usaInventario,
+    destino,
+    generico: usadas.length === 0 && !usaInventario && !usaCatalogo,
+    usaCatalogo,
     usaInventario,
     fuentes: usadas.map(f => ({ id: f.id, titulo: f.titulo, tipo: f.tipo })),
   };

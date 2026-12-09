@@ -19,7 +19,7 @@ const TURNOS_ENVIADOS = 6;
 
 const pasosDeTexto = (texto) => texto.split("\n").map(l => l.trim()).filter(Boolean);
 
-export default function AsistentePasos({ T, onCrearReporte, compacto = false }) {
+export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, compacto = false }) {
   const isDark = T.isDark;
   const [mensajes, setMensajes] = useState([]);
   const [texto, setTexto] = useState("");
@@ -53,7 +53,7 @@ export default function AsistentePasos({ T, onCrearReporte, compacto = false }) 
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "No se pudieron generar los pasos.");
       setMensajes(prev => [...prev, {
-        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], usaInventario: Boolean(data.usaInventario),
+        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), destino: data.destino || "ninguno",
       }]);
     } catch (err) {
       setError(err.message || "No se pudieron generar los pasos.");
@@ -106,18 +106,28 @@ export default function AsistentePasos({ T, onCrearReporte, compacto = false }) 
                 ))}
               </ol>
               <p style={{ margin: "10px 0 0", fontSize: FS.etiqueta, color: T.textFaint }}>
-                {m.usaInventario
+                {m.usaCatalogo
+                  ? "Basado en el catálogo de insumos."
+                  : m.usaInventario
                   ? "Basado en el inventario actual."
                   : m.generico
                     ? "No encontramos un artículo para esto: son pasos generales."
                     : `Fuente: ${m.fuentes.map(f => f.titulo).join(", ")}`}
               </p>
-              {onCrearReporte && (
-                <button type="button" onClick={onCrearReporte}
-                  style={{ marginTop: 10, height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.text, fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer" }}>
-                  No funcionó: crear ticket
-                </button>
-              )}
+              {(() => {
+                // Insumo → Gestión de Insumos. Problema técnico → reporte. Sin destino claro → reporte.
+                const accion = m.destino === "insumo" && onPedirInsumo
+                  ? { texto: "Pedir este insumo", fn: onPedirInsumo }
+                  : onCrearReporte
+                    ? { texto: m.destino === "ticket" ? "Hacer reporte" : "No funcionó: hacer reporte", fn: onCrearReporte }
+                    : null;
+                return accion ? (
+                  <button type="button" onClick={accion.fn}
+                    style={{ marginTop: 10, height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.text, fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer" }}>
+                    {accion.texto}
+                  </button>
+                ) : null;
+              })()}
             </div>
           ))}
           {cargando && <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint }}>Buscando pasos…</p>}

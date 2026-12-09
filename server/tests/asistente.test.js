@@ -3,7 +3,20 @@
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { interpretarRespuesta, sanitizar, historialSeguro } from "../utils/asistente-texto.js";
+import { interpretarRespuesta, sanitizar, historialSeguro, extraerDestino } from "../utils/asistente-texto.js";
+
+describe("extraerDestino", () => {
+  test("lee insumo, ticket o ninguno de la última línea y la quita del texto", () => {
+    assert.deepEqual(extraerDestino("1. Pide el tóner\n\nDESTINO: insumo"), { texto: "1. Pide el tóner", destino: "insumo" });
+    assert.deepEqual(extraerDestino("1. Reinicia\nDESTINO: TICKET"), { texto: "1. Reinicia", destino: "ticket" });
+    assert.deepEqual(extraerDestino("1. Algo"), { texto: "1. Algo", destino: "ninguno" });
+  });
+
+  test("no confunde una mención de DESTINO en medio del texto", () => {
+    const r = extraerDestino("DESTINO: insumo es la opción\n1. Paso");
+    assert.equal(r.destino, "ninguno");
+  });
+});
 
 describe("interpretarRespuesta", () => {
   test("USA_FUENTES: si marca fuentes usadas y quita la línea", () => {

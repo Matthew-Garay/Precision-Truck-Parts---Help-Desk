@@ -412,7 +412,7 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
         tickets={tickets} fotoUrl={usuario.foto_url}
         etiquetaRol="Activo" />
 
-      <AsistenteFlotante T={T} />
+      <AsistenteFlotante T={T} onPedirInsumo={() => onNavigate('/admin/inventario')} />
     </div>
   );
 }

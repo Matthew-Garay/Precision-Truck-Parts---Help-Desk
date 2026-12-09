@@ -47,6 +47,18 @@ export const dentroDeLimite = (idEmpleado, ahora = Date.now()) => {
   return true;
 };
 
+const MARCA_DESTINO = /\n?\s*DESTINO:\s*(insumo|ticket|ninguno)\s*$/i;
+
+/**
+ * Quita la última línea "DESTINO: insumo|ticket|ninguno" y la devuelve aparte.
+ * insumo = piden un material (se manda a Gestión de Insumos); ticket = problema técnico (se manda a reportar).
+ */
+export const extraerDestino = (texto) => {
+  const m = texto.match(MARCA_DESTINO);
+  if (!m) return { texto: texto.trim(), destino: 'ninguno' };
+  return { texto: texto.slice(0, m.index).trim(), destino: m[1].toLowerCase() };
+};
+
 /** Separa la marca USA_FUENTES de los pasos. Sin marca válida se asume que no se usaron fuentes. */
 export const interpretarRespuesta = (texto) => {
   const m = texto.match(MARCA_FUENTES);

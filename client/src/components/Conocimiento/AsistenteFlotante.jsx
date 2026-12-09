@@ -12,7 +12,7 @@ import AsistentePasos from "./AsistentePasos.jsx";
 import { RADIUS } from "../../utils/design-system.js";
 import { FS } from "../../utils/tipografia.js";
 
-export default function AsistenteFlotante({ T, onCrearReporte }) {
+export default function AsistenteFlotante({ T, onCrearReporte, onPedirInsumo }) {
   const [abierto, setAbierto] = useState(false);
   const isDark = T.isDark;
   const superficie = isDark ? "#141720" : "#fff";
@@ -43,7 +43,7 @@ export default function AsistenteFlotante({ T, onCrearReporte }) {
           </button>
         </div>
         <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", padding: 10 }}>
-          <AsistentePasos T={T} onCrearReporte={onCrearReporte} compacto />
+          <AsistentePasos T={T} onCrearReporte={onCrearReporte} onPedirInsumo={onPedirInsumo} compacto />
         </div>
       </div>
 
