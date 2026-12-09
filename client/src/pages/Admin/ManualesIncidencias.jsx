@@ -23,7 +23,8 @@
  * @requires ../../components/LogoModal.jsx
  * @exports ManualesAdmin (default)
  */
-import { useState, useRef, useCallback, memo } from "react";
+import { useState, useRef, useCallback, useEffect, memo } from "react";
+import { useSearchParams } from "react-router-dom";
 import PdfViewer from '../../components/PdfViewer.jsx';
 import Modal from '../../components/Modal.jsx';
 import {
@@ -31,7 +32,7 @@ import {
   Trash2, Pencil, Download, Eye, Tag, Clock, AlertTriangle,
   LayoutGrid, List, ChevronUp, ChevronDown,
 } from "lucide-react";
-import API, { apiFetch, API_ROUTES, urlProtegido } from '../../services/api-client.js';
+import { apiFetch, API_ROUTES, urlProtegido } from '../../services/api-client.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 import { portadaUrl, generarPortadasPendientes } from '../../hooks/use-pdf-cover.js';
 import { RADIUS, SLATE, SEMANTIC } from '../../utils/design-system.js';
@@ -556,6 +557,16 @@ export default function ManualesAdmin({ T }) {
 
   const handleFile = useCallback((file) => setArchivoSel(file), []);
   const handleVer  = useCallback((url, nombre) => setVisor({ url, nombre }), []);
+
+  // Enlace desde el asistente: /admin/manuales?doc=ID abre ese manual una sola vez.
+  const [searchParams] = useSearchParams();
+  const docPedido = searchParams.get("doc");
+  const docAbiertoRef = useRef(false);
+  useEffect(() => {
+    if (!docPedido || docAbiertoRef.current || !manuales.length) return;
+    const m = manuales.find(x => String(x.id_documento) === String(docPedido));
+    if (m) { docAbiertoRef.current = true; setVisor({ url: urlProtegido(m.url), nombre: m.nombre }); }
+  }, [docPedido, manuales]);
 
   const [dragging, setDragging] = useState(false);
   const handleDrop = useCallback((e) => {

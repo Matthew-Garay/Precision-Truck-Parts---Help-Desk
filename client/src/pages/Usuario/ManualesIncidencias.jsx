@@ -21,15 +21,15 @@
  * @requires ../../components/LogoModal.jsx
  * @exports ManualesIncidencias (default)
  */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import PdfViewer from '../../components/PdfViewer.jsx';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Download, Eye, X, Clock,
   FileText, Inbox, Tag, Search,
   HardDrive, Wifi, Monitor, Cpu, Settings,
 } from "lucide-react";
-import API, { apiFetch, urlProtegido } from '../../services/api-client.js';
+import { apiFetch, urlProtegido } from '../../services/api-client.js';
 import { RADIUS, SLATE } from '../../utils/design-system.js';
 import { portadaUrl } from '../../hooks/use-pdf-cover.js';
 import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
@@ -260,6 +260,16 @@ export default function ManualesIncidencias({ T }) {
   };
 
   useAutoRefresh(cargar, 300000);
+
+  // Enlace desde el asistente: /usuario/manuales?doc=ID abre ese manual una sola vez.
+  const [searchParams] = useSearchParams();
+  const docPedido = searchParams.get("doc");
+  const docAbiertoRef = useRef(false);
+  useEffect(() => {
+    if (!docPedido || docAbiertoRef.current || !manuales.length) return;
+    const m = manuales.find(x => String(x.id_documento) === String(docPedido));
+    if (m) { docAbiertoRef.current = true; setDrawer(m); }
+  }, [docPedido, manuales]);
 
   const categorias = [...new Map(
     manuales.filter(m => m.nombre_categoria)

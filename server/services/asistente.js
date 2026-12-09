@@ -43,7 +43,7 @@ export const fuentesPara = async (problema) => {
 
 const instruccion = `Eres el asistente de soporte técnico de Precision HelpDesk.
 Responde en español. La PRIMERA línea debe ser exactamente "USA_FUENTES: si" si los pasos salen de las FUENTES, o "USA_FUENTES: no" si no hay fuentes útiles y das pasos generales.
-Después, una lista numerada de 3 a 6 pasos breves y concretos. No inventes datos.
+Formato: primero una frase corta que resume el problema o la respuesta. Después una lista numerada de 3 a 6 pasos breves (una acción por paso). Puedes usar **negrita** solo para nombres de botones o pantallas. No uses títulos ni tablas. No inventes datos.
 Si hay CATÁLOGO con insumos, responde primero con los nombres exactos de esos insumos y di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
 Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere crear un ticket para que Soporte revise el modelo.
 Si el CATÁLOGO dice que un modelo NO aparece registrado, no afirmes que el insumo sirve: dilo y pide confirmar con Soporte antes de pedirlo.
@@ -256,5 +256,8 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
     usaCatalogo,
     usaInventario,
     fuentes: usadas.map(f => ({ id: f.id, titulo: f.titulo, tipo: f.tipo })),
+    // Manuales relacionados con el problema, aunque la respuesta no los haya usado.
+    // Solo PDF: son los que se abren desde Manuales de Incidencias.
+    manuales: fuentes.filter(f => f.tipo === 'pdf').map(f => ({ id: f.id, titulo: f.titulo, tipo: f.tipo })),
   };
 };

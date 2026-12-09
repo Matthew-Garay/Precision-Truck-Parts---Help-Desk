@@ -10,6 +10,7 @@
  * @exports AsistentePasos (default)
  */
 import { useRef, useState } from "react";
+import { BookOpen } from "lucide-react";
 import { apiFetch } from "../../services/api-client.js";
 import { RADIUS } from "../../utils/design-system.js";
 import { FS } from "../../utils/tipografia.js";
@@ -17,9 +18,45 @@ import { FS } from "../../utils/tipografia.js";
 const MAX = 500;
 const TURNOS_ENVIADOS = 6;
 
-const pasosDeTexto = (texto) => texto.split("\n").map(l => l.trim()).filter(Boolean);
+// Negritas **así** dentro de una línea.
+function negritas(texto) {
+  return texto.split(/(\*\*[^*]+\*\*)/).map((parte, i) =>
+    parte.startsWith("**") && parte.endsWith("**")
+      ? <strong key={i}>{parte.slice(2, -2)}</strong>
+      : <span key={i}>{parte}</span>);
+}
 
-export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, compacto = false }) {
+// Respuesta del asistente: párrafos, pasos numerados y viñetas. Sin HTML del servidor.
+function RespuestaFormateada({ texto, T }) {
+  const lineas = texto.split("\n").map(l => l.trim()).filter(Boolean);
+  const bloques = [];
+  for (const l of lineas) {
+    const esNumero = /^\d+[.)]\s+/.test(l);
+    const esViñeta = /^[-•]\s+/.test(l);
+    const tipo = esNumero ? "ol" : esViñeta ? "ul" : "p";
+    const contenido = l.replace(/^(\d+[.)]|[-•])\s+/, "");
+    const ultimo = bloques[bloques.length - 1];
+    if (tipo !== "p" && ultimo && ultimo.tipo === tipo) ultimo.items.push(contenido);
+    else if (tipo === "p") bloques.push({ tipo, texto: contenido });
+    else bloques.push({ tipo, items: [contenido] });
+  }
+  const estiloItem = { fontSize: FS.cuerpo, color: T.text, lineHeight: 1.5 };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {bloques.map((b, i) => {
+        if (b.tipo === "p") return <p key={i} style={{ margin: 0, ...estiloItem }}>{negritas(b.texto)}</p>;
+        const Lista = b.tipo;
+        return (
+          <Lista key={i} style={{ margin: 0, paddingLeft: 22, display: "flex", flexDirection: "column", gap: 6 }}>
+            {b.items.map((it, j) => <li key={j} style={estiloItem}>{negritas(it)}</li>)}
+          </Lista>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVerManual, compacto = false }) {
   const isDark = T.isDark;
   const [mensajes, setMensajes] = useState([]);
   const [texto, setTexto] = useState("");
@@ -53,7 +90,7 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, compa
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "No se pudieron generar los pasos.");
       setMensajes(prev => [...prev, {
-        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), destino: data.destino || "ninguno",
+        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], manuales: data.manuales || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), destino: data.destino || "ninguno",
       }]);
     } catch (err) {
       setError(err.message || "No se pudieron generar los pasos.");
@@ -100,11 +137,7 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, compa
             </div>
           ) : (
             <div key={i} style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: isDark ? "#0f1117" : "#fafafa" }}>
-              <ol style={{ margin: 0, paddingLeft: 22, display: "flex", flexDirection: "column", gap: 6 }}>
-                {pasosDeTexto(m.pasos || "").map((l, j) => (
-                  <li key={j} style={{ fontSize: FS.cuerpo, color: T.text, lineHeight: 1.5 }}>{l.replace(/^\d+[.)]\s*/, "")}</li>
-                ))}
-              </ol>
+              <RespuestaFormateada texto={m.pasos || ""} T={T} />
               <p style={{ margin: "10px 0 0", fontSize: FS.etiqueta, color: T.textFaint }}>
                 {m.usaCatalogo
                   ? "Basado en el catálogo de insumos."
@@ -114,6 +147,20 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, compa
                     ? "No encontramos un artículo para esto: son pasos generales."
                     : `Fuente: ${m.fuentes.map(f => f.titulo).join(", ")}`}
               </p>
+              {onVerManual && m.manuales?.length > 0 && (
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ fontSize: FS.etiqueta, fontWeight: 700, color: T.textFaint, marginBottom: 6 }}>Manuales relacionados</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {m.manuales.slice(0, 3).map(x => (
+                      <button key={`${x.tipo}-${x.id}`} type="button" onClick={() => onVerManual(x)}
+                        style={{ display: "flex", alignItems: "center", gap: 6, textAlign: "left", padding: "6px 10px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.text, fontSize: FS.cuerpo, cursor: "pointer" }}>
+                        <BookOpen size={14} style={{ flexShrink: 0, color: "#F47920" }} />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.titulo}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {(() => {
                 // Insumo → Gestión de Insumos. Problema técnico → reporte. Sin destino claro → reporte.
                 const accion = m.destino === "insumo" && onPedirInsumo
