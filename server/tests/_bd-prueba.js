@@ -75,15 +75,13 @@ export async function prepararBD() {
     if (corte >= 0) for (const s of sentencias(sql.slice(corte))) await conn.query(s);
 
     await conn.query(`
-      INSERT INTO rol (id_rol, nombre_rol) VALUES (1, 'Administrador'), (2, 'Usuario');
       INSERT INTO puesto (id_puesto, nombre_puesto) VALUES (1, 'Soporte Técnico'), (2, 'Almacén');
       INSERT INTO sucursal (id_sucursal, nombre_sucursal) VALUES (1, 'Matriz'), (2, 'Sucursal Norte');
-      INSERT INTO empleado (id_empleado, nombre, ap_paterno, email, password, id_rol, id_puesto, id_sucursal)
-        VALUES (1, 'Admin',  'Uno', 'admin1@prueba.test', 'x', 1, 1, 1),
-               (2, 'Admin',  'Dos', 'admin2@prueba.test', 'x', 1, 1, 1),
-               (3, 'Usuario','Tres','usuario3@prueba.test','x', 2, 2, 2);
-      INSERT INTO categoria (id_categoria, nombre_categoria) VALUES (1, 'Consumibles de Impresión');
-      INSERT INTO categoria_ambito (id_categoria, ambito) VALUES (1, 'ticket'), (1, 'insumo');
+      INSERT INTO empleado (id_empleado, nombre, ap_paterno, email, password, rol, id_puesto, id_sucursal)
+        VALUES (1, 'Admin',  'Uno', 'admin1@prueba.test', 'x', 'Administrador', 1, 1),
+               (2, 'Admin',  'Dos', 'admin2@prueba.test', 'x', 'Administrador', 1, 1),
+               (3, 'Usuario','Tres','usuario3@prueba.test','x', 'Usuario', 2, 2);
+      INSERT INTO categoria (id_categoria, nombre_categoria, en_ticket, en_insumo) VALUES (1, 'Consumibles de Impresión', 1, 1);
       INSERT INTO insumo (id_insumo, nombre, id_categoria, stock) VALUES
         (1, 'Tóner prueba',    1, 10),
         (2, 'Etiqueta prueba', 1, 5),
