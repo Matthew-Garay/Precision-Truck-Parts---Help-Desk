@@ -52,6 +52,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { csrfProtection } from '../middlewares/security.js';
 import { requireAuth, requireAdmin, requireSoporteOAdmin, requireOwnerOrAdmin } from '../middlewares/auth-middleware.js';
+import { bloquearAdmin } from '../middlewares/bloquear-admin.js';
 import { validate, schemaCrearSolicitud, schemaActualizarEstatusSolicitud, schemaInsumo, schemaActualizarInsumo, schemaEntradaInsumo, schemaSalidaInsumo, schemaItemsSolicitud, schemaRutaSolicitud, schemaObservacionSolicitud } from '../middlewares/validate.js';
 import {
   crearSolicitud, getSolicitudesByEmpleado, getSolicitudById, getSolicitudByFolio,
@@ -134,7 +135,7 @@ router.get("/inventario/for-user", requireSoporteOAdmin, getInsumosForUser);
 
 router.get("/pendientes",         requireAdmin, getSolicitudesPendientes);
 router.get("/empleado/:id_empleado", requireOwnerOrAdmin(), getSolicitudesByEmpleado);
-router.post("/", solicitudLimiter, validate(schemaCrearSolicitud), crearSolicitud);
+router.post("/", solicitudLimiter, bloquearAdmin, validate(schemaCrearSolicitud), crearSolicitud);
 // El propio solicitante cancela su solicitud abierta (el controlador verifica que sea suya).
 router.patch("/:id/cancelar", cancelarSolicitud);
 router.get("/folio/:folio", getSolicitudByFolio);

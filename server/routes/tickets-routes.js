@@ -41,6 +41,7 @@
 import { Router }      from "express";
 import rateLimit       from "express-rate-limit";
 import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/auth-middleware.js';
+import { bloquearAdmin } from '../middlewares/bloquear-admin.js';
 import { csrfProtection } from '../middlewares/security.js';
 import { validate, validateQuery, schemaCrearTicket, schemaActualizarTicket, schemaCalificarTicket, schemaEditarTicket, schemaFiltrosTickets } from '../middlewares/validate.js';
 import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales, getResumenEmpleado } from '../controllers/tickets-controller.js';
@@ -76,7 +77,7 @@ router.patch("/:id_ticket", requireAdmin, validate(schemaActualizarTicket), actu
 router.get("/folio/:folio", getTicketByFolio);  // PrintTicketPage / Puppeteer
 router.get("/empleado/:id_empleado", requireOwnerOrAdmin(), getTicketsByEmpleado);
 router.get("/empleado/:id_empleado/resumen", requireOwnerOrAdmin(), getResumenEmpleado);
-router.post("/", ticketLimiter, ...uploadEvidencias.array("evidencias", 8), validate(schemaCrearTicket), crearTicket);
+router.post("/", ticketLimiter, bloquearAdmin, ...uploadEvidencias.array("evidencias", 8), validate(schemaCrearTicket), crearTicket);
 
 // ── Sub-rutas de un ticket — deben ir ANTES de /:id_ticket ───
 router.get("/:id_ticket/imagenes",                        getImagenesTicket);
