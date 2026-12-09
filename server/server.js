@@ -77,6 +77,7 @@
  * @requires ./services/conocimiento.js
  * @exports (ninguno: punto de entrada / efectos)
  */
+import { writeSync } from "fs";
 import { dirname } from "path";
 import { fileURLToPath }   from "url";
 
@@ -218,18 +219,37 @@ io.on("connection", async (socket) => {
 process.on("uncaughtException",  (err) => console.error("[uncaughtException]",  err));
 process.on("unhandledRejection", (err) => console.error("[unhandledRejection]", err));
 
+// Registra la causa de una salida con código distinto de 0. Usa writeSync porque
+// en Windows la salida por tubería es asíncrona y se perdería al salir.
+process.on("exit", (codigo) => {
+  if (codigo !== 0) writeSync(2, `[proceso] salida con código ${codigo} · ${new Date().toLocaleString("es-MX")}\n`);
+});
+
 // -- Cierre ordenado del servidor ----------------------------
-// Cierra conexiones activas y el pool MySQL antes de salir.
-// Timeout de 10 segundos para evitar que el proceso se quede colgado.
+// io.close() cierra los WebSockets y después el servidor HTTP. Antes solo se
+// llamaba httpServer.close(), que espera a que terminen las conexiones WebSocket:
+// el proceso quedaba colgado hasta el timeout y salía con código 1 sin aviso.
+// Timeout de 10 segundos como respaldo para no quedarse colgado.
+let cerrando = false;
 const shutdown = (signal) => {
-  httpServer.close(async () => {
+  if (cerrando) return;
+  cerrando = true;
+  console.info(`[proceso] cierre ordenado por ${signal}`);
+  setTimeout(() => {
+    console.error("[proceso] el cierre tardó más de 10 s; se fuerza la salida");
+    process.exit(1);
+  }, 10_000).unref();
+  io.close(async () => {
     try { await pool.end(); } catch {}
     process.exit(0);
   });
-  setTimeout(() => process.exit(1), 10_000).unref();
 };
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT",  () => shutdown("SIGINT"));
+if (process.platform === "win32") {
+  process.on("SIGHUP",   () => shutdown("SIGHUP"));   // cierre de la ventana de la consola
+  process.on("SIGBREAK", () => shutdown("SIGBREAK")); // Ctrl+Break
+}
 
 // Se confia en el proxy inverso para obtener la IP real del cliente.
 // Necesario para que express-rate-limit identifique correctamente al usuario:
@@ -444,6 +464,12 @@ if (/^\d+\.\d+\.\d+\.\d+$/.test(HOST) && !["0.0.0.0", "127.0.0.1"].includes(HOST
   HOST = "0.0.0.0";
   process.env.HOST = HOST;
 }
+// Si el puerto está ocupado (EADDRINUSE) u otro error al escuchar, no hay servidor
+// que atender: se sale con código 1 en vez de quedar vivo sin escuchar.
+httpServer.on("error", (err) => {
+  console.error(`[❌ ERROR] No se pudo escuchar en ${HOST}:${PORT}: ${err.code || err.message}`);
+  process.exit(1);
+});
 httpServer.listen(PORT, HOST, async () => {
   const line = "-".repeat(52);
 
