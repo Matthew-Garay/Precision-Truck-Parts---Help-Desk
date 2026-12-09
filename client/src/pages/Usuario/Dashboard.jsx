@@ -42,6 +42,7 @@ import { useTheme } from '../../context/theme-context.js';
 import { SeccionEstadisticas, SeccionMetricasUsuario, KanbanBoard, PanelDerecho } from '../../components/DashboardShared.jsx';
 import MenuLateral from '../../components/MenuLateral.jsx';
 import CampanaNotificaciones from '../../components/CampanaNotificaciones.jsx';
+import AsistenteFlotante from '../../components/Conocimiento/AsistenteFlotante.jsx';
 import { useTicketNotification } from '../../hooks/use-ticket-notification.js';
 // Cada pantalla se descarga solo cuando se abre (antes todas venían en el
 // archivo inicial: 1.6 MB). Ver <Suspense> en el área de contenido.
@@ -368,6 +369,8 @@ export default function UsuarioDashboard({ usuario = {}, onLogout, onUsuarioActu
 
       <PanelDerecho T={T} nombre={nombreCompleto} departamento={departamento} sucursal={usuario.sucursal || usuario.nombre_sucursal || "-"}
         tickets={tickets} fotoUrl={usuario.foto_url} etiquetaRol="Usuario activo" />
+
+      <AsistenteFlotante T={T} onCrearReporte={() => onNavigate('/usuario/nuevo')} />
     </div>
   );
 }

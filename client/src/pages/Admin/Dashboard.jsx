@@ -46,6 +46,7 @@ import { useAutoRefresh } from '../../hooks/use-auto-refresh.js';
 import { SeccionEstadisticas, SeccionMetricas, KanbanBoard, PanelDerecho } from '../../components/DashboardShared.jsx';
 import MenuLateral from '../../components/MenuLateral.jsx';
 import CampanaNotificaciones from '../../components/CampanaNotificaciones.jsx';
+import AsistenteFlotante from '../../components/Conocimiento/AsistenteFlotante.jsx';
 import { useTicketNotification } from '../../hooks/use-ticket-notification.js';
 // Cada pantalla se descarga solo cuando se abre (antes todas venían en el
 // archivo inicial: 1.6 MB). Ver <Suspense> en el área de contenido.
@@ -410,6 +411,8 @@ function AdminDashboardInner({ usuario, onLogout, onUsuarioActualizado }) {
       <PanelDerecho T={T} nombre={nombreCompleto} departamento={departamento} sucursal={sucursal}
         tickets={tickets} fotoUrl={usuario.foto_url}
         etiquetaRol="Activo" />
+
+      <AsistenteFlotante T={T} />
     </div>
   );
 }

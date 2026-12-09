@@ -37,6 +37,7 @@ import { partesResaltadas } from '../../utils/resaltar.js';
 import { RADIUS, SLATE } from '../../utils/design-system.js';
 import { FS } from '../../utils/tipografia.js';
 import { fechaCorta } from '../../utils/fechas.js';
+import AsistentePasos from './AsistentePasos.jsx';
 
 const BRAND = "#F47920";
 // SLATE solo define 200-900 sin 100/500/800: se completan aquí.
@@ -297,6 +298,7 @@ export default function ConsultaConocimiento({ T, onCrearReporte, onEditarArticu
 
   return (
     <div style={{ background: T.bg, minHeight: "100%", fontFamily: "'Inter','Segoe UI',sans-serif" }}>
+      <AsistentePasos T={T} onCrearReporte={onCrearReporte} />
       {/* ── Buscador ─────────────────────────────────────────── */}
       <div style={{ background: isDark ? "linear-gradient(160deg,#0b0e16 0%,#161c2b 100%)" : "linear-gradient(160deg,#f8fafc 0%,#fff4ec 100%)", borderBottom: `1px solid ${borde}`, padding: "32px 16px 28px" }}>
         <div style={{ maxWidth: 700, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>

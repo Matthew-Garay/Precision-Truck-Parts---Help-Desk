@@ -113,6 +113,7 @@ import manualesRoutes    from './routes/manuales-routes.js';
 import { insumosConStockCritico } from './services/alertas-stock.js';
 import { rutaFotoExistente } from './services/foto-empleado.js';
 import conocimientoRoutes from './routes/conocimiento-routes.js';
+import asistenteRoutes    from './routes/asistente-routes.js';
 import Conocimiento      from './services/conocimiento.js';
 import { MANUALES_DIR }  from './middlewares/upload-manuales.js';
 
@@ -373,6 +374,7 @@ app.use("/api/solicitudes", solicitudesRoutes);
 app.use("/api/manuales",    manualesRoutes);
 app.use("/api/monitor",     monitorRoutes);
 app.use("/api/conocimiento", conocimientoRoutes);
+app.use("/api/asistente", asistenteRoutes);
 
 // Cualquier ruta /api/* no registrada retorna JSON con 404, nunca HTML.
 app.use("/api", (req, res) => {
