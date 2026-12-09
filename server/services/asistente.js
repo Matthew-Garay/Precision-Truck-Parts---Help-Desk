@@ -15,12 +15,12 @@
  */
 import Conocimiento from './conocimiento.js';
 import pool from '../config/db.js';
-import { buscar } from '../utils/busqueda-conocimiento.js';
+import { buscar, fragmento, normalizar as normalizarBusqueda, terminos } from '../utils/busqueda-conocimiento.js';
 import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino } from '../utils/asistente-texto.js';
 import { STOCK_BAJO } from '../utils/stock.js';
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 30000;
 const MAX_FUENTES = 3;
 const MAX_CARACTERES_FUENTE = 1500;
 
@@ -29,8 +29,13 @@ export const configurado = () => Boolean(process.env.GEMINI_API_KEY);
 /** Artículos y manuales publicados que mejor responden al problema. */
 export const fuentesPara = async (problema) => {
   const docs = (await Conocimiento.indice()).filter(d => d.publicado !== false);
+  // Una fuente con una sola palabra en común suele ser irrelevante (p. ej. "computadora"
+  // sola). Con dos o más palabras en la pregunta, la fuente debe cubrir al menos dos.
+  const minimo = Math.min(2, terminos(problema).length);
   // buscar() quita el cuerpo del resultado: se toma del índice por id y tipo.
-  return buscar(docs, problema, { limite: MAX_FUENTES }).map(r => ({
+  return buscar(docs, problema, { limite: MAX_FUENTES })
+    .filter(r => r.coincidencias >= minimo)
+    .map(r => ({
     ...r,
     cuerpo: docs.find(d => d.id === r.id && d.tipo === r.tipo)?.cuerpo ?? r.fragmento ?? '',
   }));
@@ -49,6 +54,7 @@ Al final, en la ÚLTIMA línea, escribe exactamente una de estas tres opciones:
 DESTINO: insumo (si la persona necesita un material, tóner, tinta, cable u otro consumible que se pide)
 DESTINO: ticket (si es un problema técnico que hay que reportar a Soporte)
 DESTINO: ninguno (si no aplica ninguna de las dos)
+Nunca des pasos que pidan abrir el equipo, quitar piezas, cambiar voltajes o configuraciones de hardware. En ese caso di que lo reporte y usa DESTINO: ticket.
 No pidas ni repitas datos personales. No respondas nada que no sea de soporte.`;
 
 /**
@@ -92,12 +98,19 @@ const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '
  * (nombre, marca, modelo o descripción). Empleados solo ven insumos visibles y sin existencias.
  * Devuelve null si el problema no tiene palabras buscables.
  */
+// Palabras que indican que la persona busca un material (no un problema técnico).
+const INTENCION_INSUMO = /\b(toner|tinta|cartucho|ribbon|cinta|cable|bateria|pila|papel|etiqueta|insumo|insumos|comprar|pedir|solicitar|existencia|existencias|stock|reponer|reposicion|consumible|consumibles|removedor|limpiador|mouse|teclado|cargador)\b/;
+
 export const catalogoParaProblema = async (problema, esAdmin) => {
-  const tokens = [...new Set(normalizar(problema).split(/[^a-z0-9]+/)
+  const norm = normalizar(problema);
+  const tokens = [...new Set(norm.split(/[^a-z0-9]+/)
     .filter(t => t.length >= 2 && !PALABRAS_GENERICAS.has(t)))].slice(0, 5);
-  if (!tokens.length) return null;
-  const condiciones = tokens.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ? OR i.descripcion LIKE ?)').join(' OR ');
-  const params = tokens.flatMap(t => [`%${t}%`, `%${t}%`, `%${t}%`, `%${t}%`]);
+  // Solo se busca si pide un material o si trae un modelo (letras y números, p. ej. l6171).
+  const traeModelo = tokens.some(t => /\d/.test(t) && /[a-z]/.test(t));
+  if (!tokens.length || (!INTENCION_INSUMO.test(norm) && !traeModelo)) return null;
+  // Solo nombre, marca y modelo: la descripción menciona cosas genéricas (computadora, internet) y da falsos positivos.
+  const condiciones = tokens.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ?)').join(' OR ');
+  const params = tokens.flatMap(t => [`%${t}%`, `%${t}%`, `%${t}%`]);
   const [filas] = await pool.query(
     `SELECT i.nombre, i.marca, i.modelo, i.descripcion, c.nombre_categoria AS categoria
        FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria
@@ -108,7 +121,7 @@ export const catalogoParaProblema = async (problema, esAdmin) => {
   // Puntaje: cuántas palabras del problema aparecen en el insumo. Se quedan los mejores.
   const puntuadas = filas
     .map(f => {
-      const texto = normalizar([f.nombre, f.marca, f.modelo, f.descripcion].join(' '));
+      const texto = normalizar([f.nombre, f.marca, f.modelo].join(' '));
       return { f, puntos: tokens.filter(t => texto.includes(t)).length };
     })
     .filter(x => x.puntos > 0);
@@ -123,7 +136,7 @@ export const catalogoParaProblema = async (problema, esAdmin) => {
   // las coincidencias son solo de marca o tipo y no sirven como respuesta segura.
   const modelos = tokens.filter(t => /\d/.test(t));
   const modeloRegistrado = modelos.length === 0 || elegidas.some(f => {
-    const texto = normalizar([f.nombre, f.marca, f.modelo, f.descripcion].join(' '));
+    const texto = normalizar([f.nombre, f.marca, f.modelo].join(' '));
     return modelos.some(m => texto.includes(m));
   });
   const encabezado = modeloRegistrado
@@ -195,8 +208,16 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
   }
   const problema = sanitizar(problemaCrudo);
   const fuentes = await fuentesPara(problema);
+  // De cada fuente se envía el pasaje donde aparecen las palabras del problema,
+  // no el inicio del documento (portada e índice), que casi nunca responde.
+  const terminosProblema = terminos(problema);
+  const pasaje = (f) => {
+    const texto = String(f.cuerpo || f.resumen || '');
+    if (!f.cuerpo || !terminosProblema.length) return texto.slice(0, MAX_CARACTERES_FUENTE);
+    return fragmento(texto, normalizarBusqueda(texto), terminosProblema, MAX_CARACTERES_FUENTE).texto;
+  };
   const bloqueFuentes = fuentes.length
-    ? fuentes.map((f, i) => `FUENTE ${i + 1} (${f.titulo}):\n${String(f.cuerpo || f.resumen || '').slice(0, MAX_CARACTERES_FUENTE)}`).join('\n\n')
+    ? fuentes.map((f, i) => `FUENTE ${i + 1} (${f.titulo}):\n${pasaje(f)}`).join('\n\n')
     : 'Sin fuentes: no hay artículos relacionados.';
   const previos = historialSeguro(historial);
   const bloqueHistorial = previos.length
