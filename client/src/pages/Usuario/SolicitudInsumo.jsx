@@ -92,8 +92,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
   const [,                setSolPages]        = useState(1);
   const [solLimit,        setSolLimit]        = useState(25);
   const [solTotal,        setSolTotal]        = useState(0);
-  // Por defecto solo las solicitudes propias: las salidas de la sucursal (de otras personas) se ven con el filtro "Origen".
-  const [filtrosSol,      setFiltrosSol]      = useState({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "sistema" });
+  const [filtrosSol,      setFiltrosSol]      = useState({ busqueda: "", estatus: "Todos", prioridad: "Todos" });
   const [cargandoSol,     setCargandoSol]     = useState(false);
   const [solicitudVer,    setSolicitudVer]    = useState(null);
 
@@ -243,7 +242,6 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
     { key: "busqueda",  label: "Búsqueda Rápida", type: "search", placeholder: "Folio...", debounce: 300 },
     { key: "estatus",   label: "Estatus",         type: "select", opts: ["Todos", "En proceso", "Aceptado", "Rechazado", "Cancelado"] },
     { key: "prioridad", label: "Prioridad",        type: "select", opts: ["Todos", "Urgente", "Alta", "Media", "Baja"] },
-    { key: "origen",    label: "Origen",           type: "select", opts: [{ value: "Todos", label: "Todos" }, { value: "interno", label: "Entregas directas de Soporte" }, { value: "sistema", label: "Solicitudes hechas en el sistema" }] },
   ];
 
   // La lista mezcla mis solicitudes (SOL-) y las salidas manuales hechas a
@@ -272,9 +270,6 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
         const salidas = agruparSalidas(movs).filter(g => coincideFiltrosSalida(g, f));
         let combo = [...filtradas, ...salidas]
           .sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
-        // "interno" = salidas internas (SAL-), "sistema" = solicitudes (SOL-).
-        if (f.origen === "interno") combo = combo.filter(x => x.es_salida);
-        else if (f.origen === "sistema") combo = combo.filter(x => !x.es_salida);
         const total = combo.length;
         const ini = (p - 1) * l;
         setSolicitudes(combo.slice(ini, ini + l));
@@ -335,7 +330,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
 
   useAutoRefresh(() => { if (tab === "historial") cargarSolicitudes(filtrosSolRef.current, solPage, solLimit); }, 120000, [solPage, solLimit]);
 
-  const hayFiltrosSol = filtrosSol.busqueda || filtrosSol.estatus !== "Todos" || filtrosSol.prioridad !== "Todos" || filtrosSol.origen !== "sistema";
+  const hayFiltrosSol = filtrosSol.busqueda || filtrosSol.estatus !== "Todos" || filtrosSol.prioridad !== "Todos";
   const { total: totalSol, enProceso: pendientesSol, aceptados: aceptadosSol, rechazados: rechazadosSol, totalPiezas, prioridades, topInsumos, actividadMes } = statsGlobal;
   const tasaSol      = (aceptadosSol + rechazadosSol) > 0 ? Math.round(aceptadosSol / (aceptadosSol + rechazadosSol) * 100) : 0;
   const tasaColorSol = tasaSol >= 75 ? "#16a34a" : tasaSol >= 50 ? "#ca8a04" : "#dc2626";
@@ -378,7 +373,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                 campos={camposFiltroSol}
                 valores={filtrosSol}
                 onChange={(k, v) => { setFiltrosSol(p => ({ ...p, [k]: v })); setSolPage(1); }}
-                onLimpiar={() => { setFiltrosSol({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "sistema" }); setSolPage(1); }}
+                onLimpiar={() => { setFiltrosSol({ busqueda: "", estatus: "Todos", prioridad: "Todos" }); setSolPage(1); }}
                 T={T}
               />
             </div>
