@@ -503,6 +503,10 @@ export default function ModalSalidaInsumo({ insumos = [], insumoInicial = null, 
           onElegir={emp => {
             setSolicitanteId(String(emp.id_empleado));
             setSolicitanteTxt(nombreEmpleado(emp));
+            // El destino es la sucursal del colaborador. Si coincide con el origen
+            // se deja vacío (consumo sin sucursal destino), porque origen y destino no pueden ser iguales.
+            const sucursalColab = emp.id_sucursal != null ? String(emp.id_sucursal) : "";
+            setRutaDestino(sucursalColab && sucursalColab !== rutaOrigen ? sucursalColab : "");
             setBuscandoPersona(false);
           }} />
       )}

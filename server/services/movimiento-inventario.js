@@ -182,10 +182,12 @@ const MovimientoInventario = {
 
   listar: async ({
     page = 1, limit = 50, tipo, id_insumo, id_sucursal, id_sucursal_destino,
-    id_sucursal_relacionada, manuales, folio, q, fecha_inicio, fecha_fin,
+    id_sucursal_relacionada, id_solicitante, manuales, folio, q, fecha_inicio, fecha_fin,
   } = {}) => {
     const where = [];
     const params = [];
+    // Salidas internas hechas a esta persona (solo SAL-, no solicitudes SOL-).
+    if (id_solicitante) { where.push("sa.id_solicitante = ?");            params.push(id_solicitante); }
     if (tipo)         { where.push("m.tipo = ?");                          params.push(tipo); }
     if (id_insumo)    { where.push("m.id_insumo = ?");                     params.push(id_insumo); }
     if (id_sucursal_destino) { where.push("m.id_sucursal_destino = ?");    params.push(id_sucursal_destino); }

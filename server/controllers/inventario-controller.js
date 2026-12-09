@@ -484,6 +484,10 @@ export const getMovimientosInventario = async (req, res) => {
 export const getSalidasMiSucursal = async (req, res) => {
   try {
     const u = req.usuario ?? {};
+    const esAdmin = u.id_rol === 1;
+    // Personal: solo las salidas internas hechas a su nombre, no las de toda la sucursal.
+    const id_solicitante = esAdmin ? undefined : toPosId(u.id_empleado);
+    if (!esAdmin && !id_solicitante) return res.json({ rows: [], total: 0 });
     let id_sucursal = toPosId(u.id_sucursal);
     if (!id_sucursal && u.id_empleado) {
       const [[emp]] = await pool.query(
@@ -492,14 +496,15 @@ export const getSalidasMiSucursal = async (req, res) => {
       );
       id_sucursal = toPosId(emp?.id_sucursal);
     }
-    if (!id_sucursal) return res.json({ rows: [], total: 0 });
+    if (esAdmin && !id_sucursal) return res.json({ rows: [], total: 0 });
 
     const q = req.query ?? {};
     const { rows, total } = await MovimientoInventario.listar({
       page:  Math.max(parseInt(q.page) || 1, 1),
       limit: Math.min(Math.max(parseInt(q.limit) || 100, 1), 500),
       tipo:  "Salida",
-      id_sucursal_relacionada: id_sucursal,
+      id_sucursal_relacionada: esAdmin ? id_sucursal : undefined,
+      id_solicitante,
       q: typeof q.q === "string" && q.q.trim() ? q.q.trim().slice(0, 100) : undefined,
     });
     // Los datos internos no se entregan al rol Usuario: el stock antes y después

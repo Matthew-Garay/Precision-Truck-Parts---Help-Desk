@@ -92,7 +92,8 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
   const [,                setSolPages]        = useState(1);
   const [solLimit,        setSolLimit]        = useState(25);
   const [solTotal,        setSolTotal]        = useState(0);
-  const [filtrosSol,      setFiltrosSol]      = useState({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "Todos" });
+  // Por defecto solo las solicitudes propias: las salidas de la sucursal (de otras personas) se ven con el filtro "Origen".
+  const [filtrosSol,      setFiltrosSol]      = useState({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "sistema" });
   const [cargandoSol,     setCargandoSol]     = useState(false);
   const [solicitudVer,    setSolicitudVer]    = useState(null);
 
@@ -334,7 +335,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
 
   useAutoRefresh(() => { if (tab === "historial") cargarSolicitudes(filtrosSolRef.current, solPage, solLimit); }, 120000, [solPage, solLimit]);
 
-  const hayFiltrosSol = filtrosSol.busqueda || filtrosSol.estatus !== "Todos" || filtrosSol.prioridad !== "Todos" || filtrosSol.origen !== "Todos";
+  const hayFiltrosSol = filtrosSol.busqueda || filtrosSol.estatus !== "Todos" || filtrosSol.prioridad !== "Todos" || filtrosSol.origen !== "sistema";
   const { total: totalSol, enProceso: pendientesSol, aceptados: aceptadosSol, rechazados: rechazadosSol, totalPiezas, prioridades, topInsumos, actividadMes } = statsGlobal;
   const tasaSol      = (aceptadosSol + rechazadosSol) > 0 ? Math.round(aceptadosSol / (aceptadosSol + rechazadosSol) * 100) : 0;
   const tasaColorSol = tasaSol >= 75 ? "#16a34a" : tasaSol >= 50 ? "#ca8a04" : "#dc2626";
@@ -377,7 +378,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
                 campos={camposFiltroSol}
                 valores={filtrosSol}
                 onChange={(k, v) => { setFiltrosSol(p => ({ ...p, [k]: v })); setSolPage(1); }}
-                onLimpiar={() => { setFiltrosSol({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "Todos" }); setSolPage(1); }}
+                onLimpiar={() => { setFiltrosSol({ busqueda: "", estatus: "Todos", prioridad: "Todos", origen: "sistema" }); setSolPage(1); }}
                 T={T}
               />
             </div>
