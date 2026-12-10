@@ -32,6 +32,10 @@
  *    creados y emite el evento "ticket:sin_atender" a los admins.
  *    Usa el Set sinAtenderAlertados para evitar alertas repetidas.
  *
+ * 6. Entradas de inventario a Zoho Sheets (1 min después de arrancar y luego cada 10 min)
+ *    Copia a la pestaña "Entradas de insumos" las entradas que aún no estén.
+ *    Solo corre si hay credenciales de Zoho en el entorno.
+ *
  * Todos los intervalos usan .unref() para que no impidan el cierre
  * natural del proceso de Node.js cuando se recibe una senal de terminacion.
  * Los Sets de deduplicacion provienen de alertState.js y sobreviven reinicios.
@@ -45,6 +49,7 @@
 import pool   from '../config/db.js';
 import { crearSetsPersistentes } from './alert-state.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
+import { sincronizarEntradas } from '../services/sheets-inventario.js';
 
 // stockEnviadoHoy se inicializa al llamar iniciarWorkers()
 let _stockEnviadoHoy = null;
@@ -197,5 +202,18 @@ export function iniciarWorkers(io) {
     }
   }, 60 * 60 * 1000);
   ivSinAtender.unref();
+
+  // -- Entradas de inventario a Zoho Sheets (cada 10 min) -----------
+  // Agrega solo las entradas que faltan en la hoja (por ID movimiento), así que
+  // un intento fallido se recupera solo en el siguiente ciclo sin duplicar filas.
+  // La sincronización es en cadena, por lo que no se traslapa con la de un alta.
+  if (process.env.ZOHO_SHEETS_REFRESH_TOKEN) {
+    const sincronizarSheet = () =>
+      sincronizarEntradas().catch((err) => console.error("[sheets entradas]", err.message));
+    const arranque = setTimeout(sincronizarSheet, 60 * 1000);
+    arranque.unref();
+    const ivSheets = setInterval(sincronizarSheet, 10 * 60 * 1000);
+    ivSheets.unref();
+  }
 
 }

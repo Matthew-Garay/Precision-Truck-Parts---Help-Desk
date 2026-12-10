@@ -56,6 +56,92 @@ function RespuestaFormateada({ texto, T }) {
   );
 }
 
+const PRIORIDADES_TICKET = ["Urgente", "Alta", "Media", "Baja"];
+
+// Propuesta de ticket: la persona revisa y confirma. Nada se crea sin el botón.
+function TarjetaTicket({ ticket, T, onEstado }) {
+  const isDark = T.isDark;
+  const borde = isDark ? "rgba(255,255,255,0.08)" : T.border;
+  const fondo = isDark ? "#0f1117" : "#fafafa";
+  const [titulo, setTitulo] = useState(ticket.titulo);
+  const [prioridad, setPrioridad] = useState(ticket.prioridad);
+  const [categoria, setCategoria] = useState(ticket.id_categoria ? String(ticket.id_categoria) : "");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const campo = { width: "100%", height: 36, padding: "0 10px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: isDark ? "#141720" : "#fff", color: T.text, fontSize: FS.cuerpo, boxSizing: "border-box" };
+  const etiqueta = { display: "flex", flexDirection: "column", gap: 4, fontSize: FS.etiqueta, fontWeight: 700, color: T.textFaint };
+
+  if (ticket.estado === "creado") {
+    return (
+      <div role="status" style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: fondo, fontSize: FS.cuerpo, color: T.text }}>
+        Ticket creado: folio <strong>{ticket.folio}</strong>. Soporte lo atenderá.
+      </div>
+    );
+  }
+  if (ticket.estado === "descartado") {
+    return <p style={{ margin: 0, alignSelf: "stretch", fontSize: FS.etiqueta, color: T.textFaint }}>Propuesta descartada.</p>;
+  }
+
+  const crear = async () => {
+    setError("");
+    if (!titulo.trim()) { setError("Escribe un título."); return; }
+    if (!categoria) { setError("Elige una categoría."); return; }
+    const datos = new FormData();
+    datos.append("titulo", titulo.trim());
+    datos.append("descripcion", ticket.descripcion);
+    datos.append("prioridad", prioridad);
+    datos.append("id_categoria", categoria);
+    setEnviando(true);
+    try {
+      const r = await apiFetch("/api/tickets", { method: "POST", body: datos });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "No se pudo crear el ticket.");
+      onEstado({ estado: "creado", folio: data.folio_ticket });
+    } catch (err) {
+      setError(err.message || "No se pudo crear el ticket.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div role="group" aria-label="Propuesta de ticket" style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: fondo, display: "flex", flexDirection: "column", gap: 10 }}>
+      <p style={{ margin: 0, fontSize: FS.cuerpo, fontWeight: 700, color: T.text }}>Propuesta de ticket</p>
+      <label style={etiqueta}>Título
+        <input value={titulo} maxLength={200} onChange={e => setTitulo(e.target.value)} style={campo} />
+      </label>
+      <label style={etiqueta}>Categoría
+        <select value={categoria} onChange={e => setCategoria(e.target.value)} style={campo}>
+          <option value="">Elige una categoría</option>
+          {ticket.categorias.map(c => <option key={c.id} value={String(c.id)}>{c.nombre}</option>)}
+        </select>
+      </label>
+      {!ticket.id_categoria && (
+        <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint }}>No estoy seguro de la categoría: elígela tú.</p>
+      )}
+      <label style={etiqueta}>Prioridad
+        <select value={prioridad} onChange={e => setPrioridad(e.target.value)} style={campo}>
+          {PRIORIDADES_TICKET.map(p => <option key={p} value={p}>{p}</option>)}
+        </select>
+      </label>
+      <div style={{ fontSize: FS.etiqueta, color: T.textFaint, whiteSpace: "pre-wrap" }}>
+        <span style={{ fontWeight: 700 }}>Descripción: </span>{ticket.descripcion}
+      </div>
+      {error && <p role="alert" style={{ margin: 0, fontSize: FS.etiqueta, color: "#dc2626" }}>{error}</p>}
+      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+        <button type="button" onClick={() => onEstado({ estado: "descartado" })} disabled={enviando}
+          style={{ height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.textFaint, fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer" }}>
+          Descartar
+        </button>
+        <button type="button" onClick={crear} disabled={enviando}
+          style={{ height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: "none", background: "#F47920", color: "#fff", fontWeight: 700, fontSize: FS.cuerpo, cursor: enviando ? "wait" : "pointer", opacity: enviando ? 0.7 : 1 }}>
+          {enviando ? "Creando…" : "Crear ticket"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVerInventario, onVerIncidencias, onVerManual, compacto = false }) {
   const isDark = T.isDark;
   const [mensajes, setMensajes] = useState([]);
@@ -89,8 +175,12 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "No se pudieron generar los pasos.");
+      if (data.tipo === "ticket") {
+        setMensajes(prev => [...prev, { rol: "asistente", pasos: `Propuesta de ticket: ${data.borrador.titulo}`, ticket: { ...data.borrador, categorias: data.categorias, estado: "pendiente" } }]);
+        return;
+      }
       setMensajes(prev => [...prev, {
-        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], manuales: data.manuales || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), destino: data.destino || "ninguno",
+        rol: "asistente", pasos: data.pasos, generico: data.generico, fuentes: data.fuentes || [], manuales: data.manuales || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), usaRegistros: Boolean(data.usaRegistros), destino: data.destino || "ninguno",
       }]);
     } catch (err) {
       setError(err.message || "No se pudieron generar los pasos.");
@@ -135,11 +225,16 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
             <div key={i} style={{ alignSelf: "flex-end", maxWidth: "85%", padding: "8px 12px", borderRadius: RADIUS.card, background: isDark ? "#2a2010" : "#fff4ea", color: T.text, fontSize: FS.cuerpo, whiteSpace: "pre-wrap" }}>
               {m.texto}
             </div>
+          ) : m.ticket ? (
+            <TarjetaTicket key={i} ticket={m.ticket} T={T}
+              onEstado={(cambio) => setMensajes(prev => prev.map((x, j) => (j === i ? { ...x, ticket: { ...x.ticket, ...cambio } } : x)))} />
           ) : (
             <div key={i} style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: isDark ? "#0f1117" : "#fafafa" }}>
               <RespuestaFormateada texto={m.pasos || ""} T={T} />
               <p style={{ margin: "10px 0 0", fontSize: FS.etiqueta, color: T.textFaint }}>
-                {m.usaCatalogo
+                {m.usaRegistros
+                  ? "Basado en tus tickets y solicitudes."
+                  : m.usaCatalogo
                   ? "Basado en el catálogo de insumos."
                   : m.usaInventario
                   ? "Basado en el inventario actual."
@@ -196,7 +291,7 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
           Describe tu problema
         </label>
         <textarea id="asistente-problema" value={texto} onChange={e => setTexto(e.target.value.slice(0, MAX))} onKeyDown={onTecla}
-          rows={2} placeholder={mensajes.length ? "Escribe el seguimiento, por ejemplo: sigue sin funcionar" : "Ejemplo: la impresora de recepción no imprime"}
+          rows={2} placeholder={mensajes.length ? "Escribe el seguimiento, por ejemplo: sigue sin funcionar" : "Ejemplo: la impresora de recepción no imprime, o: crea un ticket de la impresora"}
           style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: isDark ? "#0f1117" : "#fff", color: T.text, fontSize: FS.cuerpo, fontFamily: "inherit", resize: "vertical" }} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: FS.etiqueta, color: T.textFaint }}>

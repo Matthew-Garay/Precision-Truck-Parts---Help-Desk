@@ -16,7 +16,7 @@
 import Conocimiento from './conocimiento.js';
 import pool from '../config/db.js';
 import { buscar, fragmento, normalizar as normalizarBusqueda, terminos } from '../utils/busqueda-conocimiento.js';
-import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino } from '../utils/asistente-texto.js';
+import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino, leerJson, normalizarBorrador, esPreguntaDeEstado } from '../utils/asistente-texto.js';
 import { STOCK_BAJO } from '../utils/stock.js';
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -47,9 +47,11 @@ Formato: primero una frase corta que resume el problema o la respuesta. Después
 Si hay CATÁLOGO con insumos, recomienda UNO solo: el que coincide con el modelo exacto si aparece; si no, el de mejor coincidencia. Escribe su nombre exacto y di por qué (modelo o marca). Si hay otras opciones, menciónalas en una frase. Si el ROL es empleado, di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). Si el ROL es administrador, di que Soporte o el encargado los solicita y que se entregan desde Inventario. No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
 Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere reportarlo a Soporte para que revise el modelo (ROL empleado: crear un ticket; ROL administrador: asignarlo a un técnico desde Incidencias).
 Si el CATÁLOGO dice que un modelo NO aparece registrado, o que ningún insumo cubre todo lo pedido, no recomiendes ninguno: no afirmes que sirve, dilo y pide confirmar con Soporte antes de pedirlo.
-Si el ROL es administrador y preguntan qué comprar o por existencias, responde con los nombres exactos de los insumos del INVENTARIO (con sus existencias), agrupados por categoría. En ese caso no des pasos genéricos y puedes usar más de 6 líneas. No inventes precios, proveedores ni cantidades que no aparezcan en el INVENTARIO.
+Si el ROL es administrador y preguntan qué comprar o por existencias, responde con los nombres exactos de los insumos del INVENTARIO (con sus existencias). Si preguntan qué reponer o comprar, empieza por los de existencias 0 y luego los de existencias 1, máximo 15 nombres, y di cuántos hay en total. En ese caso no des pasos genéricos y puedes usar más de 6 líneas. No inventes precios, proveedores ni cantidades que no aparezcan en el INVENTARIO.
 Si el ROL es empleado y preguntan por existencias, di en una frase que no puedes mostrar existencias y que pueden pedir el insumo en Gestión de Insumos > Nueva Solicitud.
 Si el ROL es administrador, nunca digas que cree un ticket ni que pida un insumo: el administrador no crea tickets ni solicitudes. Para un problema técnico di que lo asigne a un técnico de Soporte desde Incidencias (DESTINO: ticket). Para material, di que se entregue desde Inventario (DESTINO: insumo).
+PANTALLAS reales (usa solo estos nombres; no inventes botones, enlaces ni menús). Empleado: Nuevo Reporte (crear un ticket), Historial de Incidencias (ver sus tickets), Gestión de Insumos (Nueva Solicitud), Manuales de Incidencias, Configuración. Administrador: Dashboard, Historial de Incidencias, Historial de Insumos, Inventario, Rendimiento Técnicos, Personal, Manuales de Incidencias, Configuración. Inicio de sesión: Recuperar contraseña (se envía un código al correo).
+Si hay MIS REGISTROS y la persona pregunta por su ticket o solicitud, responde con el estatus real de esos registros; no des pasos genéricos. Si el registro que busca no aparece, dilo y sugiere revisar Historial de Incidencias.
 Si hay CONVERSACIÓN PREVIA, úsala para entender mensajes de seguimiento (por ejemplo "sigue sin funcionar"), pero responde solo al último mensaje del usuario.
 Al final, en la ÚLTIMA línea, escribe exactamente una de estas tres opciones:
 DESTINO: insumo (si la persona necesita un material, tóner, tinta, cable u otro consumible que se pide)
@@ -158,12 +160,33 @@ export const catalogoParaProblema = async (problema, esAdmin) => {
   };
 };
 
+/**
+ * Últimos tickets y solicitudes de la persona (solo los suyos). Sirve para responder
+ * "¿en qué va mi ticket?" con datos reales en vez de pasos genéricos.
+ */
+export const misRegistros = async (idEmpleado) => {
+  const id = Number(idEmpleado);
+  if (!id) return '';
+  const [tickets] = await pool.query(
+    `SELECT folio_ticket AS folio, titulo, estatus, fecha_subido AS fecha
+       FROM ticket WHERE id_empleado = ? ORDER BY fecha_subido DESC LIMIT 5`, [id]);
+  const [solicitudes] = await pool.query(
+    `SELECT folio_solicitud AS folio, estatus, prioridad, fecha
+       FROM solicitud WHERE id_empleado = ? ORDER BY fecha DESC LIMIT 5`, [id]);
+  const fecha = (d) => new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  const lineas = [
+    ...tickets.map(t => `- Ticket ${t.folio} · "${sanitizar(t.titulo)}" · estatus: ${t.estatus} · creado: ${fecha(t.fecha)}`),
+    ...solicitudes.map(s => `- Solicitud de insumos ${s.folio} · estatus: ${s.estatus} · prioridad: ${s.prioridad} · creada: ${fecha(s.fecha)}`),
+  ];
+  return lineas.join('\n');
+};
+
 /** Llama a Gemini y devuelve el texto de la respuesta. */
 const ESPERA_REINTENTO_MS = 2000;
 
-export const llamarGemini = async (contenido) => {
-  // Gemini a veces responde 429/503 por saturación: se reintenta una vez antes de rendirse.
-  for (let intento = 1; intento <= 2; intento++) {
+export const llamarGemini = async (contenido, { sistema = instruccion, json = false } = {}) => {
+  // Gemini a veces responde 429/503 por saturación: hasta 3 intentos, con espera creciente.
+  for (let intento = 1; intento <= 3; intento++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
@@ -171,15 +194,15 @@ export const llamarGemini = async (contenido) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instruccion }] },
+          systemInstruction: { parts: [{ text: sistema }] },
           contents: [{ role: 'user', parts: [{ text: contenido }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1200, ...(json ? { responseMimeType: 'application/json' } : {}) },
         }),
         signal: ctrl.signal,
       });
       const datos = await res.json().catch(() => ({}));
       if (res.status === 429 || res.status === 503) {
-        if (intento === 1) { await new Promise(r => setTimeout(r, ESPERA_REINTENTO_MS)); continue; }
+        if (intento < 3) { await new Promise(r => setTimeout(r, ESPERA_REINTENTO_MS * intento)); continue; }
         const e = new Error('El asistente está ocupado en este momento. Intenta de nuevo en un minuto.');
         e.codigo = 503;
         throw e;
@@ -199,6 +222,31 @@ export const llamarGemini = async (contenido) => {
       clearTimeout(timer);
     }
   }
+};
+
+const instruccionTicket = `Eres el asistente de Precision HelpDesk. Con el texto de una persona, propone un ticket de soporte.
+Responde SOLO con un objeto JSON: {"titulo": "...", "prioridad": "Urgente|Alta|Media|Baja", "id_categoria": número o null}.
+titulo: máximo 80 caracteres, en español, resume el problema. No inventes datos.
+prioridad: Urgente = bloquea el trabajo por completo; Alta = afecta a varias personas; Media = molestia menor; Baja = puede esperar. Si la persona indica la prioridad, respétala.
+id_categoria: solo un número de la lista CATEGORÍAS; null si ninguna encaja.`;
+
+/**
+ * Propone un ticket a partir de lo que describe la persona. No lo crea: la persona
+ * revisa la propuesta y la confirma desde el chat.
+ */
+export const borradorTicket = async (texto) => {
+  if (!configurado()) {
+    const e = new Error('El asistente no está configurado.');
+    e.codigo = 503;
+    throw e;
+  }
+  const [categorias] = await pool.query(
+    `SELECT id_categoria AS id, nombre_categoria AS nombre
+       FROM categoria WHERE en_ticket = 1 ORDER BY nombre_categoria`);
+  const lista = categorias.map(c => `${c.id}: ${c.nombre}`).join('\n');
+  const crudo = await llamarGemini(`CATEGORÍAS:\n${lista}\n\nTEXTO DE LA PERSONA:\n${sanitizar(texto)}`,
+    { sistema: instruccionTicket, json: true });
+  return { borrador: normalizarBorrador(leerJson(crudo), { categorias, textoOriginal: texto }), categorias };
 };
 
 /**
@@ -254,7 +302,19 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
   } catch (err) {
     console.error('[asistente] No se pudo leer el catálogo:', err.message);
   }
-  const crudo = await llamarGemini(`ROL: ${esAdmin ? 'administrador' : 'empleado'}\n\n${bloqueHistorial}${bloqueCatalogo}${bloqueInventario}PROBLEMA:\n${problema}\n\n${bloqueFuentes}`);
+  // Consulta de estado: solo los registros propios, y solo si la persona la pide.
+  let bloqueRegistros = '';
+  let usaRegistros = false;
+  if (!esAdmin && esPreguntaDeEstado(problema)) {
+    try {
+      const reg = await misRegistros(idEmpleado);
+      bloqueRegistros = `MIS REGISTROS (datos reales de la persona):\n${reg || 'No tiene tickets ni solicitudes registrados.'}\n\n`;
+      usaRegistros = true;
+    } catch (err) {
+      console.error('[asistente] No se pudieron leer los registros:', err.message);
+    }
+  }
+  const crudo = await llamarGemini(`ROL: ${esAdmin ? 'administrador' : 'empleado'}\n\n${bloqueHistorial}${bloqueCatalogo}${bloqueInventario}${bloqueRegistros}PROBLEMA:\n${problema}\n\n${bloqueFuentes}`);
   const { texto: sinDestino, destino } = extraerDestino(crudo);
   const { pasos, usaFuentes } = interpretarRespuesta(sinDestino);
   const usadas = usaFuentes ? fuentes : [];
@@ -262,9 +322,10 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
   return {
     pasos,
     destino,
-    generico: usadas.length === 0 && !usaInventario && !usaCatalogo,
+    generico: usadas.length === 0 && !usaInventario && !usaCatalogo && !usaRegistros,
     usaCatalogo,
     usaInventario,
+    usaRegistros,
     fuentes: usadas.map(f => ({ id: f.id, titulo: f.titulo, tipo: f.tipo })),
     // Manuales relacionados con el problema, aunque la respuesta no los haya usado.
     // Solo PDF: son los que se abren desde Manuales de Incidencias.
