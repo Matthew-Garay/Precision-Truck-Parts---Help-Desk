@@ -27,7 +27,7 @@ import { INSUMOS_DIR } from '../middlewares/upload-insumos.js';
 import { SQL_DISPONIBILIDAD } from '../utils/stock.js';
 import { errDetalle, esAdmin, sinStockLista } from './comun.js';
 import { rutaMiniatura } from '../utils/imagenes.js';
-import { actualizarInsumoEnHoja, refrescarEnHojas } from '../services/sheets-inventario.js';
+import { refrescarEnHojas } from '../services/sheets-inventario.js';
 
 export const getInsumos = async (req, res) => {
   try {
@@ -209,9 +209,12 @@ export const actualizarInsumo = async (req, res) => {
         });
       } catch {}
     }
-    // Refleja el cambio en la pestaña de inventario de Zoho en segundo plano; si falla, solo se registra.
-    if (process.env.NODE_ENV !== "test" && process.env.ZOHO_SHEETS_REFRESH_TOKEN)
-      actualizarInsumoEnHoja(id).catch((e) => console.error("[sheets] inventario:", e.message));
+    // Refleja el cambio en Zoho (inventario, cuadre y el movimiento nuevo) en segundo plano; si falla, solo se registra.
+    refrescarEnHojas({
+      insumos: [id],
+      entradas: mov?.tipo === "Entrada",
+      ajustes: mov?.tipo === "Ajuste",
+    });
 
     res.json(rows[0]);
   } catch (err) {

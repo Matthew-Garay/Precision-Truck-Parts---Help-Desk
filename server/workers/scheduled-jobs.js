@@ -49,7 +49,7 @@
 import pool   from '../config/db.js';
 import { crearSetsPersistentes } from './alert-state.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
-import { sincronizarEntradas, sincronizarSalidas } from '../services/sheets-inventario.js';
+import { sincronizarEntradas, sincronizarAjustes, sincronizarSalidas, sincronizarCuadre } from '../services/sheets-inventario.js';
 import { procesarCierres } from '../services/cierre-tickets.js';
 import { sincronizarSeguimiento } from '../services/sheets-seguimiento.js';
 import { hayCredenciales } from '../services/zoho-sheets.js';
@@ -213,7 +213,9 @@ export function iniciarWorkers(io) {
   if (hayCredenciales()) {
     const sincronizarSheet = async () => {
       await sincronizarEntradas().catch((err) => console.error("[sheets entradas]", err.message));
+      await sincronizarAjustes().catch((err) => console.error("[sheets ajustes]", err.message));
       await sincronizarSalidas().catch((err) => console.error("[sheets salidas]", err.message));
+      await sincronizarCuadre().catch((err) => console.error("[sheets cuadre]", err.message));
       const seguimiento = await sincronizarSeguimiento().catch((err) => ({ error: err.message }));
       for (const [nombre, r] of Object.entries(seguimiento))
         if (r?.error) console.error(`[sheets ${nombre}]`, r.error);

@@ -1,19 +1,57 @@
 /**
- * sheets-inventario.js — Inventario de insumos y entradas en Zoho Sheets.
+ * sheets-inventario.js — Pestañas de insumos en Zoho Sheets.
  *
- * - cargarInventario: escribe el catálogo en una hoja vacía (una sola vez).
- * - sincronizarEntradas: agrega a "Entradas de insumos" las entradas que faltan
- *   (por "ID movimiento"). Nunca borra ni corrige filas existentes.
+ * - Inventario de insumos: una fila por insumo, corregida por ID cuando cambia.
+ * - Entradas, Ajustes y Salidas de insumos: una fila por movimiento. Solo se agregan
+ *   las que faltan (por "ID movimiento"); una fila escrita nunca se corrige.
+ * - Cuadre de insumos: una fila por insumo con entradas, salidas y ajustes netos.
+ *   Cuadra cuando el stock es igual a entradas − salidas + ajustes netos (los ajustes
+ *   netos ya llevan signo negativo). Se corrige por ID cuando el stock cambia y se
+ *   agregan los insumos que falten en la pestaña.
  *
  * @module server/services/sheets-inventario
- * @exports ENCABEZADOS, aFila, filasInventario, cargarInventario,
+ * @exports ENCABEZADOS, aFila, filasInventario, cargarInventario, actualizarInsumoEnHoja,
  *          HOJA_ENTRADAS, ENCABEZADOS_ENTRADAS, aFilaEntrada, filasEntradas, sincronizarEntradas,
- *          HOJA_SALIDAS, ENCABEZADOS_SALIDAS, aFilaSalida, filasSalidas, sincronizarSalidas
+ *          HOJA_AJUSTES, ENCABEZADOS_AJUSTES, aFilaAjuste, filasAjustes, sincronizarAjustes,
+ *          HOJA_SALIDAS, ENCABEZADOS_SALIDAS, aFilaSalida, filasSalidas, sincronizarSalidas,
+ *          HOJA_CUADRE, ENCABEZADOS_CUADRE, aFilaCuadre, filasCuadre, actualizarCuadreEnHoja, sincronizarCuadre,
+ *          refrescarEnHojas
  */
 import pool from '../config/db.js';
 import {
-  tokenDeAcceso, llamarHoja, leerFilas, agregarFilas, actualizarFila, comprobarEncabezados, fechaHora,
+  tokenDeAcceso, leerFilas, agregarFilas, actualizarFila, comprobarEncabezados, fechaHora,
 } from './zoho-sheets.js';
+
+/**
+ * Ejecuta las tareas de una misma pestaña una tras otra. Así dos cambios seguidos
+ * no duplican filas ni se pisan entre sí. Un error no detiene la cadena.
+ */
+const cadenas = new Map();
+function encadenar(clave, tarea) {
+  const siguiente = (cadenas.get(clave) ?? Promise.resolve()).catch(() => {}).then(tarea);
+  cadenas.set(clave, siguiente);
+  return siguiente;
+}
+
+/** Corrige por ID la fila de un registro; si no existe en la pestaña, la agrega. */
+async function corregirPorId(token, hoja, fila, datos) {
+  const actualizadas = await actualizarFila(token, hoja, { columna: 'ID', valor: fila.ID, datos });
+  if (actualizadas === 0) {
+    await agregarFilas(token, hoja, [fila]);
+    return { actualizadas: 0, agregadas: 1 };
+  }
+  return { actualizadas, agregadas: 0 };
+}
+
+// Columnas que no se reescriben desde el sistema: "ID" identifica la fila y "Etiqueta" la escribe alguien a mano en la hoja.
+const COLUMNAS_SOLO_HOJA = ['ID', 'Etiqueta'];
+
+/** Campos de la fila que se envían a Zoho al corregirla. Función pura. */
+export function datosDeActualizacion(fila) {
+  return Object.fromEntries(Object.entries(fila).filter(([k]) => !COLUMNAS_SOLO_HOJA.includes(k)));
+}
+
+// ── Pestaña de inventario ──────────────────────────────────────────────────
 
 const HOJA = 'Inventario de insumos';
 
@@ -52,40 +90,20 @@ export async function filasInventario() {
   return filas.map(aFila);
 }
 
-// Columnas que no se reescriben desde el sistema: "ID" identifica la fila y "Etiqueta" la escribe alguien a mano en la hoja.
-const COLUMNAS_SOLO_HOJA = ['ID', 'Etiqueta'];
-
-/** Campos de la fila que se envían a Zoho al corregirla. Función pura. */
-export function datosDeActualizacion(fila) {
-  return Object.fromEntries(Object.entries(fila).filter(([k]) => !COLUMNAS_SOLO_HOJA.includes(k)));
-}
-
 async function hacerActualizacionInsumo(id) {
   const [filas] = await pool.query(`${SQL_INVENTARIO} WHERE i.id_insumo = ?`, [id]);
   if (!filas.length) return { actualizadas: 0, agregadas: 0 };
   const fila = aFila(filas[0]);
   const token = await tokenDeAcceso();
-  const actualizadas = await actualizarFila(token, HOJA, { columna: 'ID', valor: fila.ID, datos: datosDeActualizacion(fila) });
-  // Si el insumo no estaba en la hoja (se creó después de la carga inicial), se agrega su fila.
-  if (actualizadas === 0) {
-    await agregarFilas(token, HOJA, [fila]);
-    return { actualizadas: 0, agregadas: 1 };
-  }
-  return { actualizadas, agregadas: 0 };
+  return corregirPorId(token, HOJA, fila, datosDeActualizacion(fila));
 }
-
-let actualizacionEnCurso = null;
 
 /**
  * Refleja en la pestaña de inventario los datos actuales de un insumo (nombre, marca, existencias, etc.).
- * Las llamadas se encadenan para que dos cambios seguidos no dupliquen la fila.
+ * Si el insumo no estaba en la hoja (se creó después de la carga inicial), se agrega su fila.
  */
 export function actualizarInsumoEnHoja(id) {
-  const siguiente = (actualizacionEnCurso ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => hacerActualizacionInsumo(id));
-  actualizacionEnCurso = siguiente;
-  return siguiente;
+  return encadenar('inventario', () => hacerActualizacionInsumo(id));
 }
 
 /**
@@ -105,6 +123,20 @@ export async function cargarInventario({ prueba = true } = {}) {
   return { prueba: false, cargados };
 }
 
+// ── Movimientos: entradas, ajustes y salidas (solo se agregan) ─────────────
+
+/** Agrega a una pestaña de movimientos los que todavía no estén, comparando por "ID movimiento". */
+async function hacerSincronizacionMovimientos({ hoja, encabezados, filas }) {
+  const token = await tokenDeAcceso();
+  const registros = await leerFilas(token, hoja, encabezados.length);
+  comprobarEncabezados(registros, encabezados, hoja);
+
+  const existentes = new Set(registros.map((r) => String(r['ID movimiento'])));
+  const nuevas = filas.filter((f) => !existentes.has(f['ID movimiento']));
+  await agregarFilas(token, hoja, nuevas);
+  return { agregadas: nuevas.length, total: filas.length };
+}
+
 // ── Pestaña de entradas de insumos ─────────────────────────────────────────
 
 export const HOJA_ENTRADAS = 'Entradas de insumos';
@@ -115,7 +147,7 @@ export const ENCABEZADOS_ENTRADAS = [
   'Stock anterior', 'Stock nuevo', 'Motivo', 'Registró',
 ];
 
-/** Convierte un movimiento de entrada en una fila con los nombres de la pestaña. Función pura. */
+/** Convierte un movimiento de entrada o de ajuste en una fila. Función pura. */
 export function aFilaEntrada(m) {
   return {
     'ID movimiento': String(m.id_movimiento),
@@ -129,8 +161,8 @@ export function aFilaEntrada(m) {
   };
 }
 
-/** Lee todas las entradas de inventario, de la más reciente a la más antigua. */
-export async function filasEntradas() {
+/** Movimientos de un tipo ('Entrada' o 'Ajuste'), de la más reciente a la más antigua. */
+async function filasMovimientosDe(tipo) {
   const [filas] = await pool.query(
     `SELECT m.id_movimiento, m.fecha, m.id_insumo, i.nombre, m.cantidad,
             m.stock_anterior, m.stock_nuevo, m.motivo,
@@ -138,35 +170,45 @@ export async function filasEntradas() {
        FROM movimiento_inventario m
        JOIN insumo i ON i.id_insumo = m.id_insumo
        LEFT JOIN empleado e ON e.id_empleado = m.id_empleado
-      WHERE m.tipo = 'Entrada'
-      ORDER BY m.id_movimiento DESC`);
-  return filas.map(aFilaEntrada);
+      WHERE m.tipo = ?
+      ORDER BY m.id_movimiento DESC`,
+    [tipo]
+  );
+  return filas;
 }
 
-async function hacerSincronizacionEntradas() {
-  const filas = await filasEntradas();
-  const token = await tokenDeAcceso();
-  const registros = await leerFilas(token, HOJA_ENTRADAS, ENCABEZADOS_ENTRADAS.length);
-  comprobarEncabezados(registros, ENCABEZADOS_ENTRADAS, HOJA_ENTRADAS);
-
-  const existentes = new Set(registros.map((r) => String(r['ID movimiento'])));
-  const nuevas = filas.filter((f) => !existentes.has(f['ID movimiento']));
-  await agregarFilas(token, HOJA_ENTRADAS, nuevas);
-  return { agregadas: nuevas.length, total: filas.length };
+/** Lee todas las entradas de inventario, de la más reciente a la más antigua. */
+export async function filasEntradas() {
+  return (await filasMovimientosDe('Entrada')).map(aFilaEntrada);
 }
 
-let sincronizacionEnCurso = null;
-
-/**
- * Agrega a la pestaña de entradas los movimientos que todavía no estén.
- * Las llamadas se encadenan para que dos entradas seguidas no dupliquen filas.
- */
+/** Agrega a la pestaña de entradas los movimientos que todavía no estén. Las llamadas se encadenan. */
 export function sincronizarEntradas() {
-  const siguiente = (sincronizacionEnCurso ?? Promise.resolve())
-    .catch(() => {})
-    .then(hacerSincronizacionEntradas);
-  sincronizacionEnCurso = siguiente;
-  return siguiente;
+  return encadenar('entradas', async () => hacerSincronizacionMovimientos({
+    hoja: HOJA_ENTRADAS, encabezados: ENCABEZADOS_ENTRADAS, filas: await filasEntradas(),
+  }));
+}
+
+// ── Pestaña de ajustes de insumos ──────────────────────────────────────────
+
+export const HOJA_AJUSTES = 'Ajustes de insumos';
+
+// Mismas columnas que entradas: en un ajuste, "Cantidad" es lo que se restó del stock.
+export const ENCABEZADOS_AJUSTES = ENCABEZADOS_ENTRADAS;
+
+/** Convierte un ajuste en una fila. Función pura. */
+export const aFilaAjuste = aFilaEntrada;
+
+/** Lee todos los ajustes de inventario, de la más reciente a la más antigua. */
+export async function filasAjustes() {
+  return (await filasMovimientosDe('Ajuste')).map(aFilaAjuste);
+}
+
+/** Agrega a la pestaña de ajustes los que todavía no estén. Las llamadas se encadenan. */
+export function sincronizarAjustes() {
+  return encadenar('ajustes', async () => hacerSincronizacionMovimientos({
+    hoja: HOJA_AJUSTES, encabezados: ENCABEZADOS_AJUSTES, filas: await filasAjustes(),
+  }));
 }
 
 // ── Pestaña de salidas de insumos ──────────────────────────────────────────
@@ -217,38 +259,106 @@ export async function filasSalidas() {
   return filas.map(aFilaSalida);
 }
 
-async function hacerSincronizacionSalidas() {
-  const filas = await filasSalidas();
-  const token = await tokenDeAcceso();
-  const registros = await leerFilas(token, HOJA_SALIDAS, ENCABEZADOS_SALIDAS.length);
-  comprobarEncabezados(registros, ENCABEZADOS_SALIDAS, HOJA_SALIDAS);
+/** Agrega a la pestaña de salidas los movimientos que todavía no estén. Las llamadas se encadenan. */
+export function sincronizarSalidas() {
+  return encadenar('salidas', async () => hacerSincronizacionMovimientos({
+    hoja: HOJA_SALIDAS, encabezados: ENCABEZADOS_SALIDAS, filas: await filasSalidas(),
+  }));
+}
 
-  const existentes = new Set(registros.map((r) => String(r['ID movimiento'])));
-  const nuevas = filas.filter((f) => !existentes.has(f['ID movimiento']));
-  await agregarFilas(token, HOJA_SALIDAS, nuevas);
+// ── Pestaña de cuadre de insumos ───────────────────────────────────────────
+
+export const HOJA_CUADRE = 'Cuadre de insumos';
+
+// Nombres exactos de la fila 1 de la pestaña de cuadre.
+export const ENCABEZADOS_CUADRE = [
+  'ID', 'Insumo', 'Entradas', 'Salidas', 'Ajustes netos', 'Stock actual', 'Stock esperado', 'Cuadra',
+];
+
+/**
+ * Convierte el resumen de un insumo en una fila de cuadre. El stock esperado es
+ * entradas − salidas + ajustes netos; cuadra si coincide con el stock actual. Función pura.
+ */
+export function aFilaCuadre(r) {
+  const entradas = Number(r.entradas) || 0;
+  const salidas = Number(r.salidas) || 0;
+  const ajustes = Number(r.ajustes) || 0;
+  const stock = Number(r.stock) || 0;
+  const esperado = entradas - salidas + ajustes;
+  return {
+    'ID': String(r.id_insumo),
+    'Insumo': r.nombre ?? '',
+    'Entradas': String(entradas),
+    'Salidas': String(salidas),
+    'Ajustes netos': String(ajustes),
+    'Stock actual': String(stock),
+    'Stock esperado': String(esperado),
+    'Cuadra': esperado === stock ? 'Sí' : 'No',
+  };
+}
+
+const SQL_CUADRE = `SELECT i.id_insumo, i.nombre, i.stock,
+            COALESCE(SUM(CASE WHEN m.tipo = 'Entrada' THEN m.cantidad ELSE 0 END), 0) AS entradas,
+            COALESCE(SUM(CASE WHEN m.tipo = 'Salida' THEN m.cantidad ELSE 0 END), 0) AS salidas,
+            COALESCE(SUM(CASE WHEN m.tipo = 'Ajuste' THEN -m.cantidad ELSE 0 END), 0) AS ajustes
+       FROM insumo i
+       LEFT JOIN movimiento_inventario m ON m.id_insumo = i.id_insumo`;
+
+/** Cuadre de todos los insumos, o de uno si se pasa su ID. Ordenado por ID. */
+export async function filasCuadre(idInsumo = null) {
+  const donde = idInsumo ? 'WHERE i.id_insumo = ?' : '';
+  const [filas] = await pool.query(
+    `${SQL_CUADRE} ${donde} GROUP BY i.id_insumo, i.nombre, i.stock ORDER BY i.id_insumo`,
+    idInsumo ? [idInsumo] : []
+  );
+  return filas.map(aFilaCuadre);
+}
+
+async function hacerActualizacionCuadre(id) {
+  const [fila] = await filasCuadre(id);
+  if (!fila) return { actualizadas: 0, agregadas: 0 };
+  const token = await tokenDeAcceso();
+  return corregirPorId(token, HOJA_CUADRE, fila, datosDeActualizacion(fila));
+}
+
+/** Corrige la fila de cuadre de un insumo después de un movimiento o un cambio de stock. */
+export function actualizarCuadreEnHoja(id) {
+  return encadenar('cuadre', () => hacerActualizacionCuadre(id));
+}
+
+async function hacerSincronizacionCuadre() {
+  const filas = await filasCuadre();
+  const token = await tokenDeAcceso();
+  const registros = await leerFilas(token, HOJA_CUADRE, ENCABEZADOS_CUADRE.length);
+  comprobarEncabezados(registros, ENCABEZADOS_CUADRE, HOJA_CUADRE);
+
+  const existentes = new Set(registros.map((r) => String(r['ID'])));
+  const nuevas = filas.filter((f) => !existentes.has(f['ID']));
+  await agregarFilas(token, HOJA_CUADRE, nuevas);
   return { agregadas: nuevas.length, total: filas.length };
 }
 
-let sincronizacionSalidasEnCurso = null;
-
-/** Agrega a la pestaña de salidas los movimientos que todavía no estén. Las llamadas se encadenan. */
-export function sincronizarSalidas() {
-  const siguiente = (sincronizacionSalidasEnCurso ?? Promise.resolve())
-    .catch(() => {})
-    .then(hacerSincronizacionSalidas);
-  sincronizacionSalidasEnCurso = siguiente;
-  return siguiente;
+/**
+ * Agrega a la pestaña de cuadre los insumos que todavía no tienen fila. Sirve también como
+ * carga inicial: en una pestaña vacía agrega todos. No corrige filas existentes.
+ */
+export function sincronizarCuadre() {
+  return encadenar('cuadre', hacerSincronizacionCuadre);
 }
 
 /**
- * Refleja en Zoho los insumos cuyas existencias o datos cambiaron, y copia los movimientos nuevos si se piden.
+ * Refleja en Zoho los cambios de insumos (inventario y cuadre) y copia los movimientos nuevos si se piden.
  * Corre en segundo plano: los errores solo se registran y no afectan la operación del sistema.
  * No hace nada en pruebas o si no hay credenciales de Zoho.
  */
-export function refrescarEnHojas({ insumos = [], entradas = false, salidas = false } = {}) {
+export function refrescarEnHojas({ insumos = [], entradas = false, ajustes = false, salidas = false } = {}) {
   if (process.env.NODE_ENV === 'test' || !process.env.ZOHO_SHEETS_REFRESH_TOKEN) return;
   const registrar = (etiqueta) => (e) => console.error(`[sheets] ${etiqueta}:`, e.message);
-  for (const id of new Set(insumos.filter(Boolean))) actualizarInsumoEnHoja(id).catch(registrar('inventario'));
+  for (const id of new Set(insumos.filter(Boolean))) {
+    actualizarInsumoEnHoja(id).catch(registrar('inventario'));
+    actualizarCuadreEnHoja(id).catch(registrar('cuadre'));
+  }
   if (entradas) sincronizarEntradas().catch(registrar('entradas'));
+  if (ajustes) sincronizarAjustes().catch(registrar('ajustes'));
   if (salidas) sincronizarSalidas().catch(registrar('salidas'));
 }

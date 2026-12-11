@@ -114,6 +114,7 @@ import { getIO } from '../config/socket-instance.js';
 import pool      from '../config/db.js';
 import { esSoporteOAdmin } from '../middlewares/auth-middleware.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
+import { refrescarEnHojas } from '../services/sheets-inventario.js';
 import { errDetalle, esAdmin, toPosId, validarRutaSucursales } from './comun.js';
 
 export const crearSolicitud = async (req, res) => {
@@ -600,6 +601,12 @@ export const actualizarEstatusSolicitud = async (req, res) => {
         );
         await conn.commit();
         Insumo.limpiarCache();
+
+        // Reflejar en Zoho el nuevo stock (inventario y cuadre) y la salida (en segundo plano)
+        refrescarEnHojas({
+          insumos: aDescontar.map(r => r.id_insumo),
+          salidas: aDescontar.length > 0,
+        });
 
         // 7. Alertas de stock crítico + avisar el movimiento (fuera de la transacción)
         if (aDescontar.length > 0) {
