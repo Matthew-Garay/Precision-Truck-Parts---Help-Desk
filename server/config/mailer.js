@@ -21,7 +21,7 @@
  *       - El codigo en texto grande y legible.
  *       - Fecha y hora de la solicitud en zona horaria de Hermosillo.
  *       - Instrucciones de 3 pasos para completar el restablecimiento.
- *       - Estilos compatibles con modo oscuro del cliente de correo.
+ *       - Diseño claro con el logo sobre fondo blanco, y una versión de texto plano.
  *     Parametros:
  *       to     - direccion de correo del destinatario
  *       nombre - nombre completo del empleado (se usa el primer nombre y apellido)
@@ -51,17 +51,12 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Busca el logo en la ruta esperada. Si no existe, los correos se envian sin imagen.
+// Logo PTP by Refividrio preparado para correo: 360 px de ancho sobre fondo
+// blanco sólido (sin transparencia, para que ningún cliente lo muestre como
+// recuadro oscuro). Si el archivo falta, los correos se envían sin imagen.
 function resolverLogo() {
-  const candidatos = [
-    // "logo negro": texto en NEGRO, para el fondo blanco del correo. logo.png es
-    // para fondos oscuros (la palabra "Empresa" es blanca y no se veía).
-    path.resolve(__dirname, "../../client/public/assets/img/logo negro.png"),
-    path.resolve(__dirname, "../../client/public/assets/img/logo.png"),
-  ];
-  for (const ruta of candidatos) {
-    if (fs.existsSync(ruta)) return ruta;
-  }
+  const ruta = path.resolve(__dirname, "../assets/correo/logo-ptp.png");
+  if (fs.existsSync(ruta)) return ruta;
   console.warn("[mailer] Logo no encontrado - los correos se enviaran sin imagen");
   return null;
 }
@@ -151,6 +146,11 @@ const transporter = nodemailer.createTransport({
   port:   SMTP_PORT,
   secure: SMTP_SECURE,
   auth:   { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  // Sin límites, un servidor SMTP lento deja la petición de recuperación colgada
+  // hasta dos minutos (valor por defecto de Nodemailer).
+  connectionTimeout: 10000,
+  greetingTimeout:   10000,
+  socketTimeout:     20000,
 });
 
 /**
@@ -169,7 +169,7 @@ export async function verificarSmtp() {
 
 /** vigencia: texto del tiempo de validez (10 minutos al recuperar, 48 horas en el alta). */
 export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = "10 minutos" }) {
-  // Las pruebas (NODE_ENV=test) nunca mandan correo real.
+  // Las pruebas (NODE_ENV=test) nunca mandan correo real: el código se guarda igual y se verifica en memoria.
   if (!process.env.SMTP_USER || process.env.NODE_ENV === "test") return;
 
   const partes   = nombre.trim().split(/\s+/);
@@ -178,12 +178,12 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
   const codigoStr = String(codigo);
   const ahora    = getAhoraHermosillo();
 
-  // El logo tiene el rombo y el texto en NEGRO: SIEMPRE debe ir sobre una
-  // placa blanca. El fondo blanco va en el atributo style (además de la clase)
-  // porque algunos clientes de correo ignoran las hojas de estilo.
+  // Logo de 150 px de ancho (360x278 de origen, proporción conservada). El
+  // fondo blanco va en el atributo style porque algunos clientes ignoran las
+  // hojas de estilo.
   const logoTag =
-    `<img src="cid:logohd" alt="Precision HelpDesk" width="94" height="73" ` +
-    `style="display:block;margin:0 auto;border:0;width:94px;height:73px;background:#ffffff;" />`;
+    `<img src="cid:logohd" alt="PTP by Refividrio" width="150" height="116" ` +
+    `style="display:block;margin:0 auto;border:0;width:150px;height:116px;background:#ffffff;" />`;
 
   const html =
     `<!DOCTYPE html>` +
@@ -194,25 +194,14 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
       `<meta http-equiv="X-UA-Compatible" content="IE=edge"/>` +
       // Evita que el cliente de correo invierta los colores al detectado en
       // modo oscuro (Gmail/Outlook en móvil) y vuelva negro el fondo del logo.
-      `<meta name="color-scheme" content="light dark"/>` +
-      `<meta name="supported-color-schemes" content="light dark"/>` +
-      `<title>Codigo de verificacion - Precision HelpDesk</title>` +
+      // Diseño solo claro: el logo tiene fondo blanco propio y el correo no
+      // se invierte en modo oscuro, así no aparece ningún recuadro negro.
+      `<meta name="color-scheme" content="light"/>` +
+      `<meta name="supported-color-schemes" content="light"/>` +
+      `<title>Código de verificación - Precision HelpDesk</title>` +
       `<style>` +
         `body,table,td,p,a,div{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif!important;}` +
         `body{background-color:#ffffff;}` +
-        `@media(prefers-color-scheme:dark){` +
-          `.r-outer{background-color:#111111!important;}` +
-          `.r-card{background-color:#1C1C1C!important;}` +
-          // El encabezado y el logo se mantienen BLANCOS en modo oscuro:
-          // el logo es negro y sobre fondo negro desapareceria.
-          `.r-hdr,.r-logo{background-color:#FFFFFF!important;}` +
-          `.r-body{background-color:#1C1C1C!important;}` +
-          `.r-box{background-color:#252525!important;border-color:#333333!important;}` +
-          `.r-footer{background-color:#141414!important;border-color:#252525!important;}` +
-          `.r-t-main{color:#EEEEEE!important;}` +
-          `.r-t-sub{color:#AAAAAA!important;}` +
-          `.r-t-foot{color:#666666!important;}` +
-        `}` +
       `</style>` +
     `</head>` +
     `<body style="margin:0;padding:0;background:#ffffff;">` +
@@ -240,15 +229,15 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
               `</p>` +
 
               `<p class="r-t-sub" style="margin:0 0 24px 0;font-size:13px;line-height:1.75;color:#444444;text-align:left;">` +
-                `Hemos recibido una solicitud para restablecer la contrasena de tu cuenta en Precision HelpDesk. Para continuar, utiliza el siguiente codigo de verificacion:` +
+                `Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Precision HelpDesk. Para continuar, utiliza el siguiente código de verificación:` +
               `</p>` +
 
               `<p style="margin:0 0 16px 0;font-size:26px;font-weight:700;color:#111111;text-align:center;letter-spacing:0;">${codigoStr}</p>` +
 
-              `<p class="r-t-sub" style="margin:0 0 8px 0;font-size:12px;color:#888888;text-align:left;line-height:1.6;">` +
-                `Codigo valido por ${esc(vigencia)}` +
+              `<p class="r-t-sub" style="margin:0 0 8px 0;font-size:12px;color:#888888;text-align:center;line-height:1.6;">` +
+                `Código válido por ${esc(vigencia)}` +
               `</p>` +
-              `<p class="r-t-sub" style="margin:0 0 28px 0;font-size:12px;color:#888888;text-align:left;line-height:1.6;">` +
+              `<p class="r-t-sub" style="margin:0 0 28px 0;font-size:12px;color:#888888;text-align:center;line-height:1.6;">` +
                 `Solicitado el ${ahora}` +
               `</p>` +
 
@@ -256,22 +245,26 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
                 `<tr>` +
                   `<td style="padding:20px 24px;">` +
                     `<p style="margin:0 0 12px 0;font-size:11px;font-weight:700;color:#999999;text-transform:uppercase;letter-spacing:0.6px;">Instrucciones</p>` +
-                    `<p style="margin:0 0 6px 0;font-size:13px;color:#444444;line-height:1.6;">1. &nbsp;Regresa a la pantalla de inicio de sesion.</p>` +
-                    `<p style="margin:0 0 6px 0;font-size:13px;color:#444444;line-height:1.6;">2. &nbsp;Introduce el codigo en el campo de verificacion.</p>` +
-                    `<p style="margin:0;font-size:13px;color:#444444;line-height:1.6;">3. &nbsp;Define tu nueva contrasena.</p>` +
+                    `<p style="margin:0 0 6px 0;font-size:13px;color:#444444;line-height:1.6;">1. &nbsp;Regresa a la pantalla de inicio de sesión.</p>` +
+                    `<p style="margin:0 0 6px 0;font-size:13px;color:#444444;line-height:1.6;">2. &nbsp;Introduce el código en el campo de verificación.</p>` +
+                    `<p style="margin:0;font-size:13px;color:#444444;line-height:1.6;">3. &nbsp;Define tu nueva contraseña.</p>` +
                   `</td>` +
                 `</tr>` +
               `</table>` +
+
+              `<p style="margin:24px 0 0 0;font-size:12px;color:#888888;line-height:1.6;text-align:left;">` +
+                `Si no solicitaste este cambio, ignora este mensaje. Tu contraseña no se modificará.` +
+              `</p>` +
 
             `</td>` +
           `</tr>` +
 
           `<tr>` +
             `<td class="r-footer" style="background:#f9f9fa;border-top:1px solid #eeeeee;padding:24px 36px;text-align:center;">` +
-              `<p class="r-t-foot" style="margin:0 0 4px 0;font-size:11px;color:#888888;line-height:1.7;text-align:left;">` +
-                `Este correo fue generado de forma automatica por el sistema. Por favor no respondas directamente a esta direccion.` +
+              `<p class="r-t-foot" style="margin:0 0 4px 0;font-size:11px;color:#888888;line-height:1.7;text-align:center;">` +
+                `Este correo se generó automáticamente. No respondas a esta dirección.` +
               `</p>` +
-              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Precision HelpDesk 2026.</p>` +
+              `<p class="r-t-foot" style="margin:0;font-size:11px;color:#aaaaaa;">Precision HelpDesk 2026</p>` +
             `</td>` +
           `</tr>` +
 
@@ -282,6 +275,20 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
 
     `</body></html>`;
 
+  // Versión de texto plano: la leen los clientes sin HTML y mejora la entregabilidad.
+  const texto =
+    `Hola, ${partes[0] ?? ""}${partes[1] ? " " + partes[1] : ""}!\n\n` +
+    `Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Precision HelpDesk.\n\n` +
+    `Código de verificación: ${codigoStr}\n` +
+    `Válido por ${vigencia}.\nSolicitado el ${ahora}\n\n` +
+    `Instrucciones:\n` +
+    `1. Regresa a la pantalla de inicio de sesión.\n` +
+    `2. Introduce el código en el campo de verificación.\n` +
+    `3. Define tu nueva contraseña.\n\n` +
+    `Si no solicitaste este cambio, ignora este mensaje. Tu contraseña no se modificará.\n\n` +
+    `Este correo se generó automáticamente. No respondas a esta dirección.\n` +
+    `Precision HelpDesk 2026\n`;
+
   try {
     await transporter.sendMail({
       // Sin SMTP_FROM se usa la misma cuenta de salida: es lo que exigen
@@ -289,6 +296,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
       from:    process.env.SMTP_FROM || process.env.SMTP_USER,
       to,
       subject: "=?UTF-8?Q?C=C3=B3digo_de_verificaci=C3=B3n?=",
+      text:    texto,
       html,
       attachments: LOGO_PATH ? [{
         filename: "logo.png",
@@ -303,6 +311,7 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
     throw err;
   }
 }
+
 
 /**
  * Correo sencillo (asunto y HTML) para avisos del sistema, p. ej. cierre de tickets.

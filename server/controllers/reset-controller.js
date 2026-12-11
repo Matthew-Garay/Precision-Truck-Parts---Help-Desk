@@ -147,11 +147,18 @@ export const solicitarRecuperacion = async (req, res) => {
     const OK_MSG = { ok: true, message: "Si el correo existe, recibirás un código en breve." };
     if (!empleado || empleado.estatus?.toLowerCase() !== "activo") return res.json(OK_MSG);
 
-    await emitirCodigoAcceso(empleado);
+    // Un fallo del servidor de correo no cambia la respuesta: si lo cambiara,
+    // revelaría qué correos pertenecen a empleados activos. El error queda en
+    // el registro del servidor y el usuario puede volver a solicitar el código.
+    try {
+      await emitirCodigoAcceso(empleado);
+    } catch (err) {
+      console.error("[recuperacion] No se pudo enviar el código:", err.message);
+    }
     res.json(OK_MSG);
   } catch (err) {
     console.error("Error en recuperacion:", err);
-    res.status(500).json({ error: "No se pudo enviar el correo. Verifica tu dirección o intenta más tarde." });
+    res.status(500).json({ error: "No se pudo procesar la solicitud. Intenta más tarde." });
   }
 };
 
