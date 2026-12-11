@@ -49,7 +49,10 @@
 import pool   from '../config/db.js';
 import { crearSetsPersistentes } from './alert-state.js';
 import { insumosConStockCritico } from '../services/alertas-stock.js';
-import { sincronizarEntradas } from '../services/sheets-inventario.js';
+import { sincronizarEntradas, sincronizarSalidas } from '../services/sheets-inventario.js';
+import { procesarCierres } from '../services/cierre-tickets.js';
+import { sincronizarSeguimiento } from '../services/sheets-seguimiento.js';
+import { hayCredenciales } from '../services/zoho-sheets.js';
 
 // stockEnviadoHoy se inicializa al llamar iniciarWorkers()
 let _stockEnviadoHoy = null;
@@ -207,13 +210,33 @@ export function iniciarWorkers(io) {
   // Agrega solo las entradas que faltan en la hoja (por ID movimiento), así que
   // un intento fallido se recupera solo en el siguiente ciclo sin duplicar filas.
   // La sincronización es en cadena, por lo que no se traslapa con la de un alta.
-  if (process.env.ZOHO_SHEETS_REFRESH_TOKEN) {
-    const sincronizarSheet = () =>
-      sincronizarEntradas().catch((err) => console.error("[sheets entradas]", err.message));
+  if (hayCredenciales()) {
+    const sincronizarSheet = async () => {
+      await sincronizarEntradas().catch((err) => console.error("[sheets entradas]", err.message));
+      await sincronizarSalidas().catch((err) => console.error("[sheets salidas]", err.message));
+      const seguimiento = await sincronizarSeguimiento().catch((err) => ({ error: err.message }));
+      for (const [nombre, r] of Object.entries(seguimiento))
+        if (r?.error) console.error(`[sheets ${nombre}]`, r.error);
+    };
     const arranque = setTimeout(sincronizarSheet, 60 * 1000);
     arranque.unref();
     const ivSheets = setInterval(sincronizarSheet, 10 * 60 * 1000);
     ivSheets.unref();
+  }
+
+  // -- Cierre automático de tickets resueltos (cada 10 min) -----------
+  // Día 3 después de resolver: aviso por correo. Día 4: cierre si el empleado no reabrió ni calificó.
+  {
+    const ivCierres = setInterval(async () => {
+      try {
+        const r = await procesarCierres();
+        if (r.avisos.avisos || r.cierres.cerrados)
+          console.log(`[cierre tickets] avisos: ${r.avisos.avisos}, cerrados: ${r.cierres.cerrados}`);
+      } catch (err) {
+        console.error("[cierre tickets]", err.message);
+      }
+    }, 10 * 60 * 1000);
+    ivCierres.unref();
   }
 
 }

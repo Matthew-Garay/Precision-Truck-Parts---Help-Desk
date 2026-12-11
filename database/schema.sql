@@ -286,6 +286,8 @@ CREATE TABLE `ticket` (
   `descripcion` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `fecha_subido` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `fecha_resuelto` datetime DEFAULT NULL,
+  `fecha_cierre` datetime DEFAULT NULL COMMENT 'Cierre definitivo: calificación del empleado o cierre automático a los 4 días',
+  `aviso_cierre` datetime DEFAULT NULL COMMENT 'Cuándo se avisó al empleado que el ticket se cerrará',
   `estatus` enum('En proceso','Resuelto','No Resuelto','Cancelado') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'En proceso',
   `prioridad` enum('Baja','Media','Alta','Urgente') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Media',
   `comentarios` text COLLATE utf8mb4_unicode_ci,

@@ -20,7 +20,7 @@ import { getIO } from '../config/socket-instance.js';
 import pool      from '../config/db.js';
 import { generarFolio } from '../utils/helpers.js';
 import { errDetalle, toPosId } from './comun.js';
-import { sincronizarEntradas } from '../services/sheets-inventario.js';
+import { sincronizarEntradas, sincronizarSalidas } from '../services/sheets-inventario.js';
 
 const errorDeCaptura = (err) => [400, 404, 409].includes(err?.statusCode) ? err.statusCode : null;
 
@@ -428,6 +428,10 @@ export const registrarSalidaInsumo = async (req, res) => {
     try {
       getIO().to("admins").emit("inventario:movimiento", { tipo: "Salida", ...resultado });
     } catch {}
+
+    // Copia la salida a la hoja de Zoho en segundo plano; si falla, solo se registra.
+    if (process.env.NODE_ENV !== "test" && process.env.ZOHO_SHEETS_REFRESH_TOKEN)
+      sincronizarSalidas().catch((e) => console.error("[sheets] salidas:", e.message));
 
     res.json({ ok: true, ...resultado });
   } catch (err) {

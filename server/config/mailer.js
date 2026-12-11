@@ -169,7 +169,8 @@ export async function verificarSmtp() {
 
 /** vigencia: texto del tiempo de validez (10 minutos al recuperar, 48 horas en el alta). */
 export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = "10 minutos" }) {
-  if (!process.env.SMTP_USER) return;
+  // Las pruebas (NODE_ENV=test) nunca mandan correo real.
+  if (!process.env.SMTP_USER || process.env.NODE_ENV === "test") return;
 
   const partes   = nombre.trim().split(/\s+/);
   const nombre1  = esc(partes[0] ?? "");
@@ -303,3 +304,18 @@ export async function enviarCodigoRecuperacion({ to, nombre, codigo, vigencia = 
   }
 }
 
+/**
+ * Correo sencillo (asunto y HTML) para avisos del sistema, p. ej. cierre de tickets.
+ * Sin SMTP configurado o en pruebas no envía nada. Lanza error si el envío falla; quien llama decide.
+ */
+export async function enviarCorreo({ to, asunto, html, texto }) {
+  if (!process.env.SMTP_USER || process.env.NODE_ENV === "test" || !to) return false;
+  await transporter.sendMail({
+    from:    process.env.SMTP_FROM || process.env.SMTP_USER,
+    to,
+    subject: asunto,
+    html,
+    text:    texto,
+  });
+  return true;
+}

@@ -44,7 +44,7 @@ import { requireAuth, requireAdmin, requireOwnerOrAdmin } from '../middlewares/a
 import { bloquearAdmin } from '../middlewares/bloquear-admin.js';
 import { csrfProtection } from '../middlewares/security.js';
 import { validate, validateQuery, schemaCrearTicket, schemaActualizarTicket, schemaCalificarTicket, schemaEditarTicket, schemaFiltrosTickets } from '../middlewares/validate.js';
-import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales, getResumenEmpleado } from '../controllers/tickets-controller.js';
+import { crearTicket, getTicketsByEmpleado, getImagenesTicket, agregarImagenesTicket, eliminarImagenTicket, getAllTickets, actualizarTicket, calificarTicket, editarTicketUsuario, getMetricas, getMonitor,getAdmins, getReporte, getTicketById, getTicketByFolio, cancelarTicket, reabrirTicket, getRendimientoTecnicos, getHistorialTicket, getIndicadoresMensuales, getResumenEmpleado } from '../controllers/tickets-controller.js';
 import { uploadEvidencias } from '../middlewares/upload-evidencias.js';
 
 const router = Router();
@@ -86,6 +86,7 @@ router.post("/:id_ticket/imagenes", ...uploadEvidencias.array("evidencias", 8), 
 router.delete("/:id_ticket/imagenes/:nombre",              eliminarImagenTicket);
 router.patch("/:id_ticket/calificar", validate(schemaCalificarTicket), calificarTicket);
 router.patch("/:id_ticket/cancelar", cancelarTicket);
+router.patch("/:id_ticket/reabrir", reabrirTicket);
 router.put("/:id_ticket/editar",      validate(schemaEditarTicket),    editarTicketUsuario);
 
 // ── Ruta dinámica — debe ir AL FINAL ─────────────────────────

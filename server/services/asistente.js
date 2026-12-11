@@ -16,7 +16,7 @@
 import Conocimiento from './conocimiento.js';
 import pool from '../config/db.js';
 import { buscar, fragmento, normalizar as normalizarBusqueda, terminos } from '../utils/busqueda-conocimiento.js';
-import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino, leerJson, normalizarBorrador, esPreguntaDeEstado } from '../utils/asistente-texto.js';
+import { sanitizar, historialSeguro, dentroDeLimite, interpretarRespuesta, extraerDestino, leerJson, normalizarBorrador, esPreguntaDeEstado, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, palabrasDeCatalogo, puntuarPorPalabras, sinTildes, categoriaDeHistorial, ordenarOpciones } from '../utils/asistente-texto.js';
 import { STOCK_BAJO } from '../utils/stock.js';
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -44,7 +44,7 @@ export const fuentesPara = async (problema) => {
 const instruccion = `Eres el asistente de soporte técnico de Precision HelpDesk.
 Responde en español. La PRIMERA línea debe ser exactamente "USA_FUENTES: si" si los pasos salen de las FUENTES, o "USA_FUENTES: no" si no hay fuentes útiles y das pasos generales.
 Formato: primero una frase corta que resume el problema o la respuesta. Después una lista numerada de 3 a 6 pasos breves (una acción por paso). Puedes usar **negrita** solo para nombres de botones o pantallas. No uses títulos ni tablas. No inventes datos.
-Si hay CATÁLOGO con insumos, recomienda UNO solo: el que coincide con el modelo exacto si aparece; si no, el de mejor coincidencia. Escribe su nombre exacto y di por qué (modelo o marca). Si hay otras opciones, menciónalas en una frase. Si el ROL es empleado, di que se piden en Gestión de Insumos > Nueva Solicitud (o que Soporte los tiene registrados). Si el ROL es administrador, di que Soporte o el encargado los solicita y que se entregan desde Inventario. No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
+Si hay CATÁLOGO con insumos, recomienda UNO solo: el que coincide con el modelo exacto si aparece; si no, el de mejor coincidencia. Escribe su nombre exacto y di por qué (modelo o marca). Si hay otras opciones, menciónalas en una frase. Si el ROL es empleado, di que puede pedirlo escribiendo algo como "necesito 2 toner xerox magenta" (el asistente le propone la solicitud para confirmarla) o desde Gestión de Insumos > Nueva Solicitud. Si el ROL es administrador, di que Soporte o el encargado los solicita y que se entregan desde Inventario. No des pasos de revisar etiquetas cuando el CATÁLOGO ya responde, y no añadas pasos después de la lista de insumos.
 Si el CATÁLOGO dice que ningún insumo coincide, dilo claramente y sugiere reportarlo a Soporte para que revise el modelo (ROL empleado: crear un ticket; ROL administrador: asignarlo a un técnico desde Incidencias).
 Si el CATÁLOGO dice que un modelo NO aparece registrado, o que ningún insumo cubre todo lo pedido, no recomiendes ninguno: no afirmes que sirve, dilo y pide confirmar con Soporte antes de pedirlo.
 Si el ROL es administrador y preguntan qué comprar o por existencias, responde con los nombres exactos de los insumos del INVENTARIO (con sus existencias). Si preguntan qué reponer o comprar, empieza por los de existencias 0 y luego los de existencias 1, máximo 15 nombres, y di cuántos hay en total. En ese caso no des pasos genéricos y puedes usar más de 6 líneas. No inventes precios, proveedores ni cantidades que no aparezcan en el INVENTARIO.
@@ -228,25 +228,184 @@ const instruccionTicket = `Eres el asistente de Precision HelpDesk. Con el texto
 Responde SOLO con un objeto JSON: {"titulo": "...", "prioridad": "Urgente|Alta|Media|Baja", "id_categoria": número o null}.
 titulo: máximo 80 caracteres, en español, resume el problema. No inventes datos.
 prioridad: Urgente = bloquea el trabajo por completo; Alta = afecta a varias personas; Media = molestia menor; Baja = puede esperar. Si la persona indica la prioridad, respétala.
-id_categoria: solo un número de la lista CATEGORÍAS; null si ninguna encaja.`;
+id_categoria: solo un número de la lista CATEGORÍAS; null si ninguna encaja. Si hay EJEMPLOS de tickets anteriores, usa la categoría con la que el equipo registró problemas iguales.`;
+
+/** Títulos de los tickets más recientes con su categoría: de ahí sale lo que el equipo ya clasificó. */
+const historialDeTickets = async () => {
+  const [filas] = await pool.query(
+    `SELECT titulo, id_categoria FROM ticket ORDER BY fecha_subido DESC LIMIT 3000`);
+  return filas;
+};
+
+/**
+ * Tickets abiertos de la persona de las últimas 24 horas. Si la consulta falla, devuelve [] (no bloquea la creación).
+ */
+export const ticketsAbiertosDe = async (idEmpleado) => {
+  try {
+    const [filas] = await pool.query(
+      `SELECT folio_ticket, titulo, id_categoria FROM ticket
+        WHERE id_empleado = ? AND estatus = 'En proceso' AND fecha_subido >= NOW() - INTERVAL 1 DAY
+        ORDER BY fecha_subido DESC LIMIT 20`, [idEmpleado]);
+    return filas;
+  } catch (err) {
+    console.error('[asistente tickets abiertos]', err.message);
+    return [];
+  }
+};
 
 /**
  * Propone un ticket a partir de lo que describe la persona. No lo crea: la persona
- * revisa la propuesta y la confirma desde el chat.
+ * revisa la propuesta y la confirma desde el chat, o el asistente lo crea si la categoría es clara.
+ * La categoría sale de Gemini o, si no responde, del historial de tickets parecidos.
  */
 export const borradorTicket = async (texto) => {
-  if (!configurado()) {
-    const e = new Error('El asistente no está configurado.');
-    e.codigo = 503;
-    throw e;
-  }
   const [categorias] = await pool.query(
     `SELECT id_categoria AS id, nombre_categoria AS nombre
        FROM categoria WHERE en_ticket = 1 ORDER BY nombre_categoria`);
+  const nombreDe = new Map(categorias.map(c => [c.id, c.nombre]));
   const lista = categorias.map(c => `${c.id}: ${c.nombre}`).join('\n');
-  const crudo = await llamarGemini(`CATEGORÍAS:\n${lista}\n\nTEXTO DE LA PERSONA:\n${sanitizar(texto)}`,
-    { sistema: instruccionTicket, json: true });
-  return { borrador: normalizarBorrador(leerJson(crudo), { categorias, textoOriginal: texto }), categorias };
+  // Historial: tickets con palabras parecidas. Sirve de ejemplo a Gemini y de respaldo si no responde.
+  let historial = { id_categoria: null, ejemplos: [] };
+  try {
+    historial = categoriaDeHistorial(texto, await historialDeTickets());
+  } catch (err) {
+    console.error('[asistente historial]', err.message);
+  }
+  const ejemplos = historial.ejemplos.length
+    ? `EJEMPLOS DE TICKETS ANTERIORES (título → categoría):\n${historial.ejemplos
+        .map(e => `- "${sanitizar(e.titulo)}" → ${nombreDe.get(e.id_categoria) ?? 'sin categoría'}`).join('\n')}\n\n`
+    : '';
+  // Si Gemini no responde o no está configurado, no se falla. "ia" dice si la propuesta viene de Gemini.
+  let raw = null;
+  if (configurado()) {
+    try {
+      const crudo = await llamarGemini(`CATEGORÍAS:\n${lista}\n\n${ejemplos}TEXTO DE LA PERSONA:\n${sanitizar(texto)}`,
+        { sistema: instruccionTicket, json: true });
+      raw = leerJson(crudo);
+    } catch (err) {
+      console.error('[asistente ticket]', err.message);
+    }
+  }
+  const borrador = normalizarBorrador(raw, { categorias, textoOriginal: texto });
+  // Sin categoría de Gemini, la del historial (si gana claramente).
+  if (!borrador.id_categoria && nombreDe.has(historial.id_categoria)) borrador.id_categoria = historial.id_categoria;
+  return {
+    borrador,
+    categorias,
+    ia: raw != null,
+  };
+};
+
+/**
+ * Responde qué insumos hay y cuál corresponde, leyendo el catálogo (sin Gemini).
+ * Empleados: ven "disponible" o "agotado", sin cifras (el stock es dato interno).
+ * Administradores: ven las existencias. Devuelve null si ningún insumo coincide.
+ */
+export const respuestaDeCatalogo = async (texto, esAdmin) => {
+  const palabras = palabrasDeCatalogo(texto);
+  if (!palabras.length) return null;
+  const [insumos] = await pool.query(
+    `SELECT i.id_insumo, i.nombre, i.marca, i.modelo, i.descripcion, i.stock
+       FROM insumo i
+      WHERE i.activo = 1 ${esAdmin ? '' : 'AND i.visible_publico = 1'}
+        AND (${palabras.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ? OR i.descripcion LIKE ?)').join(' OR ')})
+      LIMIT 300`,
+    palabras.flatMap(p => [`%${p}%`, `%${p}%`, `%${p}%`, `%${p}%`]));
+  const puntuados = puntuarPorPalabras(palabras, insumos).filter(x => x.puntos > 0);
+  const mejor = Math.max(0, ...puntuados.map(x => x.puntos));
+  if (mejor === 0) return null;
+  const top = puntuados
+    .filter(x => x.puntos === mejor)
+    .map(x => x.insumo)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+  const respuesta = (pasos) => ({
+    pasos, generico: false, fuentes: [], manuales: [],
+    usaInventario: false, usaCatalogo: true, usaRegistros: false, destino: 'insumo',
+  });
+
+  const disponibles = top.filter(i => i.stock > 0);
+  if (!esAdmin && disponibles.length === 0) {
+    const nombres = top.slice(0, 12).map(i => `- ${i.nombre}`).join('\n');
+    return respuesta(`Esto está agotado por ahora:\n${nombres}\nNo se puede pedir hasta que haya existencias. Si lo necesitas con urgencia, crea un ticket para Soporte.`);
+  }
+
+  // Empleados: solo lo disponible. Administradores: todo, con existencias.
+  const listar = esAdmin ? top : disponibles;
+  const MAX = 12;
+  const lineas = listar.slice(0, MAX).map(i => {
+    const detalle = [i.marca, i.modelo ? `modelo ${i.modelo}` : ''].filter(Boolean).join(' · ');
+    const estado = !esAdmin ? 'disponible'
+      : i.stock > 0 ? `${i.stock} disponible${i.stock === 1 ? '' : 's'}` : 'agotado';
+    return `- ${i.nombre}${detalle ? ` · ${detalle}` : ''} · ${estado}`;
+  });
+  if (listar.length > MAX) lineas.push(`- Y ${listar.length - MAX} más: busca el modelo en Gestión de Insumos.`);
+
+  // Qué elegir: con modelo de impresora o de insumo se puede decidir; si no, se pide el modelo.
+  const modelo = palabras.find(p => /[a-z]/.test(p) && /\d/.test(p));
+  let consejo;
+  if (modelo) {
+    const porModelo = listar.filter(i => sinTildes(i.modelo).replace(/\s+/g, '').includes(modelo));
+    const compatibles = listar.filter(i => sinTildes(i.descripcion).includes(modelo));
+    if (porModelo.length) consejo = `El modelo ${modelo.toUpperCase()} corresponde a: ${porModelo.map(i => i.nombre).join('; ')}.`;
+    else if (compatibles.length) consejo = `Para el modelo ${modelo.toUpperCase()} te corresponde: ${compatibles.map(i => i.nombre).join('; ')}.`;
+    else consejo = `No tengo registrado qué insumo corresponde al modelo ${modelo.toUpperCase()}. Confirma con Soporte antes de pedirlo.`;
+  } else if (listar.length > 1) {
+    consejo = 'Para decirte cuál te corresponde, dime el modelo exacto de tu impresora (suele estar en una etiqueta de la impresora).';
+  } else {
+    consejo = 'Es el único disponible con ese nombre.';
+  }
+  return respuesta(`Opciones disponibles de ${palabras.join(' ')}:\n${lineas.join('\n')}\n${consejo}`);
+};
+
+/**
+ * Propone una solicitud de insumo a partir del texto ("necesito 2 toner Xerox magenta").
+ * Solo hay propuesta si coinciden entre 1 y 4 insumos visibles con existencias.
+ * Las existencias no se envían al cliente: solo si la cantidad pedida excede lo disponible (ajustada).
+ */
+export const borradorSolicitud = async (texto, idEmpleado) => {
+  const palabras = palabrasClave(texto);
+  if (!palabras.length) return null;
+  // Se buscan también los agotados: si la coincidencia exacta está agotada, no se propone otro
+  // insumo parecido; el catálogo lo explica.
+  const [insumos] = await pool.query(
+    `SELECT i.id_insumo, i.nombre, i.marca, i.modelo, i.stock
+       FROM insumo i
+      WHERE i.activo = 1 AND i.visible_publico = 1
+        AND (${palabras.map(() => '(i.nombre LIKE ? OR i.marca LIKE ? OR i.modelo LIKE ?)').join(' OR ')})
+      LIMIT 300`,
+    palabras.flatMap(p => [`%${p}%`, `%${p}%`, `%${p}%`]));
+  const cubren = insumosQueCubren(palabras, insumos);
+  if (cubren.length === 0 || cubren.length > 4) return null;
+  if (cubren.some(i => i.stock <= 0)) return null;
+  // Lo que esta persona y el resto del equipo ya pidieron: el insumo más pedido va primero (es el que
+  // aparece seleccionado en la tarjeta). Si la persona ya pidió uno solo de las opciones, ese es el preferido.
+  const ids = cubren.map(i => i.id_insumo);
+  const [conteos] = await pool.query(
+    `SELECT si.id_insumo, COUNT(*) AS total, SUM(s.id_empleado = ?) AS propias
+       FROM solicitud_insumo si JOIN solicitud s ON s.id_solicitud = si.id_solicitud
+      WHERE si.id_insumo IN (?) GROUP BY si.id_insumo`,
+    [Number(idEmpleado) || 0, ids]);
+  const historico = new Map(conteos.map(c => [c.id_insumo, { total: Number(c.total), propias: Number(c.propias) }]));
+  const pedido = cantidadDeTexto(texto);
+  const { ordenados, preferido } = ordenarOpciones(cubren, historico, pedido);
+  return {
+    id_empleado: idEmpleado,
+    preferido,
+    borrador: {
+      prioridad: prioridadDeTexto(texto),
+      observaciones_generales: sanitizar(texto).slice(0, 2000),
+      cantidadPedida: pedido,
+      insumos: ordenados.map(i => ({
+        id_insumo: i.id_insumo,
+        nombre: i.nombre,
+        marca: i.marca ?? '',
+        modelo: i.modelo ?? '',
+        cantidad: pedido,
+        ajustada: pedido > i.stock,
+      })),
+    },
+  };
 };
 
 /**
@@ -313,6 +472,20 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
     } catch (err) {
       console.error('[asistente] No se pudieron leer los registros:', err.message);
     }
+  }
+  // Lista cerrada: el empleado solo recibe pasos que salen de un artículo o manual publicado (o de su catálogo
+  // o registros). Si no hay nada que lo respalde, no se improvisa: se escala a Soporte con un reporte.
+  if (!esAdmin && !fuentes.length && !usaCatalogo && !usaRegistros) {
+    return {
+      pasos: 'Este problema no está en los procedimientos aprobados, así que no te doy pasos que puedan empeorarlo. Repórtalo a Soporte: crea un reporte con cuándo pasó, qué estabas haciendo y el mensaje de error.',
+      destino: 'ticket',
+      generico: true,
+      usaCatalogo: false,
+      usaInventario: false,
+      usaRegistros: false,
+      fuentes: [],
+      manuales: [],
+    };
   }
   const crudo = await llamarGemini(`ROL: ${esAdmin ? 'administrador' : 'empleado'}\n\n${bloqueHistorial}${bloqueCatalogo}${bloqueInventario}${bloqueRegistros}PROBLEMA:\n${problema}\n\n${bloqueFuentes}`);
   const { texto: sinDestino, destino } = extraerDestino(crudo);

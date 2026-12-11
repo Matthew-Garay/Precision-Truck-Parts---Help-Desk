@@ -834,7 +834,7 @@ export default function SolicitudInsumo({ usuario = {}, T, initialTab }) {
       )}
 
       {insumoDetalle && (
-        <ModalDetalleInsumo insumo={insumoDetalle} onClose={() => setInsumoDetalle(null)} T={T} />
+        <ModalDetalleInsumo insumo={insumoDetalle} onClose={() => setInsumoDetalle(null)} T={T} ocultarStock />
       )}
     </div>
   );

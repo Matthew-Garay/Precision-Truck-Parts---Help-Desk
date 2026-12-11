@@ -92,7 +92,8 @@ export const leerJson = (texto) => {
 export const normalizarBorrador = (raw, { categorias = [], textoOriginal = '' } = {}) => {
   const original = String(textoOriginal ?? '').trim().slice(0, 5000);
   const tituloIA = String(raw?.titulo ?? '').replace(/\s+/g, ' ').trim();
-  const titulo = (tituloIA || original.split(/[.\n]/)[0].trim() || 'Reporte de soporte').slice(0, 120);
+  const sinOrden = quitarOrdenDeTicket(original);
+  const titulo = (tituloIA || sinOrden.split(/[.\n]/)[0].trim() || 'Reporte de soporte').slice(0, 120);
   const prioridad = PRIORIDADES.includes(raw?.prioridad) ? raw.prioridad : 'Media';
   const id = Number(raw?.id_categoria);
   const id_categoria = categorias.some(c => c.id === id) ? id : null;
@@ -119,4 +120,177 @@ export const interpretarRespuesta = (texto) => {
     pasos: texto.slice(m[0].length).trim(),
     usaFuentes: /^s/i.test(m[1]),
   };
+};
+
+// ── Solicitudes de insumo ──────────────────────────────────────────────────
+
+export const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Verbos de pedido: "necesito", "pido", "solicito", "hace falta"... (sin tildes, en minúsculas).
+const PIDE_SOLICITUD = /\b(pide|pedir|pido|solicita|solicitar|solicito|necesito|requiero|quiero|ocupo|hace falta|se acabo|se termino|reponer|reposicion)\b/;
+
+/** true si la persona pide un material. Un ticket tiene prioridad sobre una solicitud. */
+export const esPeticionDeSolicitud = (texto) =>
+  PIDE_SOLICITUD.test(sinTildes(texto)) && !esPeticionDeTicket(texto);
+
+// Palabras que no dicen qué material se pide.
+const PALABRAS_VACIAS = new Set([
+  'para', 'con', 'una', 'uno', 'unos', 'unas', 'del', 'las', 'los', 'que', 'por', 'mas',
+  'nuevo', 'nueva', 'favor', 'necesito', 'quiero', 'pido', 'pedir', 'solicitar', 'solicito',
+  'ocupo', 'requiero', 'hace', 'falta', 'dame', 'porfa', 'solicitud', 'insumo', 'insumos',
+  'este', 'esta', 'estos', 'estas', 'son', 'hay', 'algo', 'cosa', 'tiene', 'tener',
+  'pza', 'pzas', 'pieza', 'piezas', 'unidad', 'unidades', 'uds', 'ud', 'rollo', 'rollos',
+  'cartucho', 'cartuchos', 'botella', 'botellas', 'paquete', 'paquetes', 'caja', 'cajas',
+]);
+
+/** Palabras del texto que sirven para buscar un insumo (sin tildes, sin palabras vacías). */
+// Cantidad escrita con unidad: "2 toners", "dos toners", "un toner". Sin unidad no se detecta (queda 1).
+const NUMEROS_EN_TEXTO = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+const NUMERO = `(\\d{1,3}|${Object.keys(NUMEROS_EN_TEXTO).join('|')})`;
+const UNIDAD = 'pzas?|piezas?|unidades?|uds?|rollos?|cartuchos?|botellas?|paquetes?|cajas?|toners?|tonners?|tintas?|cables?|pilas?|baterias?';
+const CANTIDAD = new RegExp(`\\b${NUMERO}\\s*(?:${UNIDAD})\\b`);
+
+// Quita solo el número de la cantidad; la palabra del producto ("toner") sí sirve para buscar.
+const NUMERO_DE_CANTIDAD = new RegExp(`\\b${NUMERO}(?=\\s*(?:${UNIDAD})\\b)\\s*`, 'g');
+
+// Plural a singular para comparar con el catálogo ("toners" → "toner"), igual que en palabrasDeCatalogo.
+const singular = (t) => (t.length >= 5 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t);
+
+export const palabrasClave = (texto) => [...new Set(
+  sinTildes(texto).replace(NUMERO_DE_CANTIDAD, ' ').split(/[^a-z0-9]+/)
+    .filter(t => (t.length >= 3 || /\d/.test(t)) && !PALABRAS_VACIAS.has(t))
+    .map(singular))].slice(0, 8);
+
+/** Cantidad pedida (1 por defecto, entre 1 y 50). Acepta cifras y palabras ("dos", "tres"). */
+export const cantidadDeTexto = (texto) => {
+  const m = sinTildes(texto).match(CANTIDAD);
+  const n = m ? (/^\d+$/.test(m[1]) ? parseInt(m[1], 10) : NUMEROS_EN_TEXTO[m[1]]) : 1;
+  return Math.min(Math.max(n, 1), 50);
+};
+
+/** Prioridad: Urgente solo si lo dice; lo demás es Media (la persona la cambia en la tarjeta). */
+export const prioridadDeTexto = (texto) => (/\burgente\b/.test(sinTildes(texto)) ? 'Urgente' : 'Media');
+
+/**
+ * Insumos que contienen TODAS las palabras útiles del pedido (nombre, marca y modelo).
+ * Palabras de contexto que no aparecen en ningún insumo no cuentan. Función pura.
+ */
+export const insumosQueCubren = (palabras, insumos) => {
+  const conjuntos = new Map(insumos.map(i => [
+    i,
+    new Set(sinTildes([i.nombre, i.marca, i.modelo].join(' ')).split(/[^a-z0-9]+/)),
+  ]));
+  // Palabras de contexto ("para la oficina", "impresora") no aparecen en ningún insumo: no cuentan.
+  const utiles = palabras.filter(p => [...conjuntos.values()].some(s => s.has(p)));
+  if (!utiles.length) return [];
+  return insumos.filter(i => utiles.every(p => conjuntos.get(i).has(p)));
+};
+
+// ── Preguntas sobre el catálogo ("¿de cuál hay?", "¿qué tintas epson hay?") ──
+
+// Preguntas que piden un procedimiento o una causa: no son consultas de catálogo.
+const PIDE_PROCEDIMIENTO = /\b(como|por que|porque|cuando|donde|pasos?|sirve para)\b/;
+// Describir una falla (no un pedido ni una consulta de stock).
+const DESCRIBE_FALLA = /\b(no (imprime|funciona|sirve|enciende|conecta|prende|responde|carga|jala|sale|lee|reconoce)|falla|fallando|atasc\w*|error|se traba|se apaga|parpadea)\b/;
+
+/** true si la persona pregunta qué insumos hay o cuál elegir (no cómo resolver un problema). */
+export const esPreguntaDeCatalogo = (texto) => {
+  const t = sinTildes(texto);
+  if (PIDE_PROCEDIMIENTO.test(t)) return false;
+  if (DESCRIBE_FALLA.test(t) && !/\bhay\b/.test(t)) return false;
+  return /\?/.test(String(texto ?? ''))
+    || /^\s*(cual|cuales|que|hay|tienen|tienes|tenemos|existen?|de cual|de que|cuanto|cuantos|cuantas)\b/.test(t)
+    || /\b(hay|tienen|tienes|tenemos|disponibles?|existen?|opciones)\b/.test(t);
+};
+
+// Palabras de pregunta: no nombran un insumo.
+const PALABRAS_DE_PREGUNTA = new Set([
+  'cual', 'cuales', 'que', 'hay', 'tienen', 'tienes', 'tenemos', 'existe', 'existen', 'disponible',
+  'disponibles', 'opciones', 'modelo', 'modelos', 'algun', 'alguno', 'algunos', 'tiene', 'sirve',
+  'sirven', 'compatible', 'compatibles', 'cuanto', 'cuantos', 'cuantas', 'pedir', 'comprar',
+  'impresora', 'impresoras', 'computadora', 'computadoras', 'laptop', 'equipo', 'equipos', 'pc',
+]);
+
+/** Palabras que nombran un insumo, en singular ("tintas" → "tinta"). */
+export const palabrasDeCatalogo = (texto) => [...new Set(
+  sinTildes(texto).replace(NUMERO_DE_CANTIDAD, ' ').split(/[^a-z0-9]+/)
+    .filter(t => (t.length >= 3 || /\d/.test(t)) && !PALABRAS_VACIAS.has(t) && !PALABRAS_DE_PREGUNTA.has(t))
+    .map(t => (t.length >= 5 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t)))].slice(0, 6);
+
+/** Puntos de cada insumo según cuántas palabras clave contiene (nombre, marca, modelo y descripción). */
+export const puntuarPorPalabras = (palabras, insumos) => insumos.map(i => {
+  const set = new Set(sinTildes([i.nombre, i.marca, i.modelo, i.descripcion].join(' ')).split(/[^a-z0-9]+/));
+  return { insumo: i, puntos: palabras.filter(p => set.has(p)).length };
+});
+
+/**
+ * Orden de las opciones de un pedido, de la más probable a la menos probable:
+ * 1) las que esta persona ya pidió, 2) las que más se han pedido, 3) las que alcanzan para la cantidad.
+ * historico: Map id_insumo -> { total, propias }. Las existencias solo se usan para ordenar; no se muestran.
+ * preferido: el id del insumo que la persona ya pidió (solo si es claramente el que más pidió), o null.
+ */
+export const ordenarOpciones = (insumos, historico = new Map(), cantidad = 1) => {
+  const de = (i) => historico.get(i.id_insumo) ?? { total: 0, propias: 0 };
+  const ordenados = [...insumos].sort((a, b) =>
+    de(b).propias - de(a).propias
+    || de(b).total - de(a).total
+    || Number(cantidad > a.stock) - Number(cantidad > b.stock)
+    || String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  const [primero, segundo] = ordenados.map(i => de(i).propias);
+  const preferido = primero > 0 && primero > (segundo ?? 0) ? ordenados[0].id_insumo : null;
+  return { ordenados, preferido };
+};
+
+// ── Historial de tickets: la categoría se aprende de los tickets ya registrados ──
+
+// Palabras de relleno de un ticket: no dicen de qué trata el problema.
+const PALABRAS_DE_TICKET = new Set([
+  'para', 'desde', 'esta', 'este', 'estos', 'estas', 'porque', 'tengo', 'tiene', 'tienen', 'hace', 'puedo',
+  'favor', 'crea', 'crear', 'ticket', 'tiquet', 'reporte', 'levanta', 'levantar', 'problema', 'solo', 'algo',
+  'cuando', 'ayuda', 'ayudame', 'urgente', 'alta', 'media', 'baja', 'sigue', 'sigo', 'como', 'hola', 'buenas',
+  'buenos', 'dias', 'tardes', 'todo', 'todos', 'toda', 'todas', 'muy', 'mas', 'menos', 'tambien', 'estan',
+  'ahora', 'ahorita', 'hoy', 'ayer', 'necesito', 'quiero', 'pueden', 'puede', 'nada', 'sin', 'con', 'del',
+  'que', 'por', 'una', 'uno', 'los', 'las', 'hay', 'fue', 'tenemos', 'siempre', 'otra', 'otro',
+]);
+
+/** Palabras que describen el problema de un ticket (sin tildes, sin orden de crear ticket ni relleno). */
+export const palabrasDeTicket = (texto) => [...new Set(
+  sinTildes(quitarOrdenDeTicket(String(texto ?? ''))).split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 4 && !/^\d+$/.test(t) && !PALABRAS_DE_TICKET.has(t)))];
+
+/**
+ * Categoría que los tickets anteriores asignaron a problemas parecidos.
+ * Cada ticket suma puntos por palabras en común con el texto; una categoría se elige
+ * solo si gana claramente (al menos el doble de puntos que la siguiente).
+ * Devuelve { id_categoria (o null), ejemplos: tickets parecidos, para mostrárselos a Gemini }.
+ */
+export const categoriaDeHistorial = (texto, tickets = []) => {
+  const palabras = new Set(palabrasDeTicket(texto));
+  if (!palabras.size) return { id_categoria: null, ejemplos: [] };
+  const minimo = Math.min(2, palabras.size);
+  const similares = tickets
+    .map(t => ({
+      titulo: String(t.titulo ?? ''),
+      id_categoria: Number(t.id_categoria),
+      puntos: palabrasDeTicket(t.titulo).filter(p => palabras.has(p)).length,
+    }))
+    .filter(t => t.puntos >= minimo)
+    .sort((a, b) => b.puntos - a.puntos);
+  const votos = new Map();
+  for (const s of similares) votos.set(s.id_categoria, (votos.get(s.id_categoria) ?? 0) + s.puntos);
+  const [mejor, segundo] = [...votos.entries()].sort((a, b) => b[1] - a[1]);
+  const id_categoria = mejor && (!segundo || mejor[1] >= 2 * segundo[1]) ? mejor[0] : null;
+  return { id_categoria, ejemplos: similares.slice(0, 8) };
+};
+
+/**
+ * Ticket abierto de la misma persona, de la misma categoría y con el mismo problema.
+ * Sirve para no crear dos veces el mismo ticket. Devuelve el ticket o null.
+ */
+export const ticketAbiertoSimilar = (texto, abiertos = [], idCategoria) => {
+  const palabras = new Set(palabrasDeTicket(texto));
+  if (!palabras.size || !idCategoria) return null;
+  const minimo = Math.min(2, palabras.size);
+  return abiertos.find(t => Number(t.id_categoria) === Number(idCategoria)
+    && palabrasDeTicket(t.titulo).filter(p => palabras.has(p)).length >= minimo) ?? null;
 };

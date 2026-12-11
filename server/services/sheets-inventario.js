@@ -1,34 +1,27 @@
 /**
- * sheets-inventario.js — Carga el inventario de insumos en Zoho Sheets.
+ * sheets-inventario.js — Inventario de insumos y entradas en Zoho Sheets.
  *
- * Solo carga en una hoja vacía (fila 1 = encabezados). Para actualizar después
- * hace falta otra operación de la API; por ahora no se sobrescribe nada.
- *
- * Variables en server/.env: ZOHO_SHEETS_CLIENT_ID, ZOHO_SHEETS_CLIENT_SECRET,
- * ZOHO_SHEETS_REFRESH_TOKEN, ZOHO_SHEETS_DOC_ID.
+ * - cargarInventario: escribe el catálogo en una hoja vacía (una sola vez).
+ * - sincronizarEntradas: agrega a "Entradas de insumos" las entradas que faltan
+ *   (por "ID movimiento"). Nunca borra ni corrige filas existentes.
  *
  * @module server/services/sheets-inventario
- * @exports ENCABEZADOS, aFila, filasInventario, cargarInventario
+ * @exports ENCABEZADOS, aFila, filasInventario, cargarInventario,
+ *          HOJA_ENTRADAS, ENCABEZADOS_ENTRADAS, aFilaEntrada, filasEntradas, sincronizarEntradas,
+ *          HOJA_SALIDAS, ENCABEZADOS_SALIDAS, aFilaSalida, filasSalidas, sincronizarSalidas
  */
 import pool from '../config/db.js';
+import {
+  tokenDeAcceso, llamarHoja, leerFilas, agregarFilas, actualizarFila, comprobarEncabezados, fechaHora,
+} from './zoho-sheets.js';
 
 const HOJA = 'Inventario de insumos';
-const API = 'https://sheet.zoho.com/api/v2';
-const TOKEN_URL = 'https://accounts.zoho.com/oauth/v2/token';
-const LOTE = 100;
 
 // Nombres exactos de la fila 1 de la hoja.
 export const ENCABEZADOS = [
   'ID', 'Categoria', 'Nombre', 'Marca', 'Modelo', 'N° Serie', 'Descripción',
   'Etiqueta', 'Existencias', 'Estado', 'Activo', 'Visible al público', 'Última actualización',
 ];
-
-const fechaHora = (d) => {
-  if (!d) return '';
-  const f = new Date(d);
-  const p = (n) => String(n).padStart(2, '0');
-  return `${p(f.getDate())}/${p(f.getMonth() + 1)}/${f.getFullYear()} ${p(f.getHours())}:${p(f.getMinutes())}`;
-};
 
 /** Convierte un insumo de la base en una fila con los nombres de la hoja. Función pura. */
 export function aFila(i) {
@@ -49,42 +42,50 @@ export function aFila(i) {
   };
 }
 
+const SQL_INVENTARIO = `SELECT i.id_insumo, c.nombre_categoria AS categoria, i.nombre, i.marca, i.modelo,
+            i.num_serie, i.descripcion, i.stock, i.estado, i.activo, i.visible_publico, i.updated_at
+       FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria`;
+
 /** Lee todos los insumos con su categoría, ordenados por ID. */
 export async function filasInventario() {
-  const [filas] = await pool.query(
-    `SELECT i.id_insumo, c.nombre_categoria AS categoria, i.nombre, i.marca, i.modelo,
-            i.num_serie, i.descripcion, i.stock, i.estado, i.activo, i.visible_publico, i.updated_at
-       FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria
-      ORDER BY i.id_insumo`);
+  const [filas] = await pool.query(`${SQL_INVENTARIO} ORDER BY i.id_insumo`);
   return filas.map(aFila);
 }
 
-async function tokenDeAcceso() {
-  const cuerpo = new URLSearchParams({
-    grant_type: 'refresh_token',
-    client_id: process.env.ZOHO_SHEETS_CLIENT_ID,
-    client_secret: process.env.ZOHO_SHEETS_CLIENT_SECRET,
-    refresh_token: process.env.ZOHO_SHEETS_REFRESH_TOKEN,
-  });
-  const r = await fetch(TOKEN_URL, { method: 'POST', body: cuerpo });
-  const d = await r.json().catch(() => ({}));
-  if (!d.access_token) throw new Error(`Zoho no dio token de acceso (${d.error || `HTTP ${r.status}`}).`);
-  return d.access_token;
+// Columnas que no se reescriben desde el sistema: "ID" identifica la fila y "Etiqueta" la escribe alguien a mano en la hoja.
+const COLUMNAS_SOLO_HOJA = ['ID', 'Etiqueta'];
+
+/** Campos de la fila que se envían a Zoho al corregirla. Función pura. */
+export function datosDeActualizacion(fila) {
+  return Object.fromEntries(Object.entries(fila).filter(([k]) => !COLUMNAS_SOLO_HOJA.includes(k)));
 }
 
-async function llamarHoja(token, metodo, extra = {}, hoja = HOJA) {
-  const url = new URL(`${API}/${process.env.ZOHO_SHEETS_DOC_ID}`);
-  url.searchParams.set('method', metodo);
-  url.searchParams.set('worksheet_name', hoja);
-  const cuerpo = new URLSearchParams(Object.entries(extra).map(([k, v]) => [k, String(v)]));
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { Authorization: `Zoho-oauthtoken ${token}` },
-    body: cuerpo,
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || d.status === 'failure') throw new Error(`Zoho (${metodo}): ${d.error_message || `HTTP ${r.status}`}`);
-  return d;
+async function hacerActualizacionInsumo(id) {
+  const [filas] = await pool.query(`${SQL_INVENTARIO} WHERE i.id_insumo = ?`, [id]);
+  if (!filas.length) return { actualizadas: 0, agregadas: 0 };
+  const fila = aFila(filas[0]);
+  const token = await tokenDeAcceso();
+  const actualizadas = await actualizarFila(token, HOJA, { columna: 'ID', valor: fila.ID, datos: datosDeActualizacion(fila) });
+  // Si el insumo no estaba en la hoja (se creó después de la carga inicial), se agrega su fila.
+  if (actualizadas === 0) {
+    await agregarFilas(token, HOJA, [fila]);
+    return { actualizadas: 0, agregadas: 1 };
+  }
+  return { actualizadas, agregadas: 0 };
+}
+
+let actualizacionEnCurso = null;
+
+/**
+ * Refleja en la pestaña de inventario los datos actuales de un insumo (nombre, marca, existencias, etc.).
+ * Las llamadas se encadenan para que dos cambios seguidos no dupliquen la fila.
+ */
+export function actualizarInsumoEnHoja(id) {
+  const siguiente = (actualizacionEnCurso ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => hacerActualizacionInsumo(id));
+  actualizacionEnCurso = siguiente;
+  return siguiente;
 }
 
 /**
@@ -96,27 +97,17 @@ export async function cargarInventario({ prueba = true } = {}) {
   if (prueba) return { prueba: true, total: filas.length, primera: filas[0] ?? null };
 
   const token = await tokenDeAcceso();
-  const actuales = await llamarHoja(token, 'worksheet.records.fetch', { row_count: 1, column_count: ENCABEZADOS.length });
-  if ((actuales.records || []).length > 0) {
+  const actuales = await leerFilas(token, HOJA, ENCABEZADOS.length);
+  if (actuales.length > 0) {
     throw new Error('La hoja ya tiene filas. Esta carga solo funciona en una hoja vacía para no duplicar datos.');
   }
-
-  let cargados = 0;
-  for (let i = 0; i < filas.length; i += LOTE) {
-    const lote = filas.slice(i, i + LOTE);
-    await llamarHoja(token, 'worksheet.records.add', { json_data: JSON.stringify(lote) });
-    cargados += lote.length;
-  }
+  const cargados = await agregarFilas(token, HOJA, filas);
   return { prueba: false, cargados };
 }
 
 // ── Pestaña de entradas de insumos ─────────────────────────────────────────
-// Solo agrega las entradas que aún no están en la hoja (por "ID movimiento").
-// No modifica ni borra filas existentes: una entrada corregida después no se
-// refleja aquí hasta que haya una operación de actualización.
 
 export const HOJA_ENTRADAS = 'Entradas de insumos';
-const LIMITE_LECTURA = 5000;
 
 // Nombres exactos de la fila 1 de la pestaña de entradas.
 export const ENCABEZADOS_ENTRADAS = [
@@ -155,24 +146,12 @@ export async function filasEntradas() {
 async function hacerSincronizacionEntradas() {
   const filas = await filasEntradas();
   const token = await tokenDeAcceso();
-  const actuales = await llamarHoja(token, 'worksheet.records.fetch',
-    { row_count: LIMITE_LECTURA, column_count: ENCABEZADOS_ENTRADAS.length }, HOJA_ENTRADAS);
-  const registros = actuales.records || [];
-  if (registros.length >= LIMITE_LECTURA)
-    throw new Error('La pestaña de entradas tiene más filas de las que se pueden leer de una vez.');
-  if (registros.length > 0) {
-    // Zoho descarta en silencio los valores de columnas cuyo encabezado no coincide.
-    const faltan = ENCABEZADOS_ENTRADAS.filter((h) => !(h in registros[0]));
-    if (faltan.length)
-      throw new Error(`Encabezados que no coinciden en la pestaña de entradas: ${faltan.join(', ')}. Revisa la fila 1 (sin espacios al inicio ni al final).`);
-  }
+  const registros = await leerFilas(token, HOJA_ENTRADAS, ENCABEZADOS_ENTRADAS.length);
+  comprobarEncabezados(registros, ENCABEZADOS_ENTRADAS, HOJA_ENTRADAS);
 
   const existentes = new Set(registros.map((r) => String(r['ID movimiento'])));
   const nuevas = filas.filter((f) => !existentes.has(f['ID movimiento']));
-  for (let i = 0; i < nuevas.length; i += LOTE) {
-    const lote = nuevas.slice(i, i + LOTE);
-    await llamarHoja(token, 'worksheet.records.add', { json_data: JSON.stringify(lote) }, HOJA_ENTRADAS);
-  }
+  await agregarFilas(token, HOJA_ENTRADAS, nuevas);
   return { agregadas: nuevas.length, total: filas.length };
 }
 
@@ -187,5 +166,76 @@ export function sincronizarEntradas() {
     .catch(() => {})
     .then(hacerSincronizacionEntradas);
   sincronizacionEnCurso = siguiente;
+  return siguiente;
+}
+
+// ── Pestaña de salidas de insumos ──────────────────────────────────────────
+
+export const HOJA_SALIDAS = 'Salidas de insumos';
+
+// Nombres exactos de la fila 1 de la pestaña de salidas. "Documento" es el folio de la salida (SAL-) o de la solicitud (SOL-).
+export const ENCABEZADOS_SALIDAS = [
+  'ID movimiento', 'Fecha', 'Documento', 'Insumo', 'Cantidad',
+  'Stock anterior', 'Stock nuevo', 'Solicitante', 'Sucursal destino', 'Motivo', 'Registró',
+];
+
+/** Convierte un movimiento de salida en una fila con los nombres de la pestaña. Función pura. */
+export function aFilaSalida(m) {
+  return {
+    'ID movimiento': String(m.id_movimiento),
+    'Fecha': fechaHora(m.fecha),
+    'Documento': m.documento ?? '',
+    'Insumo': m.nombre ?? '',
+    'Cantidad': String(m.cantidad ?? 0),
+    'Stock anterior': String(m.stock_anterior ?? 0),
+    'Stock nuevo': String(m.stock_nuevo ?? 0),
+    'Solicitante': m.solicitante ?? '',
+    'Sucursal destino': m.sucursal_destino ?? '',
+    'Motivo': m.motivo ?? '',
+    'Registró': m.registro ?? '',
+  };
+}
+
+/** Lee todas las salidas de inventario (internas y por solicitud), de la más reciente a la más antigua. */
+export async function filasSalidas() {
+  const [filas] = await pool.query(
+    `SELECT m.id_movimiento, m.fecha, m.cantidad, m.stock_anterior, m.stock_nuevo, m.motivo,
+            i.nombre,
+            COALESCE(s.folio_salida, sol.folio_solicitud, '') AS documento,
+            TRIM(CONCAT(pe.nombre, ' ', pe.ap_paterno, ' ', COALESCE(pe.ap_materno, ''))) AS solicitante,
+            su.nombre_sucursal AS sucursal_destino,
+            TRIM(CONCAT(re.nombre, ' ', re.ap_paterno, ' ', COALESCE(re.ap_materno, ''))) AS registro
+       FROM movimiento_inventario m
+       JOIN insumo i ON i.id_insumo = m.id_insumo
+       LEFT JOIN salida_interna s ON s.id_salida = m.id_salida
+       LEFT JOIN solicitud sol ON sol.id_solicitud = m.id_solicitud
+       LEFT JOIN empleado pe ON pe.id_empleado = COALESCE(s.id_solicitante, sol.id_empleado)
+       LEFT JOIN sucursal su ON su.id_sucursal = COALESCE(s.id_sucursal_destino, sol.id_sucursal_destino)
+       LEFT JOIN empleado re ON re.id_empleado = m.id_empleado
+      WHERE m.tipo = 'Salida'
+      ORDER BY m.id_movimiento DESC`);
+  return filas.map(aFilaSalida);
+}
+
+async function hacerSincronizacionSalidas() {
+  const filas = await filasSalidas();
+  const token = await tokenDeAcceso();
+  const registros = await leerFilas(token, HOJA_SALIDAS, ENCABEZADOS_SALIDAS.length);
+  comprobarEncabezados(registros, ENCABEZADOS_SALIDAS, HOJA_SALIDAS);
+
+  const existentes = new Set(registros.map((r) => String(r['ID movimiento'])));
+  const nuevas = filas.filter((f) => !existentes.has(f['ID movimiento']));
+  await agregarFilas(token, HOJA_SALIDAS, nuevas);
+  return { agregadas: nuevas.length, total: filas.length };
+}
+
+let sincronizacionSalidasEnCurso = null;
+
+/** Agrega a la pestaña de salidas los movimientos que todavía no estén. Las llamadas se encadenan. */
+export function sincronizarSalidas() {
+  const siguiente = (sincronizacionSalidasEnCurso ?? Promise.resolve())
+    .catch(() => {})
+    .then(hacerSincronizacionSalidas);
+  sincronizacionSalidasEnCurso = siguiente;
   return siguiente;
 }

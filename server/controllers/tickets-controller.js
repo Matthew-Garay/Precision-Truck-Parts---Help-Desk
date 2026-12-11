@@ -652,3 +652,32 @@ export const getIndicadoresMensuales = async (req, res) => {
     res.status(500).json({ error: "Error al calcular los indicadores" });
   }
 };
+
+/**
+ * reabrirTicket
+ *   PATCH /:id_ticket/reabrir   body: { motivo? }
+ *   Solo el dueño, desde "Resuelto" o "No Resuelto". El ticket vuelve a "En proceso" con su historial.
+ */
+export const reabrirTicket = async (req, res) => {
+  try {
+    const id_ticket = parseInt(req.params.id_ticket);
+    if (isNaN(id_ticket)) return res.status(400).json({ error: "ID inválido" });
+    const motivo = String(req.body?.motivo ?? "").trim().slice(0, 500) || null;
+    const r = await Ticket.reabrir(id_ticket, req.usuario.id_empleado, motivo);
+    if (r.error === "not_found")   return res.status(404).json({ error: "Ticket no encontrado" });
+    if (r.error === "forbidden")   return res.status(403).json({ error: "No puedes reabrir el ticket de otro usuario" });
+    if (r.error === "not_allowed") return res.status(409).json({ error: "Solo se pueden reabrir tickets resueltos o no resueltos" });
+
+    cache.del("metricas:dashboard");
+    try {
+      getIO().to("admins").emit("ticket:actualizado", {
+        id_ticket, folio_ticket: r.ticket.folio_ticket, titulo: r.ticket.titulo,
+        estatus: "En proceso", reabierto: true, id_actor: req.usuario.id_empleado,
+      });
+    } catch {}
+    res.json({ ok: true, estatus: "En proceso", folio_ticket: r.ticket.folio_ticket });
+  } catch (err) {
+    console.error("[reabrirTicket]", err.message);
+    res.status(500).json({ error: "No se pudo reabrir el ticket" });
+  }
+};

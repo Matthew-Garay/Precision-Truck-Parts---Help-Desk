@@ -111,7 +111,7 @@ const Ticket = {
     const [rows] = await pool.query(
       `SELECT t.id_ticket, t.folio_ticket, t.titulo, t.descripcion,
               t.estatus, t.prioridad, t.fecha_subido, t.fecha_resuelto,
-              t.comentarios, t.calificacion, t.id_categoria, t.id_empleado,
+              t.comentarios, t.calificacion, t.fecha_cierre, t.id_categoria, t.id_empleado,
               c.nombre_categoria,
               TRIM(CONCAT(e.nombre, ' ', e.ap_paterno, IF(e.ap_materno IS NOT NULL AND e.ap_materno != '', CONCAT(' ', e.ap_materno), ''))) AS nombre_empleado,
               d.nombre_puesto, su.nombre_sucursal,
@@ -297,11 +297,41 @@ const Ticket = {
       throw Object.assign(new Error("Este ticket ya fue calificado"), { status: 409 });
     if (ticket.estatus !== "Resuelto")
       throw Object.assign(new Error("Solo se pueden calificar tickets resueltos"), { status: 400 });
+    // Calificar confirma la atención: el ticket queda cerrado (fecha_cierre) sin esperar el cierre automático.
     const [result] = await pool.query(
-      `UPDATE ticket SET calificacion = ? WHERE id_ticket = ?`,
+      `UPDATE ticket SET calificacion = ?, fecha_cierre = COALESCE(fecha_cierre, NOW()) WHERE id_ticket = ?`,
       [calificacion, id_ticket]
     );
     return result.affectedRows > 0;
+  },
+
+  /**
+   * Reabre un ticket resuelto o "No Resuelto" del propio empleado. Vuelve a "En proceso", conserva
+   * comentarios y el historial en `bitacora` (la resolución anterior queda registrada) y limpia
+   * la calificación y el cierre, para que el técnico lo vuelva a atender.
+   * Devuelve { ok, error?: 'not_found'|'forbidden'|'not_allowed', ticket? }.
+   */
+  reabrir: async (id_ticket, id_empleado, motivo = null) => {
+    const [[ticket]] = await pool.query(
+      `SELECT id_empleado, estatus, fecha_resuelto, folio_ticket, titulo FROM ticket WHERE id_ticket = ? LIMIT 1`,
+      [id_ticket]
+    );
+    if (!ticket) return { ok: false, error: 'not_found' };
+    if (Number(ticket.id_empleado) !== Number(id_empleado)) return { ok: false, error: 'forbidden' };
+    if (!['Resuelto', 'No Resuelto'].includes(ticket.estatus)) return { ok: false, error: 'not_allowed' };
+
+    const [result] = await pool.query(
+      `UPDATE ticket
+          SET estatus = 'En proceso', fecha_resuelto = NULL, fecha_cierre = NULL,
+              aviso_cierre = NULL, calificacion = NULL
+        WHERE id_ticket = ? AND estatus IN ('Resuelto', 'No Resuelto')`,
+      [id_ticket]
+    );
+    if (result.affectedRows === 0) return { ok: false, error: 'not_allowed' };
+
+    await Ticket.registrarCambio(id_ticket, id_empleado, 'estatus', ticket.estatus, 'En proceso');
+    await Ticket.registrarCambio(id_ticket, id_empleado, 'Reapertura', ticket.fecha_resuelto ?? null, motivo || 'Sin motivo indicado');
+    return { ok: true, ticket };
   },
 
   cancelar: async (id_ticket, id_empleado) => {

@@ -79,6 +79,10 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
   const [ticketLocal,    setTicketLocal]    = useState(ticket);
   const [cancelando,     setCancelando]     = useState(false);
   const [confirmCancel,  setConfirmCancel]  = useState(false);
+  const [confirmReabrir, setConfirmReabrir] = useState(false);
+  const [motivoReabrir,  setMotivoReabrir]  = useState("");
+  const [reabriendo,     setReabriendo]     = useState(false);
+  const [errorReabrir,   setErrorReabrir]   = useState("");
   const [errorCancel,    setErrorCancel]    = useState("");
 
   const [fechaResueltoState, setFechaResueltoState] = useState(ticket.fecha_resuelto || null);
@@ -114,6 +118,26 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
       document.body.appendChild(aviso);
       setTimeout(() => aviso.remove(), 5000);
     }
+  };
+
+  // Reabrir: el mismo ticket vuelve a "En proceso" con todo su historial (no se crea uno nuevo).
+  const handleReabrir = async () => {
+    setReabriendo(true);
+    setErrorReabrir("");
+    try {
+      const res = await apiFetch(`/api/tickets/${ticket.id_ticket}/reabrir`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo: motivoReabrir.trim() || undefined }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) { setErrorReabrir(textoError(data, res.status, "No se pudo reabrir el ticket.")); return; }
+      setEstatus("En proceso");
+      setFechaResueltoState(null);
+      setConfirmReabrir(false);
+      setMotivoReabrir("");
+    } catch (err) { setErrorReabrir(textoExcepcion(err)); }
+    finally { setReabriendo(false); }
   };
 
   const handleCancelar = async () => {
@@ -152,7 +176,7 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
     : estatus === "En proceso"
       ? `${nombreTecnicoActual || "Un técnico"} está atendiendo tu reporte. Si necesita algo de ti te contactará; mantente al pendiente de tus notificaciones.`
     : estatus === "Resuelto"
-      ? `Soporte Técnico marcó tu reporte como resuelto. Si el problema sigue, usa «Sigue fallando»: se abre un reporte nuevo ligado a este${folioTxt}. No olvides calificar la atención: nos ayuda a mejorar.`
+      ? `Soporte Técnico marcó tu reporte como resuelto${folioTxt}. Si el problema sigue, usa «Reabrir ticket»: vuelve a En proceso con todo su historial.${!ticket.fecha_cierre && fechaResueltoState ? ` Se cerrará el ${fmtFecha(new Date(new Date(fechaResueltoState).getTime() + 4 * 864e5))} si no respondes.` : ""} No olvides calificar la atención: nos ayuda a mejorar.`
     : estatus === "No Resuelto"
       ? `Soporte Técnico cerró este reporte sin solución. Si el problema sigue, usa «Sigue fallando» para abrir uno nuevo ligado a este${folioTxt}.`
     : estatus === "Cancelado"
@@ -345,6 +369,30 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
           .ticket-desc  { font-size: calc(10px + var(--fs-boost)) !important; }
         }
       `}</style>
+      {confirmReabrir && (
+        <Modal
+          T={T}
+          title="¿Reabrir este ticket?"
+          onClose={() => { setConfirmReabrir(false); setErrorReabrir(""); }}
+          onConfirm={handleReabrir}
+          confirmLabel={reabriendo ? "Reabriendo…" : "Reabrir"}
+          cancelLabel="Volver"
+          loading={reabriendo}
+          maxWidth="420px"
+          closeOnOverlay={false}
+        >
+          <p className="text-[calc(11px+var(--fs-boost))] leading-relaxed" style={{color: T.isDark ? "rgba(255,255,255,0.75)" : T.text}}>
+            El ticket vuelve a <strong style={{color: T.isDark ? "#fff" : T.text}}>En proceso</strong> y Soporte lo atiende de nuevo. Se conserva todo el historial.
+          </p>
+          <label className="block mt-3 text-[calc(11px+var(--fs-boost))] font-bold" style={{color: T.textFaint}}>
+            ¿Qué pasa ahora? (opcional)
+            <textarea value={motivoReabrir} maxLength={500} rows={3} onChange={e => setMotivoReabrir(e.target.value)}
+              className="w-full mt-1 rounded-lg p-2 text-[calc(12px+var(--fs-boost))] font-normal"
+              style={{ border: `1px solid ${T.border}`, background: T.isDark ? "#141720" : "#fff", color: T.text, resize: "vertical", fontFamily: "inherit" }} />
+          </label>
+          {errorReabrir && <p role="alert" className="mt-2 text-[calc(11px+var(--fs-boost))]" style={{color:"#dc2626"}}>{errorReabrir}</p>}
+        </Modal>
+      )}
       {confirmCancel && (
         <Modal
           T={T}
@@ -432,15 +480,10 @@ export default function VistaTicket({ T, ticket, onVolver, esAdmin = false, usua
                   </button>
                 )}
                 {!esAdmin && (estatus === "Resuelto" || estatus === "No Resuelto") && (
-                  <button type="button"
-                    onClick={() => {
-                      // Primero se cierra la vista del ticket: el panel la conserva al cambiar de ruta.
-                      onVolver?.();
-                      navigate("/usuario/nuevo", { state: { titulo: `Sigue fallando: ${ticketLocal.titulo ?? ""}`, referencia: ticketLocal.folio_ticket } });
-                    }}
+                  <button type="button" onClick={() => setConfirmReabrir(true)}
                     className="vt-btn flex items-center gap-1.5 font-medium px-3 py-1.5 rounded-full transition-all active:scale-95"
                     style={{ fontSize: FS.cuerpo, background: isDark?"rgba(244,121,32,0.1)":"rgba(244,121,32,0.08)", color:T.orange, border:`1px solid rgba(244,121,32,0.25)` }}>
-                    <RotateCcw size={11}/> Sigue fallando
+                    <RotateCcw size={11}/> Reabrir ticket
                   </button>
                 )}
                 {!esAdmin && estatus === "En proceso" && (
