@@ -30,7 +30,7 @@ export default function AsistenteFlotante({ T, onCrearReporte, onPedirInsumo, on
       <div role="dialog" aria-label="Asistente de soporte"
         style={{
           position: "fixed", right: 20, bottom: 88, zIndex: 900,
-          width: "min(380px, calc(100vw - 40px))", height: "min(560px, calc(100vh - 120px))",
+          width: "min(540px, calc(100vw - 40px))", height: "min(720px, calc(100vh - 120px))",
           display: abierto ? "flex" : "none", flexDirection: "column",
           background: superficie, border: `1px solid ${borde}`, borderRadius: RADIUS.lg,
           boxShadow: "0 12px 32px rgba(0,0,0,0.25)", overflow: "hidden",

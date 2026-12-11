@@ -239,3 +239,16 @@ export function sincronizarSalidas() {
   sincronizacionSalidasEnCurso = siguiente;
   return siguiente;
 }
+
+/**
+ * Refleja en Zoho los insumos cuyas existencias o datos cambiaron, y copia los movimientos nuevos si se piden.
+ * Corre en segundo plano: los errores solo se registran y no afectan la operación del sistema.
+ * No hace nada en pruebas o si no hay credenciales de Zoho.
+ */
+export function refrescarEnHojas({ insumos = [], entradas = false, salidas = false } = {}) {
+  if (process.env.NODE_ENV === 'test' || !process.env.ZOHO_SHEETS_REFRESH_TOKEN) return;
+  const registrar = (etiqueta) => (e) => console.error(`[sheets] ${etiqueta}:`, e.message);
+  for (const id of new Set(insumos.filter(Boolean))) actualizarInsumoEnHoja(id).catch(registrar('inventario'));
+  if (entradas) sincronizarEntradas().catch(registrar('entradas'));
+  if (salidas) sincronizarSalidas().catch(registrar('salidas'));
+}

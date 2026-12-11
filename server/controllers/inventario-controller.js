@@ -20,7 +20,7 @@ import { getIO } from '../config/socket-instance.js';
 import pool      from '../config/db.js';
 import { generarFolio } from '../utils/helpers.js';
 import { errDetalle, toPosId } from './comun.js';
-import { sincronizarEntradas, sincronizarSalidas } from '../services/sheets-inventario.js';
+import { refrescarEnHojas } from '../services/sheets-inventario.js';
 
 const errorDeCaptura = (err) => [400, 404, 409].includes(err?.statusCode) ? err.statusCode : null;
 
@@ -98,9 +98,8 @@ export const registrarEntradaInsumo = async (req, res) => {
       getIO().to("admins").emit("inventario:movimiento", { tipo: "Entrada", ...resultado });
     } catch {}
 
-    // Copia la entrada a la hoja de Zoho en segundo plano; si falla, solo se registra.
-    if (process.env.NODE_ENV !== "test" && process.env.ZOHO_SHEETS_REFRESH_TOKEN)
-      sincronizarEntradas().catch((e) => console.error("[sheets] entradas:", e.message));
+    // Copia la entrada y la nueva existencia del insumo a Zoho en segundo plano.
+    refrescarEnHojas({ insumos: [resultado.id_insumo], entradas: true });
 
     res.json({ ok: true, ...resultado });
   } catch (err) {
@@ -208,6 +207,7 @@ export const editarEntrada = async (req, res) => {
         cantidad_anterior: mov.cantidad, cantidad: cantidadNueva, diferencia: delta,
         stock_anterior: ins.stock, stock_nuevo: ins.stock + delta,
       };
+      if (delta !== 0) refrescarEnHojas({ insumos: [mov.id_insumo] });
     } catch (err) {
       await conn.rollback();
       throw err;
@@ -429,9 +429,8 @@ export const registrarSalidaInsumo = async (req, res) => {
       getIO().to("admins").emit("inventario:movimiento", { tipo: "Salida", ...resultado });
     } catch {}
 
-    // Copia la salida a la hoja de Zoho en segundo plano; si falla, solo se registra.
-    if (process.env.NODE_ENV !== "test" && process.env.ZOHO_SHEETS_REFRESH_TOKEN)
-      sincronizarSalidas().catch((e) => console.error("[sheets] salidas:", e.message));
+    // Copia la salida y las nuevas existencias de cada insumo a Zoho en segundo plano.
+    refrescarEnHojas({ insumos: resultado.movimientos.map(m => m.id_insumo), salidas: true });
 
     res.json({ ok: true, ...resultado });
   } catch (err) {
@@ -631,6 +630,8 @@ export const anularSalida = async (req, res) => {
       );
       await conn.commit();
       resultado = { folio: sal.folio_salida, id_salida: id, devueltos };
+      // Las existencias que regresan al inventario se reflejan en la hoja (tras confirmar la transacción).
+      refrescarEnHojas({ insumos: devueltos.map(d => d.id_insumo) });
     } catch (err) {
       await conn.rollback();
       throw err;

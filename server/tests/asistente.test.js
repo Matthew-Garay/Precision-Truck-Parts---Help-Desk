@@ -3,7 +3,120 @@
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { interpretarRespuesta, sanitizar, historialSeguro, extraerDestino, esPeticionDeTicket, esPreguntaDeEstado, leerJson, normalizarBorrador, esPeticionDeSolicitud, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, esPreguntaDeCatalogo, palabrasDeCatalogo, palabrasDeTicket, categoriaDeHistorial, ticketAbiertoSimilar, ordenarOpciones } from "../utils/asistente-texto.js";
+import { interpretarRespuesta, sanitizar, historialSeguro, extraerDestino, esPeticionDeTicket, esPreguntaDeEstado, leerJson, normalizarBorrador, esPeticionDeSolicitud, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, esPreguntaDeCatalogo, palabrasDeCatalogo, palabrasDeTicket, categoriaDeHistorial, ticketAbiertoSimilar, ordenarOpciones, esSeguimientoDeFalla, elegirTicketParaReabrir, esPreguntaInformativa, esSaludo, respuestaSaludo, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, limpiarBorradorInsumo, esPreguntaTicketsPendientes, consultaConContexto, esVacio, esRellenar } from "../utils/asistente-texto.js";
+
+describe("seguimiento con contexto del catálogo", () => {
+  test("una respuesta corta usa el equipo de la pregunta anterior", () => {
+    const previos = [{ rol: "usuario", texto: "Tengo una xerox c235" }, { rol: "asistente", texto: "Te recomiendo el magenta" }];
+    assert.equal(consultaConContexto("ocupo negro", previos), "Tengo una xerox c235 ocupo negro");
+  });
+  test("una pregunta completa no se mezcla con la anterior", () => {
+    const previos = [{ rol: "usuario", texto: "Tengo una xerox c235" }];
+    assert.equal(consultaConContexto("mi laptop no enciende y hace un ruido raro al arrancar", previos), "mi laptop no enciende y hace un ruido raro al arrancar");
+  });
+  test("sin historial, la consulta queda igual", () => {
+    assert.equal(consultaConContexto("ocupo negro", []), "ocupo negro");
+  });
+});
+
+describe("reglas de tinta, relleno, modelo y Odoo", () => {
+  test("pedir tinta se detecta; pedir tóner no", () => {
+    assert.equal(pideTinta("necesito una tinta negra"), true);
+    assert.equal(pideTinta("necesito un toner"), false);
+  });
+  test("rellenar o vacío y preguntar cuál se detectan aparte", () => {
+    assert.equal(esRellenoVacio("la botella de tinta está vacía"), true);
+    assert.equal(esRellenoVacio("quiero rellenar el cartucho"), true);
+    assert.equal(preguntaPorCual("¿cuál tinta necesito para la L5171?"), true);
+  });
+  test("el modelo es letras con números, no una cantidad", () => {
+    assert.equal(modeloEnTexto("tengo una epson L5171 hay toner"), "l5171");
+    assert.equal(modeloEnTexto("necesito 2 toner"), null);
+  });
+  test("Odoo y tipo de insumo", () => {
+    assert.equal(mencionaOdoo("no puedo entrar a odoo"), true);
+    assert.equal(mencionaInsumo("se me acabó el tóner"), true);
+    assert.equal(mencionaInsumo("no prende la compu"), false);
+  });
+});
+
+describe("mensaje vago", () => {
+  test("un tema suelto o 'tengo un problema' se pregunta", () => {
+    assert.equal(esMensajeVago("toner"), true);
+    assert.equal(esMensajeVago("tengo un problema"), true);
+    assert.equal(esMensajeVago("necesito ayuda"), true);
+  });
+  test("un mensaje con detalle no es vago", () => {
+    assert.equal(esMensajeVago("necesito 2 toner xerox magenta"), false);
+    assert.equal(esMensajeVago("la impresora no imprime"), false);
+    assert.equal(esMensajeVago("hola"), false);
+  });
+});
+
+describe("saludos", () => {
+  test("reconoce un saludo solo, con o sin signos", () => {
+    assert.equal(esSaludo("Buenos días"), true);
+    assert.equal(esSaludo("¡Hola!"), true);
+    assert.equal(esSaludo("hola, buenas tardes"), true);
+    assert.equal(esSaludo(""), false);
+  });
+  test("un saludo con un problema no es solo saludo", () => {
+    assert.equal(esSaludo("buenos días, no imprime la impresora"), false);
+    assert.equal(esSaludo("necesito 1 toner"), false);
+  });
+  test("responde con el saludo del momento del día", () => {
+    assert.match(respuestaSaludo("Buenos días"), /¡Buenos días!/);
+    assert.match(respuestaSaludo("buenas tardes"), /¡Buenas tardes!/);
+    assert.match(respuestaSaludo("hola"), /¡Hola!/);
+  });
+});
+
+describe("pregunta informativa", () => {
+  test("una pregunta general se responde con conocimiento general", () => {
+    assert.equal(esPreguntaInformativa("quiero saber si ya es una pavilion 20"), true);
+    assert.equal(esPreguntaInformativa("¿qué es un switch?"), true);
+    assert.equal(esPreguntaInformativa("es compatible con windows 11?"), true);
+  });
+  test("un problema o un pedido de pasos no entra (sigue escalando)", () => {
+    assert.equal(esPreguntaInformativa("cómo reinicio la impresora"), false);
+    assert.equal(esPreguntaInformativa("la impresora no imprime, ¿qué hago?"), false);
+    assert.equal(esPreguntaInformativa("configura el correo"), false);
+  });
+});
+
+describe("seguimiento: sigue fallando", () => {
+  test("detecta que el problema sigue", () => {
+    assert.equal(esSeguimientoDeFalla("sigue fallando la impresora"), true);
+    assert.equal(esSeguimientoDeFalla("otra vez no imprime"), true);
+    assert.equal(esSeguimientoDeFalla("volvió a fallar el correo"), true);
+  });
+  test("no lo confunde con pedir ticket o insumo", () => {
+    assert.equal(esSeguimientoDeFalla("crea un ticket: sigue fallando la impresora"), false);
+    assert.equal(esSeguimientoDeFalla("necesito 1 toner, sigue sin imprimir"), false);
+  });
+  test("sin tickets resueltos no elige nada", () => {
+    assert.equal(elegirTicketParaReabrir("sigue fallando", []), null);
+  });
+  test("con un solo resuelto lo elige", () => {
+    const t = { id_ticket: 1, folio_ticket: "A1", titulo: "Impresora sin tinta" };
+    assert.equal(elegirTicketParaReabrir("sigue fallando", [t]), t);
+  });
+  test("el folio escrito decide entre varios", () => {
+    const a = { id_ticket: 1, folio_ticket: "A1", titulo: "Impresora" };
+    const b = { id_ticket: 2, folio_ticket: "B2", titulo: "Correo" };
+    assert.equal(elegirTicketParaReabrir("sigue fallando B2", [a, b]), b);
+  });
+  test("entre varios sin pista clara no decide", () => {
+    const a = { id_ticket: 1, folio_ticket: "A1", titulo: "Impresora" };
+    const b = { id_ticket: 2, folio_ticket: "B2", titulo: "Correo" };
+    assert.equal(elegirTicketParaReabrir("sigue fallando", [a, b]), null);
+  });
+  test("las palabras del título deciden entre varios", () => {
+    const a = { id_ticket: 1, folio_ticket: "A1", titulo: "Impresora sin tinta" };
+    const b = { id_ticket: 2, folio_ticket: "B2", titulo: "Correo no llega" };
+    assert.equal(elegirTicketParaReabrir("sigue fallando la impresora", [a, b]), a);
+  });
+});
 
 describe("extraerDestino", () => {
   test("lee insumo, ticket o ninguno de la última línea y la quita del texto", () => {
@@ -267,5 +380,46 @@ describe("orden de las opciones de un pedido", () => {
   test("si la persona pidió las dos por igual, no hay preferido", () => {
     const historico = new Map([[30, { total: 2, propias: 1 }], [1, { total: 2, propias: 1 }]]);
     assert.equal(ordenarOpciones(opciones, historico, 1).preferido, null);
+  });
+});
+
+describe("descripción de insumo desde foto", () => {
+  test("se detecta cuando el admin pide describir", () => {
+    assert.equal(esPedidoDescripcion("describe este insumo"), true);
+    assert.equal(esPedidoDescripcion("ayúdame a dar de alta este insumo"), true);
+    assert.equal(esPedidoDescripcion("tenemos esta RAM?"), false);
+  });
+  test("el borrador se limpia y respeta los límites", () => {
+    const b = limpiarBorradorInsumo({ nombre: "  RAM   DDR4 ", marca: "XPG", modelo: 42, descripcion: "x".repeat(1200), dudas: "" });
+    assert.equal(b.nombre, "RAM DDR4");
+    assert.equal(b.modelo, "");
+    assert.equal(b.descripcion.length, 1000);
+    assert.deepEqual(limpiarBorradorInsumo(null), { nombre: "", marca: "", modelo: "", descripcion: "", dudas: "" });
+  });
+});
+
+describe("tickets pendientes (administración)", () => {
+  test("se detecta la pregunta por tickets pendientes", () => {
+    assert.equal(esPreguntaTicketsPendientes("Tengo tickets por resolver?"), true);
+    assert.equal(esPreguntaTicketsPendientes("cuántos tickets en proceso hay"), true);
+    assert.equal(esPreguntaTicketsPendientes("tenemos algo para limpiar?"), false);
+  });
+});
+
+describe("modelo de cuatro cifras (Epson 5290)", () => {
+  test("un número de 4 cifras es modelo; una cantidad corta no", () => {
+    assert.equal(modeloEnTexto("tEngo una epson 5290 que toner usa?"), "5290");
+    assert.equal(modeloEnTexto("necesito 2 toner"), null);
+    assert.equal(modeloEnTexto("tengo una xerox c235"), "c235");
+  });
+});
+
+describe("tóner vacío o para rellenar", () => {
+  test("vacío y rellenar se detectan", () => {
+    assert.equal(esVacio("ya está vacío"), true);
+    assert.equal(esVacio("se me acabó la tinta"), true);
+    assert.equal(esVacio("quiero rellenarlo"), false);
+    assert.equal(esRellenar("quiero rellenarlo"), true);
+    assert.equal(esRellenar("está vacío"), false);
   });
 });

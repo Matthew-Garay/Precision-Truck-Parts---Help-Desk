@@ -126,6 +126,16 @@ export const interpretarRespuesta = (texto) => {
 
 export const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+/**
+ * Una respuesta corta de seguimiento ("ocupo negro") no nombra el equipo: se busca en el catálogo
+ * junto con el tema de la pregunta anterior de la persona ("tengo una xerox c235").
+ */
+export const consultaConContexto = (problema, previos = []) => {
+  const palabras = sinTildes(problema).trim().split(/\s+/).filter(Boolean).length;
+  const previa = [...previos].reverse().find(t => t.rol === 'usuario')?.texto;
+  return previa && palabras <= 4 ? `${previa} ${problema}` : problema;
+};
+
 // Verbos de pedido: "necesito", "pido", "solicito", "hace falta"... (sin tildes, en minúsculas).
 const PIDE_SOLICITUD = /\b(pide|pedir|pido|solicita|solicitar|solicito|necesito|requiero|quiero|ocupo|hace falta|se acabo|se termino|reponer|reposicion)\b/;
 
@@ -137,7 +147,7 @@ export const esPeticionDeSolicitud = (texto) =>
 const PALABRAS_VACIAS = new Set([
   'para', 'con', 'una', 'uno', 'unos', 'unas', 'del', 'las', 'los', 'que', 'por', 'mas',
   'nuevo', 'nueva', 'favor', 'necesito', 'quiero', 'pido', 'pedir', 'solicitar', 'solicito',
-  'ocupo', 'requiero', 'hace', 'falta', 'dame', 'porfa', 'solicitud', 'insumo', 'insumos',
+  'ocupo', 'requiero', 'hace', 'falta', 'dame', 'porfa', 'solicitud', 'insumo', 'insumos', 'tengo', 'tenemos',
   'este', 'esta', 'estos', 'estas', 'son', 'hay', 'algo', 'cosa', 'tiene', 'tener',
   'pza', 'pzas', 'pieza', 'piezas', 'unidad', 'unidades', 'uds', 'ud', 'rollo', 'rollos',
   'cartucho', 'cartuchos', 'botella', 'botellas', 'paquete', 'paquetes', 'caja', 'cajas',
@@ -293,4 +303,144 @@ export const ticketAbiertoSimilar = (texto, abiertos = [], idCategoria) => {
   const minimo = Math.min(2, palabras.size);
   return abiertos.find(t => Number(t.id_categoria) === Number(idCategoria)
     && palabrasDeTicket(t.titulo).filter(p => palabras.has(p)).length >= minimo) ?? null;
+};
+
+// ── Seguimiento: "sigue fallando" sobre un ticket ya resuelto ──────────────
+
+const PIDE_REABRIR = /\b(sigue|sigo|siguen|volvio|vuelve|otra vez|de nuevo|nuevamente|igual)\b/;
+const FALLA_SIGUE = /\b(falla|fallar|fallando|fallo|funciona|funcionando|sirve|imprime|arregl\w*|resuelv\w*|servicio|no jala|no prende)\b/;
+
+/** true si la persona dice que el problema sigue (no pide un ticket ni un insumo). */
+export const esSeguimientoDeFalla = (texto) => {
+  const t = sinTildes(texto);
+  return PIDE_REABRIR.test(t) && FALLA_SIGUE.test(t) && !esPeticionDeTicket(texto) && !esPeticionDeSolicitud(texto);
+};
+
+/**
+ * Elige el ticket resuelto que la persona quiere reabrir: el único que tenga, o el que
+ * comparte más palabras con su mensaje (si hay empate, no decide). Devuelve el ticket o null.
+ */
+export const elegirTicketParaReabrir = (texto, tickets = []) => {
+  if (tickets.length === 0) return null;
+  if (tickets.length === 1) return tickets[0];
+  // Si la persona escribe el folio, ese manda.
+  const textoSin = sinTildes(texto);
+  const porFolio = tickets.filter((t) => t.folio_ticket && textoSin.includes(sinTildes(t.folio_ticket)));
+  if (porFolio.length === 1) return porFolio[0];
+  const palabras = new Set(palabrasDeTicket(texto));
+  const puntuados = tickets
+    .map((t) => ({ t, puntos: palabrasDeTicket(t.titulo).filter((p) => palabras.has(p)).length }))
+    .filter((x) => x.puntos > 0)
+    .sort((a, b) => b.puntos - a.puntos);
+  if (puntuados.length === 0) return null;
+  return puntuados.length === 1 || puntuados[0].puntos > puntuados[1].puntos ? puntuados[0].t : null;
+};
+
+// ── Preguntas informativas (sin procedimiento aprobado) ─────────────────────
+// "¿es una Pavilion 20?", "qué es un switch", "¿es compatible con X?": el asistente responde con
+// conocimiento general. Un problema o una petición de pasos (cómo reinicio, configuro, arreglo) no entra aquí:
+// esos siguen escalando a Soporte.
+const INFO_FALLA = /\b(falla|fallando|fallo|error|no funciona|no prende|no enciende|no imprime|no jala|no sirve|no responde|se apaga|se traba|lento|lenta|roto|rota|ruido|no conecta)\b/;
+const INFO_PROCEDIMIENTO = /\b(como|reinici\w*|configur\w*|instal\w*|arregl\w*|repar\w*|desbloque\w*|conect\w*|cambi\w*|limpi\w*|resetea\w*|restaur\w*|borr\w*|actualiz\w*)\b/;
+const INFO_PREGUNTA = /\?|\b(que es|cual es|cuales son|sabes|me dices|me puedes decir|es compatible|sirve para|que modelo|si es|ya es|es una|es un|tiene|trae)\b/;
+
+/** true si la persona hace una pregunta general (¿es una Pavilion 20?), no un problema ni un pedido de pasos. */
+export const esPreguntaInformativa = (texto) => {
+  const t = sinTildes(texto);
+  return INFO_PREGUNTA.test(t) && !INFO_FALLA.test(t) && !INFO_PROCEDIMIENTO.test(t);
+};
+
+// ── Saludos ("hola", "buenos días"): respuesta fija, sin Gemini ni tarjetas ──
+const SALUDO = /^(hola|hey|saludos|que tal|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hola buenos dias|hola buen dia|hola buenas tardes|hola buenas noches)$/;
+
+/** true si el mensaje es solo un saludo (no un problema ni una pregunta). */
+export const esSaludo = (texto) => SALUDO.test(sinTildes(texto).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim());
+
+/** Respuesta a un saludo, según la hora que dice la persona y su rol. */
+export const respuestaSaludo = (texto, esAdmin = false) => {
+  const t = sinTildes(texto);
+  const saludo = /tardes/.test(t) ? '¡Buenas tardes!' : /noches/.test(t) ? '¡Buenas noches!' : /dias/.test(t) ? '¡Buenos días!' : '¡Hola!';
+  const puedo = esAdmin
+    ? 'Puedo decirte qué insumos hay o cuáles están por agotarse, y orientarte sobre un problema técnico.'
+    : 'Puedo crear un ticket, pedir un insumo, revisar el estado de tus tickets y solicitudes, y darte pasos para problemas comunes.';
+  return `${saludo} Soy el asistente de soporte. ${puedo} ¿En qué te ayudo?`;
+};
+
+// ── Reglas de negocio del asistente (se aplican antes de Gemini) ─────────────
+
+/** Pide tinta (no tóner): en este sistema las tintas las gestiona Soporte con un ticket. */
+export const pideTinta = (texto) => /\btintas?\b/.test(sinTildes(texto));
+
+/** La persona dice que el cartucho o la botella está vacía, o quiere rellenarlo. */
+export const esRellenoVacio = (texto) =>
+  /\b(rellen\w*|recarg\w*|vac(io|ia|ios|ias)|sin tinta|sin toner|se (me )?(acab|termin|quedo)\w*)\b/.test(sinTildes(texto));
+
+/** El tóner o la tinta está vacío o se acabó: se pide uno entero. */
+export const esVacio = (texto) =>
+  /\b(vac(io|ia|ios|ias)|sin (tinta|toner)|se (me )?(acab|termin)\w*)\b/.test(sinTildes(texto));
+
+/** Quiere rellenar el tóner o la tinta: lo hace Soporte. */
+export const esRellenar = (texto) => /\b(rellen\w*|recarg\w*)\b/.test(sinTildes(texto));
+
+/** Pregunta cuál insumo o qué modelo le corresponde (no solo pide uno). */
+export const preguntaPorCual = (texto) =>
+  /\b(cual|cuales|que tinta|que toner|que modelo|cual es)\b/.test(sinTildes(texto));
+
+/**
+ * Modelo de equipo o de insumo dentro del texto: una palabra con letras y números (p. ej. l5171, t504).
+ * Devuelve el modelo en minúsculas o null. Los números solos (cantidades) no cuentan.
+ */
+// Modelo: letras y números juntos (c235, l6171) o un número de 4 cifras o más (5290). Un número corto
+// suele ser cantidad ("2 toner") y no se toma como modelo.
+export const modeloEnTexto = (texto) => {
+  const tokens = sinTildes(texto).split(/[^a-z0-9]+/);
+  return tokens.find(t => t.length >= 3 && /[a-z]/.test(t) && /\d/.test(t))
+    ?? tokens.find(t => /^\d{4,}$/.test(t))
+    ?? null;
+};
+
+/** Pregunta sobre Odoo: se responde con los contactos, no con pasos. */
+export const mencionaOdoo = (texto) => /\bodoo\b/.test(sinTildes(texto));
+
+/** El mensaje habla de un insumo (tóner, tinta, cartucho, botella…). */
+export const mencionaInsumo = (texto) =>
+  /\b(toner|tinta|tintas|cartucho|insumo|botella|consumible)\b/.test(sinTildes(texto));
+
+// ── Mensaje vago: el asistente pregunta qué necesita en vez de adivinar ──
+const PALABRAS_DE_TEMA = new Set(['toner', 'tinta', 'tintas', 'impresora', 'problema', 'ayuda', 'insumo', 'insumos', 'computadora', 'compu', 'falla', 'error', 'laptop', 'mouse', 'teclado', 'monitor', 'internet', 'red', 'correo', 'contrasena', 'password', 'cuenta', 'duda', 'consulta']);
+const PALABRAS_DE_RELLENO = new Set(['tengo', 'un', 'una', 'necesito', 'quiero', 'hay', 'me', 'puedes', 'ayudar', 'ayudas', 'favor', 'porfa', 'con', 'mi', 'el', 'la', 'de', 'para', 'tienes', 'algo']);
+
+/** true si el mensaje es solo un tema suelto ("toner", "tengo un problema", "necesito ayuda"): hay que preguntar. */
+export const esMensajeVago = (texto) => {
+  const palabras = sinTildes(texto).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (palabras.length === 0 || palabras.length > 4) return false;
+  if (!palabras.every(p => PALABRAS_DE_TEMA.has(p) || PALABRAS_DE_RELLENO.has(p))) return false;
+  return palabras.some(p => PALABRAS_DE_TEMA.has(p));
+};
+
+// ── Descripción de insumo desde foto (solo administración) ──
+/** El administrador pide describir el insumo de la foto para el catálogo. */
+export const esPedidoDescripcion = (texto) =>
+  /\b(describ\w*|descripcion|ahorr\w*|dar de alta|catalogar|catalogo)\b/.test(sinTildes(texto));
+
+/**
+ * Limpia el borrador que devuelve Gemini: solo texto, con los límites de la base (nombre 150,
+ * marca y modelo 100, descripción 1000). Nunca devuelve algo que no sea texto. Función pura.
+ */
+export const limpiarBorradorInsumo = (d) => {
+  const txt = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  return {
+    nombre: txt(d?.nombre, 150),
+    marca: txt(d?.marca, 100),
+    modelo: txt(d?.modelo, 100),
+    descripcion: txt(d?.descripcion, 1000),
+    dudas: txt(d?.dudas, 300),
+  };
+};
+
+/** El administrador pregunta por tickets pendientes o en proceso. */
+export const esPreguntaTicketsPendientes = (texto) => {
+  const t = sinTildes(texto);
+  return /\b(tickets?|incidencias?)\b/.test(t)
+    && /\b(pendientes?|por resolver|por atender|sin atender|abiertos?|en proceso|tengo|hay|cuantos|cuantas)\b/.test(t);
 };

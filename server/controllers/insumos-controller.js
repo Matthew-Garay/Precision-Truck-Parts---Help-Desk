@@ -27,7 +27,7 @@ import { INSUMOS_DIR } from '../middlewares/upload-insumos.js';
 import { SQL_DISPONIBILIDAD } from '../utils/stock.js';
 import { errDetalle, esAdmin, sinStockLista } from './comun.js';
 import { rutaMiniatura } from '../utils/imagenes.js';
-import { actualizarInsumoEnHoja } from '../services/sheets-inventario.js';
+import { actualizarInsumoEnHoja, refrescarEnHojas } from '../services/sheets-inventario.js';
 
 export const getInsumos = async (req, res) => {
   try {
@@ -112,6 +112,8 @@ export const crearInsumo = async (req, res) => {
     }
 
     const [rows] = await pool.query(SELECT_INSUMO_COMPLETO, [id]);
+    // El insumo nuevo entra a la hoja de inventario (y su stock inicial a entradas), en segundo plano.
+    refrescarEnHojas({ insumos: [id], entradas: stockInicial > 0 });
     if (stockInicial > 0) {
       try {
         getIO().to("admins").emit("inventario:movimiento", {
