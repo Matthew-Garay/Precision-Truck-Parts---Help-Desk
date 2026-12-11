@@ -444,3 +444,16 @@ export const esPreguntaTicketsPendientes = (texto) => {
   return /\b(tickets?|incidencias?)\b/.test(t)
     && /\b(pendientes?|por resolver|por atender|sin atender|abiertos?|en proceso|tengo|hay|cuantos|cuantas)\b/.test(t);
 };
+
+const FOLIO_EN_TEXTO = /\b[A-Za-z]{2,4}-\d{8}-\d{1,6}\b/g;
+
+/** Folios (ST-AAAAMMDD-NNNN, SAL-AAAAMMDD-NNNN) que aparecen en un texto, en mayúsculas. */
+export const foliosEn = (texto) => new Set((String(texto ?? '').match(FOLIO_EN_TEXTO) ?? []).map(f => f.toUpperCase()));
+
+/**
+ * Sustituye por "[folio no verificado]" cada folio de la respuesta que no aparece en los datos que se
+ * enviaron al modelo (la pregunta, los registros y los resultados de las herramientas). Así un folio
+ * inventado no llega a la persona.
+ */
+export const quitarFoliosNoVerificados = (texto, permitidos) => String(texto ?? '')
+  .replace(FOLIO_EN_TEXTO, (f) => (permitidos.has(f.toUpperCase()) ? f : '[folio no verificado]'));
