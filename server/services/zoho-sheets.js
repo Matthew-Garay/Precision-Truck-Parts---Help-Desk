@@ -17,14 +17,22 @@ export const LOTE = 100;
 
 export const hayCredenciales = () => Boolean(process.env.ZOHO_SHEETS_REFRESH_TOKEN);
 
-/** Fecha y hora como texto dd/mm/aaaa hh:mm AM|PM (formato de las pestañas). */
+// Misma zona que la conexión a la base (-06:00). Así la hora de las pestañas no depende de la zona del servidor.
+const DESFASE_MIN = -6 * 60;
+
+/**
+ * Fecha y hora como texto dd/mm/aaaa hh:mm AM|PM (formato de las pestañas), en la zona de la base.
+ * Devuelve "" si no hay fecha válida. Función pura.
+ */
 export function fechaHora(d) {
   if (!d) return '';
-  const f = new Date(d);
+  const instante = new Date(d).getTime();
+  if (Number.isNaN(instante)) return '';
+  const f = new Date(instante + DESFASE_MIN * 60000);
   const p = (n) => String(n).padStart(2, '0');
-  const h24 = f.getHours();
+  const h24 = f.getUTCHours();
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${p(f.getDate())}/${p(f.getMonth() + 1)}/${f.getFullYear()} ${p(h12)}:${p(f.getMinutes())} ${h24 < 12 ? 'AM' : 'PM'}`;
+  return `${p(f.getUTCDate())}/${p(f.getUTCMonth() + 1)}/${f.getUTCFullYear()} ${p(h12)}:${p(f.getUTCMinutes())} ${h24 < 12 ? 'AM' : 'PM'}`;
 }
 
 export async function tokenDeAcceso() {

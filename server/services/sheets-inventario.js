@@ -67,7 +67,7 @@ export function datosDeActualizacion(fila) {
 
 // ── Pestaña de inventario ──────────────────────────────────────────────────
 
-const HOJA = 'Inventario de insumos';
+export const HOJA = 'Inventario de insumos';
 
 // Nombres exactos de la fila 1 de la hoja.
 export const ENCABEZADOS = [
@@ -135,6 +135,8 @@ export async function cargarInventario({ prueba = true } = {}) {
     throw new Error('La hoja ya tiene filas. Esta carga solo funciona en una hoja vacía para no duplicar datos.');
   }
   const cargados = await agregarFilas(token, HOJA, filas);
+  // Zoho descarta en silencio las columnas cuyo encabezado no coincide: se revisa lo que quedó escrito.
+  comprobarEncabezados(await leerFilas(token, HOJA, ENCABEZADOS.length), ENCABEZADOS, HOJA);
   return { prueba: false, cargados };
 }
 
