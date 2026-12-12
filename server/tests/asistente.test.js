@@ -210,6 +210,12 @@ describe("petición de ticket", () => {
     assert.equal(esPeticionDeTicket("¿cómo creo un ticket?"), false);
     assert.equal(esPeticionDeTicket("necesito tóner para la impresora"), false);
     assert.equal(esPeticionDeTicket("la impresora no imprime"), false);
+    assert.equal(esPeticionDeTicket("¿cómo reporto un problema?"), false);
+    assert.equal(esPeticionDeTicket("quiero reportar un error de facturación en Odoo"), false);
+  });
+  test("un reporte explícito sin la palabra ticket sí es petición de ticket", () => {
+    assert.equal(esPeticionDeTicket("quiero reportar que el internet está lento"), true);
+    assert.equal(esPeticionDeTicket("reporto que la laptop no enciende"), true);
   });
 });
 
@@ -282,6 +288,11 @@ describe("petición de solicitud de insumo", () => {
   test("no confunde problemas ni tickets con pedidos", () => {
     assert.equal(esPeticionDeSolicitud("la impresora no imprime"), false);
     assert.equal(esPeticionDeSolicitud("necesito que levanten un ticket por la red"), false);
+    assert.equal(esPeticionDeSolicitud("ocupo que me ayuden con la impresora"), false);
+    assert.equal(esPeticionDeSolicitud("necesito ayuda para pedir tóner"), false);
+    assert.equal(esPeticionDeSolicitud("quiero reportar que el internet está lento"), false);
+    assert.equal(esPeticionDeSolicitud("necesitamos un cargador para la laptop"), true);
+    assert.equal(esPeticionDeSolicitud("ocupamos tinta negra para la epson"), true);
   });
   test("palabras clave sin verbos ni palabras vacías", () => {
     assert.deepEqual(palabrasClave("necesito 2 toner Xerox magenta para la oficina"), ["toner", "xerox", "magenta", "oficina"]);

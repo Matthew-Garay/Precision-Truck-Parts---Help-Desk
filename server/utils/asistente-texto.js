@@ -78,9 +78,18 @@ export const dentroDeLimite = (idEmpleado, ahora = Date.now()) => {
 // Pide que se cree un ticket: "crea/levanta/abre ... ticket|reporte" (sin tildes, en minúsculas).
 const PIDE_TICKET = /\b(crea|crear|creame|levanta|levantar|levantame|abre|abrir|abreme|haz|hacer|hazme|genera|generar|registra|registrar|reporta|reportar|reportame|quiero|necesito|pon|ponme|pongan)\b[^.?!\n]{0,60}\b(ticket|tiquet|reporte)s?\b/;
 
+// Reporte explícito sin la palabra "ticket": "quiero reportar que...", "reporto que...".
+const REPORTA_PROBLEMA = /\b(reporto|reportar|reportamos|reportarlo|reportarla|reportame)\b/;
+// Preguntas sobre cómo reportar no piden un ticket: van a los pasos del asistente.
+const PREGUNTA_SOBRE_REPORTE = /\?|\b(como|cuando|donde|que hago|que puedo|por que)\b/;
+
 /** true si la persona pide crear un ticket (no si solo pregunta cómo hacerlo). */
-export const esPeticionDeTicket = (texto) => PIDE_TICKET.test(
-  String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase());
+export const esPeticionDeTicket = (texto) => {
+  const n = String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  if (PIDE_TICKET.test(n)) return true;
+  // Un reporte que no nombra el ticket: se acepta si no es pregunta y no es de Odoo (tiene su propia respuesta).
+  return REPORTA_PROBLEMA.test(n) && !PREGUNTA_SOBRE_REPORTE.test(n) && !mencionaOdoo(texto);
+};
 
 // Pregunta por el estado de un ticket o solicitud propios ("¿en qué va mi ticket?").
 // "sigue sin funcionar" NO entra: es seguimiento de un problema, no consulta de registros.
@@ -177,11 +186,13 @@ export const consultaConContexto = (problema, previos = []) => {
 };
 
 // Verbos de pedido: "necesito", "pido", "solicito", "hace falta"... (sin tildes, en minúsculas).
-const PIDE_SOLICITUD = /\b(pide|pedir|pido|solicita|solicitar|solicito|necesito|requiero|quiero|ocupo|hace falta|se acabo|se termino|reponer|reposicion)\b/;
+const PIDE_SOLICITUD = /\b(pide|pedir|pido|pedimos|piden|solicita|solicitar|solicito|solicitamos|necesito|necesitamos|necesitan|requiero|requerimos|requieren|quiero|ocupo|ocupamos|hace falta|se acabo|se termino|reponer|reposicion)\b/;
+// "ocupo que me ayuden con la impresora": aunque tenga un verbo de pedido, es un servicio, no un material.
+const PIDE_SERVICIO = /\b(ayud\w*|apoy\w*|arregl\w*|repar\w*|revis\w*|configur\w*|soluc\w*)\b/;
 
 /** true si la persona pide un material. Un ticket tiene prioridad sobre una solicitud. */
 export const esPeticionDeSolicitud = (texto) =>
-  PIDE_SOLICITUD.test(sinTildes(texto)) && !esPeticionDeTicket(texto);
+  PIDE_SOLICITUD.test(sinTildes(texto)) && !PIDE_SERVICIO.test(sinTildes(texto)) && !esPeticionDeTicket(texto);
 
 // Palabras que no dicen qué material se pide.
 const PALABRAS_VACIAS = new Set([
