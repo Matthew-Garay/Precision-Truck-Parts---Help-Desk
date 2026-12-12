@@ -18,7 +18,7 @@
 import Conocimiento from './conocimiento.js';
 import pool from '../config/db.js';
 import { buscar, fragmento, normalizar as normalizarBusqueda, terminos } from '../utils/busqueda-conocimiento.js';
-import { sanitizar, historialSeguro, interpretarRespuesta, extraerDestino, leerJson, normalizarBorrador, esPreguntaDeEstado, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, categoriaDeHistorial, ordenarOpciones, esPreguntaInformativa, limpiarBorradorInsumo, consultaConContexto, foliosEn, quitarFoliosNoVerificados } from '../utils/asistente-texto.js';
+import { sanitizar, historialSeguro, interpretarRespuesta, extraerDestino, leerJson, normalizarBorrador, esPreguntaDeEstado, palabrasClave, quitarEcoInterno, nombresCercanos, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, categoriaDeHistorial, ordenarOpciones, esPreguntaInformativa, limpiarBorradorInsumo, consultaConContexto, foliosEn, quitarFoliosNoVerificados } from '../utils/asistente-texto.js';
 import { STOCK_BAJO } from '../utils/stock.js';
 import { HERRAMIENTAS, HERRAMIENTAS_SOPORTE, ejecutarHerramienta } from './asistente-consultas.js';
 
@@ -572,7 +572,9 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
     ejecutar: (nombre, args) => ejecutarHerramienta(nombre, args, { idEmpleado, esAdmin, esSoporte }),
   });
   const { texto: sinDestino, destino } = extraerDestino(crudo);
-  const { pasos, usaFuentes } = interpretarRespuesta(sinDestino);
+  const { pasos: pasosCrudos, usaFuentes } = interpretarRespuesta(sinDestino);
+  // Si el modelo repite instrucciones internas, esas frases se quitan; si no queda nada útil, se da una salida.
+  const pasos = quitarEcoInterno(pasosCrudos) || 'Te recomiendo reportarlo a Soporte para que un técnico lo revise.';
   const usadas = usaFuentes ? fuentes : [];
   const usaInventario = Boolean(bloqueInventario);
   // Lo que Gemini consultó en la base con herramientas. Solo cuenta lo que devolvió datos (sin error).
@@ -616,6 +618,18 @@ export const pasosParaProblema = async (problemaCrudo, idEmpleado, historial = [
     // Solo PDF: son los que se abren desde Manuales de Incidencias.
     manuales,
   };
+};
+
+/**
+ * Nombres de insumos visibles que se parecen a lo que la persona escribió (errores de escritura).
+ * Solo usa nombres del catálogo público; no revela existencias. Devuelve una lista corta, o [] si no hay.
+ */
+export const insumosCercanos = async (texto) => {
+  const terminos = palabrasClave(texto);
+  if (!terminos.length) return [];
+  const [filas] = await pool.query(
+    `SELECT nombre FROM insumo WHERE activo = 1 AND visible_publico = 1 ORDER BY nombre LIMIT 500`);
+  return nombresCercanos(terminos, filas.map(f => f.nombre));
 };
 
 /**

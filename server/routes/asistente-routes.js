@@ -25,9 +25,9 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth, esSoporteOAdmin } from '../middlewares/auth-middleware.js';
 import { csrfProtection } from '../middlewares/security.js';
-import { pasosParaProblema, borradorNotaCierre, borradorTicket, borradorSolicitud, ticketsAbiertosDe, ticketsResueltosDe, insumoParaModelo, describirInsumoDesdeFoto, insumosParecidos, resumenTicketsPendientes } from '../services/asistente.js';
+import { insumosCercanos, pasosParaProblema, borradorNotaCierre, borradorTicket, borradorSolicitud, ticketsAbiertosDe, ticketsResueltosDe, insumoParaModelo, describirInsumoDesdeFoto, insumosParecidos, resumenTicketsPendientes } from '../services/asistente.js';
 import { contactosSoporte, textoContactos } from '../services/contactos-soporte.js';
-import { esPeticionDeTicket, esPeticionDeSolicitud, esContinuacion, corregirOrtografia, preguntaDisponibilidad, esSintomaSinContexto, sinTildes, dentroDeLimite, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, esPreguntaTicketsPendientes, ticketAbiertoSimilar, esSeguimientoDeFalla, elegirTicketParaReabrir, esSaludo, respuestaSaludo, historialSeguro, consultaConContexto, esVacio, esRellenar, esPedidoNotaCierre, foliosEn } from '../utils/asistente-texto.js';
+import { esPeticionDeTicket, esPeticionDeSolicitud, esContinuacion, corregirOrtografia, preguntaDisponibilidad, esSintomaSinContexto, sinTildes, esFueraDeAlcance, pideAyudaDeCuenta,esPreguntaDeProcedimiento, tieneTema, palabrasCorregidas, avisoCorreccion, dentroDeLimite, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, esPreguntaTicketsPendientes, ticketAbiertoSimilar, esSeguimientoDeFalla, elegirTicketParaReabrir, esSaludo, respuestaSaludo, historialSeguro, consultaConContexto, esVacio, esRellenar, esPedidoNotaCierre, foliosEn } from '../utils/asistente-texto.js';
 
 const router = Router();
 router.use(csrfProtection);
@@ -84,13 +84,20 @@ router.post("/pasos", async (req, res) => {
   const imagen = validarImagen(req.body?.imagen);
   if (req.body?.imagen && !imagen) return res.status(400).json({ error: "La foto debe ser JPEG, PNG o WEBP y pesar máximo 1 MB." });
   // Mayúsculas y errores de escritura se corrigen para leer la intención. Los folios no se tocan.
-  const problema = corregirOrtografia(String(req.body?.problema ?? "").trim() || (imagen ? "Te envío una foto del problema." : ""));
+  // El aviso dice qué palabras se entendieron de otra forma; se antepone a la respuesta de texto.
+  const problemaOriginal = String(req.body?.problema ?? "").trim() || (imagen ? "Te envío una foto del problema." : "");
+  const problema = corregirOrtografia(problemaOriginal);
+  const aviso = avisoCorreccion(palabrasCorregidas(problemaOriginal, problema));
   // Un saludo ("hola", "buenos días") es válido aunque sea corto. Con foto, el texto puede faltar.
   if (!imagen && problema.length < 5 && !esSaludo(problema)) return res.status(400).json({ error: "Describe el problema con al menos 5 caracteres." });
   if (problema.length > MAX_PROBLEMA) return res.status(400).json({ error: `El texto no puede pasar de ${MAX_PROBLEMA} caracteres.` });
   // Cuota por hora para todas las ramas (texto, foto, nota, tickets y solicitudes).
   if (!dentroDeLimite(req.usuario?.id_empleado)) return res.status(429).json({ error: MENSAJE_LIMITE });
   const historial = Array.isArray(req.body?.historial) ? req.body.historial.slice(-20) : [];
+  // Toda respuesta de texto lleva el aviso de correcciones; las tarjetas no tienen texto y no cambian.
+  const responder = (cuerpo) => res.json(aviso && typeof cuerpo?.pasos === "string"
+    ? { ...cuerpo, pasos: `${aviso}\n${cuerpo.pasos}` }
+    : cuerpo);
   try {
     const esAdmin = req.usuario?.id_rol === 1;
     const esSoporte = await esSoporteOAdmin(req.usuario);
@@ -100,19 +107,27 @@ router.post("/pasos", async (req, res) => {
       if (esAdmin && esPedidoDescripcion(problema)) {
         const borrador = await describirInsumoDesdeFoto(imagen, problema);
         const candidatos = await insumosParecidos(borrador);
-        return res.json({ tipo: "descripcion", borrador, candidatos });
+        return responder({ tipo: "descripcion", borrador, candidatos });
       }
       const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin, esSoporte, imagen });
-      return res.json(r);
+      return responder(r);
     }
-    if (esSaludo(problema)) return res.json(respuestaCreada(respuestaSaludo(problema, esAdmin)));
+    // Pedidos de contraseñas, datos de otras personas o instrucciones internas: respuesta fija, sin modelo.
+    if (esFueraDeAlcance(problema)) {
+      return responder(respuestaRapida("Solo puedo ayudarte con temas de soporte del sistema. No comparto contraseñas, datos de otras personas ni mis instrucciones internas. Si tienes un problema con tu equipo o tu cuenta, cuéntame qué pasa.", "ninguno"));
+    }
+    // Contraseña olvidada o cuenta bloqueada: la recuperación está en la pantalla de inicio de sesión; si no basta, Soporte.
+    if (pideAyudaDeCuenta(problema)) {
+      return responder(respuestaRapida("Para recuperar tu contraseña usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión. Si no puedes entrar después de eso, crea un ticket para que Soporte revise tu cuenta.", "ticket"));
+    }
+    if (esSaludo(problema)) return responder(respuestaCreada(respuestaSaludo(problema, esAdmin)));
     // Soporte: nota de cierre propuesta para un ticket (solo se muestra; nada se guarda).
     if (esSoporte && esPedidoNotaCierre(problema)) {
       const folio = [...foliosEn(problema)][0];
-      if (!folio) return res.json(respuestaCreada("Dime el folio del ticket, por ejemplo: redacta la nota de cierre de ST-20261210-0001."));
+      if (!folio) return responder(respuestaCreada("Dime el folio del ticket, por ejemplo: redacta la nota de cierre de ST-20261210-0001."));
       const nota = await borradorNotaCierre(folio, req.usuario.id_empleado);
-      if (nota.error) return res.json(respuestaCreada(nota.error));
-      return res.json({ tipo: "nota", borrador: nota });
+      if (nota.error) return responder(respuestaCreada(nota.error));
+      return responder({ tipo: "nota", borrador: nota });
     }
     // "sigue fallando": se propone reabrir el ticket resuelto que corresponde. La persona confirma en la tarjeta.
     // Si hay varios y no se distingue cuál, se pide el folio. Sin tickets resueltos, sigue el flujo normal.
@@ -122,9 +137,9 @@ router.post("/pasos", async (req, res) => {
         const elegido = elegirTicketParaReabrir(problema, resueltos);
         if (!elegido) {
           const lista = resueltos.slice(0, 5).map(t => `${t.folio_ticket} (${t.titulo})`).join(", ");
-          return res.json(respuestaCreada(`Tienes varios tickets resueltos: ${lista}. Escribe "sigue fallando" con el folio del que volvió a fallar, por ejemplo: sigue fallando ${resueltos[0].folio_ticket}.`));
+          return responder(respuestaCreada(`Tienes varios tickets resueltos: ${lista}. Escribe "sigue fallando" con el folio del que volvió a fallar, por ejemplo: sigue fallando ${resueltos[0].folio_ticket}.`));
         }
-        return res.json({
+        return responder({
           tipo: "reabrir",
           borrador: { id_ticket: elegido.id_ticket, folio_ticket: elegido.folio_ticket, titulo: elegido.titulo, motivo: problema },
         });
@@ -142,13 +157,13 @@ router.post("/pasos", async (req, res) => {
       const aviso = repetido
         ? `Ya tienes el ticket ${repetido.folio_ticket} abierto por un problema parecido. Si es otro problema, confírmalo aquí.`
         : null;
-      return res.json({ tipo: "ticket", borrador, categorias, aviso });
+      return responder({ tipo: "ticket", borrador, categorias, aviso });
     }
     // Reglas de negocio, sin Gemini: Odoo va con sus contactos; las tintas las gestiona Soporte (ticket);
     // para rellenar o preguntar cuál corresponde, se busca el insumo exacto del modelo en el catálogo.
     if (mencionaOdoo(problema)) {
       // destino "odoo": el cliente arma el mensaje para Zoho Cliq (copiar y abrir), no se envía nada desde aquí.
-      return res.json(respuestaRapida(`Lo de Odoo lo atienden ${textoContactos()}. Te preparé el mensaje: cópialo, ábrelo en Zoho Cliq y envíalo a cualquiera de los dos.`, "odoo"));
+      return responder(respuestaRapida(`Lo de Odoo lo atienden ${textoContactos()}. Te preparé el mensaje: cópialo, ábrelo en Zoho Cliq y envíalo a cualquiera de los dos.`, "odoo"));
     }
     // Tóner o tinta: "rellenar" lo hace Soporte (ticket); "vacío" es pedir uno entero (insumo).
     // Si no dice cuál es el caso, se pregunta antes de recomendar. Una respuesta corta ("está vacío")
@@ -157,24 +172,25 @@ router.post("/pasos", async (req, res) => {
     const hablaDeToner = mencionaInsumo(ctx) || pideTinta(ctx);
     const modelo = modeloEnTexto(ctx);
     if (!esAdmin && hablaDeToner && esRellenar(problema)) {
-      return res.json(respuestaRapida("Rellenar el tóner o la tinta lo hace Soporte. Crea un ticket con el modelo de tu equipo y el color que necesitas.", "ticket"));
+      return responder(respuestaRapida("Rellenar el tóner o la tinta lo hace Soporte. Crea un ticket con el modelo de tu equipo y el color que necesitas.", "ticket"));
     }
     // Con un modelo de equipo, la tinta se trata como el tóner: se responde con el insumo o se pregunta.
-    if (!esAdmin && pideTinta(problema) && !modelo && !preguntaPorCual(problema) && !esRellenoVacio(problema)) {
-      return res.json(respuestaRapida("Las tintas las gestiona Soporte. Crea un ticket con el modelo de tu impresora y el color que necesitas.", "ticket"));
+    if (!esAdmin && pideTinta(problema) && !modelo && !preguntaPorCual(problema) && !esRellenoVacio(problema) && !esPreguntaDeProcedimiento(problema)) {
+      return responder(respuestaRapida("Las tintas las gestiona Soporte. Crea un ticket con el modelo de tu impresora y el color que necesitas.", "ticket"));
     }
-    if (hablaDeToner && !esRellenar(problema)) {
+    // "¿Cómo cambio el tóner?" pregunta un procedimiento: va a los pasos, no a una búsqueda de insumo.
+    if (hablaDeToner && !esRellenar(problema) && !esPreguntaDeProcedimiento(problema)) {
       if (esVacio(problema) || esAdmin || (modelo && preguntaDisponibilidad(problema))) {
-        if (!modelo) return res.json(respuestaRapida("Para decirte cuál te corresponde, dime el modelo exacto de tu impresora. Suele estar en una etiqueta en la parte trasera del equipo.", "ninguno"));
+        if (!modelo) return responder(respuestaRapida("Para decirte cuál te corresponde, dime el modelo exacto de tu impresora. Suele estar en una etiqueta en la parte trasera del equipo.", "ninguno"));
         const exacto = await insumoParaModelo(modelo, esAdmin);
-        return res.json(respuestaRapida(exacto.texto, exacto.destino));
+        return responder(respuestaRapida(exacto.texto, exacto.destino));
       }
       if (modelo || preguntaPorCual(problema)) {
         const tinta = pideTinta(ctx) && !/\btoner\b/.test(sinTildes(ctx));
         const cabeza = modelo
           ? `¿${tinta ? "La tinta" : "El tóner"} de tu ${modelo.toUpperCase()} ya está ${tinta ? "vacía" : "vacío"} o quieres rellenarlo?`
           : `¿${tinta ? "La tinta" : "El tóner"} ya está ${tinta ? "vacía" : "vacío"} o quieres rellenarlo? Dime también el modelo exacto de tu impresora (suele estar en una etiqueta en la parte trasera del equipo).`;
-        return res.json(respuestaRapida(`${cabeza}\n→ Está vacío: te digo qué insumo pedir.\n→ Quiero rellenarlo: lo hace Soporte (crea un ticket).`, "ninguno"));
+        return responder(respuestaRapida(`${cabeza}\n→ Está vacío: te digo qué insumo pedir.\n→ Quiero rellenarlo: lo hace Soporte (crea un ticket).`, "ninguno"));
       }
     }
     // "necesito 2 toner xerox magenta": si hay un insumo claro, la propuesta se muestra en una tarjeta
@@ -185,15 +201,23 @@ router.post("/pasos", async (req, res) => {
       const propuesta = await borradorSolicitud(consulta, req.usuario?.id_empleado);
       if (propuesta) {
         delete propuesta.preferido;
-        return res.json({ tipo: "solicitud", id_empleado: req.usuario.id_empleado, ...propuesta });
+        return responder({ tipo: "solicitud", id_empleado: req.usuario.id_empleado, ...propuesta });
       }
+      // Sin insumo exacto: se ofrecen nombres parecidos del catálogo (errores de escritura) o se sugiere reportar.
+      const parecidos = await insumosCercanos(consulta);
+      const sugerencia = parecidos.length
+        ? `¿Quisiste decir: ${parecidos.join(", ")}? Si es uno de esos, pídelo de nuevo con el nombre exacto.`
+        : "";
+      return responder(respuestaRapida(
+        `No encontré ese insumo en el catálogo. ${sugerencia} Si lo necesitas, crea un ticket para que Soporte revise si está disponible.`.replace(/\s+/g, " ").trim(),
+        "ticket"));
     }
     // Administración: tickets pendientes con datos reales de la base (sin Gemini).
     if (esAdmin && esPreguntaTicketsPendientes(problema)) {
       const r = await resumenTicketsPendientes(req.usuario.id_empleado);
-      if (r.total === 0) return res.json(respuestaRapida("Ahora mismo no hay tickets en proceso.", "ninguno"));
+      if (r.total === 0) return responder(respuestaRapida("Ahora mismo no hay tickets en proceso.", "ninguno"));
       const lista = r.urgentes.map(t => `→ ${t.folio_ticket} · ${t.titulo} · prioridad ${t.prioridad}`).join("\n");
-      return res.json(respuestaRapida(
+      return responder(respuestaRapida(
         `Hay ${r.total} ticket${r.total === 1 ? "" : "s"} en proceso: ${r.mios} asignado${r.mios === 1 ? "" : "s"} a ti y ${r.sinAsignar} sin técnico.\nLos más urgentes:\n${lista}`,
         "ticket"));
     }
@@ -201,26 +225,27 @@ router.post("/pasos", async (req, res) => {
     // Si hay una conversación previa, se pide el reporte; si no, se pregunta de qué problema se trata.
     const hayTema = historialSeguro(historial).some(t => t.rol === 'usuario');
     if (esContinuacion(problema) || (hayTema && esSintomaSinContexto(problema))) {
-      if (!hayTema) return res.json(respuestaRapida("¿Qué problema sigue? Cuéntame qué pasa con el equipo o el sistema.", "ninguno"));
+      // Sin conversación previa, pero con un tema ("sigue igual con la impresora"): se sugiere reportar.
+      if (!hayTema && !tieneTema(problema)) return responder(respuestaRapida("¿Qué problema sigue? Cuéntame qué pasa con el equipo o el sistema.", "ninguno"));
       const siguiente = esAdmin
         ? "Si lo que probaste no funcionó, asígnalo a un técnico de Soporte desde Incidencias."
-        : "Si ya probaste lo que te indiqué y sigue igual, repórtalo a Soporte para que un técnico lo revise. Queda registrado con lo que intentaste.";
-      return res.json(respuestaRapida(siguiente, "ticket"));
+        : "Si ya probaste lo que te indiqué y sigue igual, repórtalo a Soporte para que un técnico lo revise. El reporte incluirá lo que ya intentaste.";
+      return responder(respuestaRapida(siguiente, "ticket"));
     }
     // Un síntoma sin equipo ("no funciona", "error"): se pide lo mínimo para orientar, sin pasos genéricos.
     if (esSintomaSinContexto(problema)) {
-      return res.json(respuestaRapida("Para ayudarte, dime qué equipo o sistema es, qué estabas haciendo y qué mensaje o síntoma ves en pantalla.", "ninguno"));
+      return responder(respuestaRapida("Para ayudarte, dime qué equipo o sistema es, qué estabas haciendo y qué mensaje o síntoma ves en pantalla.", "ninguno"));
     }
     // Un tema suelto ("toner", "tengo un problema", "ayudame") no se adivina: el asistente pregunta qué necesita.
     if (esMensajeVago(problema)) {
       const opciones = esAdmin
         ? "→ Consultar existencias de insumos\n→ Un problema técnico para asignar a un técnico\n→ Una duda sobre el sistema"
         : "→ Reportar un problema (crea un ticket)\n→ Pedir un insumo (dime cuál y cuántos)\n→ Una duda o pasos para resolver algo";
-      return res.json(respuestaRapida(`¿Qué necesitas? Para ayudarte mejor, elige una opción o cuéntamelo con tus palabras:\n${opciones}`, "ninguno"));
+      return responder(respuestaRapida(`¿Qué necesitas? Para ayudarte mejor, elige una opción o cuéntamelo con tus palabras:\n${opciones}`, "ninguno"));
     }
     // Catálogo, inventario y registros entran como datos reales en pasosParaProblema; Gemini responde en conversación.
     const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin, esSoporte });
-    res.json(r);
+    responder(r);
   } catch (e) {
     const codigo = e.codigo || 500;
     if (codigo === 500) console.error("[asistente]", e.message);

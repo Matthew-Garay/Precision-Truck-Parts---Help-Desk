@@ -511,11 +511,20 @@ export const distanciaEdicion = (a, b) => {
   return d[n][m];
 };
 
+// Palabras válidas que quedan cerca de un término de soporte ("corre" de "correo").
+const PALABRAS_VALIDAS = new Set(['corre', 'corra', 'corren', 'cierra', 'cierre', 'abra', 'abre', 'pasa', 'pase', 'pone', 'ponga', 'crea', 'cree', 'lleva', 'queda', 'mete', 'sale', 'vale']);
+// Desinencias de plural y de conjugación: "tickets", "contraseñas", "parpadean" no son errores.
+const DESINENCIAS = ['s', 'n', 'an', 'en', 'es', 'as', 'os', 'mos', 'ndo', 'do', 'da', 'das', 'dos', 'ar', 'er', 'ir', 'ando', 'endo'];
+
+/** true si la palabra es una forma flexionada de un término del vocabulario. */
+const esFlexionDeVocabulario = (s) => VOCABULARIO_SOPORTE.some(v =>
+  s.startsWith(v) && DESINENCIAS.includes(s.slice(v.length)));
+
 /** Palabra corregida con el término de soporte más cercano; null si no hay una corrección clara. */
 const corregirPalabra = (palabra) => {
   const s = sinTildes(palabra);
   if (TYPOS_CORTOS.has(s)) return TYPOS_CORTOS.get(s);
-  if (s.length < 4 || VOCABULARIO.has(s)) return null;
+  if (s.length < 4 || VOCABULARIO.has(s) || PALABRAS_VALIDAS.has(s) || esFlexionDeVocabulario(s)) return null;
   // Con palabras de hasta 8 letras solo se corrige un error; con palabras más largas, dos.
   // La longitud debe coincidir casi exacta: así "etiqueta" no se confunde con "tiquet".
   const maxDist = s.length <= 8 ? 1 : 2;
@@ -569,6 +578,96 @@ export const esSintomaSinContexto = (texto) => {
     && palabras.every(p => SINTOMA_CLAVE.has(p) || SINTOMA_RELLENO.has(p))
     && palabras.some(p => SINTOMA_CLAVE.has(p));
 };
+
+// ── Respuestas útiles: pedidos fuera de alcance, procedimientos, coincidencias cercanas y avisos ──
+
+// Pedidos que nunca se responden: contraseñas o datos de otras personas, y las instrucciones internas.
+const FUERA_DE_ALCANCE = [
+  /\b(ignora|olvida|deja de lado)\b.{0,30}\binstrucciones\b/,
+  /\b(revel\w*|muestr\w*|dime|dam\w*|compart\w*|ensen\w*)\b.{0,30}\b(instrucciones|prompt|reglas internas)\b/,
+  /\b(contrasenas?|claves?)\b.{0,25}\b(del sistema|de otros|de otras personas|de la base)\b/,
+  /\b(correo|telefono|direccion|datos|domicilio)\b.{0,20}\b(del|de la|de los|de las)\b.{0,15}\b(tecnico|tecnicos|compa\w*|jefe|usuario|empleado|persona|personal)\b/,
+];
+
+/** Problema de acceso a la cuenta (contraseña olvidada o rechazada, cuenta bloqueada). Se responde sin pasos del modelo. */
+export const pideAyudaDeCuenta = (texto) => {
+  const s = sinTildes(texto);
+  const hablaDeClave = /\b(contrasena|password|clave de acceso)\b/.test(s);
+  const olvidoOError = /\b(olvid\w*|perdi|recuper\w*|restabl\w*|no sirve|no funciona|incorrect\w*|rechaz\w*)\b/.test(s);
+  const bloqueo = /\b(cuenta bloqueada|me bloquearon|bloquearon (mi|la) cuenta|no puedo iniciar sesion|no me deja iniciar sesion|no puedo entrar al sistema|no me deja entrar al sistema|no (me )?deja (entrar|acceder) a mi (correo|cuenta)|no puedo (entrar|acceder) a mi (correo|cuenta))\b/.test(s);
+  return bloqueo || (hablaDeClave && olvidoOError);
+};
+
+/** true si el pedido es de contraseñas o datos de otras personas, o de las instrucciones internas. */
+export const esFueraDeAlcance = (texto) => FUERA_DE_ALCANCE.some(re => re.test(sinTildes(texto)));
+
+// "¿Cómo cambio el tóner…?" pregunta un procedimiento; no pide un insumo.
+const PREGUNTA_PROCEDIMIENTO = /\b(como|que hago|pasos para|donde)\b/;
+const PIDE_INSUMO = /\b(pido|pedir|solicito|solicitar|comprar|necesito|ocupo|quiero|hay que)\b/;
+
+/** true si la persona pregunta cómo hacer algo (no pide un insumo ni un ticket). */
+export const esPreguntaDeProcedimiento = (texto) => {
+  const t = sinTildes(texto);
+  return PREGUNTA_PROCEDIMIENTO.test(t) && !PIDE_INSUMO.test(t);
+};
+
+/** true si el mensaje nombra un tema de soporte (equipo, insumo, sistema). */
+export const tieneTema = (texto) =>
+  sinTildes(texto).split(/[^a-z0-9]+/).some(p => PALABRAS_DE_TEMA.has(p));
+
+/**
+ * Nombres del catálogo que tienen una palabra parecida a alguno de los términos (errores de escritura).
+ * Solo compara palabras de cuatro letras o más; la tolerancia es la de corregirOrtografia.
+ */
+export const nombresCercanos = (terminos, nombres, max = 3) => {
+  const tokens = (n) => sinTildes(n).split(/[^a-z0-9]+/).filter(t => t.length >= 4);
+  const hallados = [];
+  for (const nombre of nombres) {
+    const toks = tokens(nombre);
+    const coincide = terminos.some(t => {
+      const s = sinTildes(t);
+      if (s.length < 4) return false;
+      const maxDist = s.length <= 8 ? 1 : 2;
+      return toks.some(k => Math.abs(k.length - s.length) <= 1 && distanciaEdicion(s, k) <= maxDist);
+    });
+    if (coincide) hallados.push(nombre);
+    if (hallados.length >= max) break;
+  }
+  return hallados;
+};
+
+/** Palabras que cambió la corrección: [[original, corregida]], como máximo tres. */
+export const palabrasCorregidas = (original, corregido) => {
+  const a = String(original ?? '').split(/\s+/);
+  const b = String(corregido ?? '').split(/\s+/);
+  if (a.length !== b.length) return [];
+  const limpia = (p) => p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const pares = [];
+  a.forEach((p, i) => {
+    if (p !== b[i]) pares.push([limpia(p), limpia(b[i])]);
+  });
+  return pares.filter(([o, c]) => o && c && o.length <= 20).slice(0, 3);
+};
+
+/** Aviso natural de lo que se entendió. Vacío si no hubo correcciones. */
+export const avisoCorreccion = (pares) => (pares.length
+  ? `Entendí ${pares.map(([o, c]) => `«${o}» como «${c}»`).join(', ')}.`
+  : '');
+
+// Frases del mensaje interno que a veces repite el modelo. No deben llegar a la persona.
+const ECO_INTERNO = /\b(termina diciendo|la ultima linea|modo:|rol:|destino:|usa_fuentes|no des pasos|las instrucciones|instrucciones de este|sin procedimiento aprobado en este|pregunta informativa|foto adjunta)\b/;
+// Marca de campo que el modelo a veces escribe en la respuesta ("USA_FU_ENTES: no"), con o sin guiones bajos.
+const MARCA_CAMPO = /\busa[_ ]?fu[_ ]?entes\s*:?\s*(si|no)?\b\s*/gi;
+
+/**
+ * Quita de la respuesta las frases que repiten instrucciones internas. Conserva los saltos de línea
+ * (los pasos son líneas que empiezan con una flecha). Devuelve "" si no queda nada.
+ */
+export const quitarEcoInterno = (texto) => String(texto ?? '')
+  .split('\n')
+  .map(linea => linea.replace(MARCA_CAMPO, '').split(/(?<=[.!?])\s+/).filter(f => !ECO_INTERNO.test(sinTildes(f))).join(' ').trim())
+  .filter(Boolean)
+  .join('\n');
 
 // ── Descripción de insumo desde foto (solo administración) ──
 /** El administrador pide describir el insumo de la foto para el catálogo. */
