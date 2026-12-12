@@ -88,6 +88,7 @@ function TarjetaTicket({ ticket, T, onEstado }) {
   const [categoria, setCategoria] = useState(ticket.id_categoria ? String(ticket.id_categoria) : "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  const [foto, setFoto] = useState(null);
   const campo = { width: "100%", height: 36, padding: "0 10px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: isDark ? "#141720" : "#fff", color: T.text, fontSize: FS.cuerpo, boxSizing: "border-box" };
   const etiqueta = { display: "flex", flexDirection: "column", gap: 4, fontSize: FS.etiqueta, fontWeight: 700, color: T.textFaint };
 
@@ -111,6 +112,10 @@ function TarjetaTicket({ ticket, T, onEstado }) {
     datos.append("descripcion", ticket.descripcion);
     datos.append("prioridad", prioridad);
     datos.append("id_categoria", categoria);
+    if (foto) {
+      if (foto.size > 10 * 1024 * 1024) { setError("La foto pesa más de 10 MB. Elige una más ligera."); return; }
+      datos.append("evidencias", foto);
+    }
     setEnviando(true);
     try {
       const r = await apiFetch("/api/tickets", { method: "POST", body: datos });
@@ -139,6 +144,15 @@ function TarjetaTicket({ ticket, T, onEstado }) {
       {ticket.aviso && (
         <p role="note" style={{ margin: 0, fontSize: FS.etiqueta, color: "#b45309" }}>{ticket.aviso}</p>
       )}
+      {ticket.necesitaFoto && (
+        <div role="note" style={{ padding: "8px 10px", borderRadius: RADIUS.sm, background: isDark ? "rgba(245,158,11,0.10)" : "#fffbeb", border: "1px solid #fcd34d", fontSize: FS.etiqueta, color: isDark ? "#fcd34d" : "#92400e", display: "flex", flexDirection: "column", gap: 4 }}>
+          <span style={{ fontWeight: 700 }}>Conviene adjuntar una foto</span>
+          <span>{ticket.queAdjuntar}</span>
+        </div>
+      )}
+      <label style={etiqueta}>Foto{ticket.necesitaFoto ? "" : " (opcional)"}
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFoto(e.target.files?.[0] ?? null)} style={{ fontSize: FS.etiqueta, color: T.text }} />
+      </label>
       {!ticket.id_categoria && (
         <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint }}>No estoy seguro de la categoría: elígela tú.</p>
       )}

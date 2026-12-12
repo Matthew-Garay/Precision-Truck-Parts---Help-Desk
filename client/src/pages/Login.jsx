@@ -162,21 +162,21 @@ export default function Login({ onLogin }) {
           .login-forgot      { margin-top: 0 !important; }
         }
         @media (max-width: 480px) {
-          .login-tarjeta    { max-width: calc(100vw - 24px) !important; }
-          .login-titulo     { font-size: calc(20px + var(--fs-boost)) !important; }
-          .login-subtitulo  { font-size: calc(14px + var(--fs-boost)) !important; }
-          .login-etiqueta   { font-size: calc(10px + var(--fs-boost)) !important; }
-          .login-label      { font-size: calc(11px + var(--fs-boost)) !important; }
-          .login-ayuda      { font-size: calc(11px + var(--fs-boost)) !important; }
-          .login-enlace     { font-size: calc(13px + var(--fs-boost)) !important; }
-          .login-zoho       { font-size: calc(13px + var(--fs-boost)) !important; padding: 14px 16px !important; }
-          .login-card-header { padding: 16px 18px !important; }
-          .login-card-body   { padding: 22px 20px 20px !important; }
-          .login-title-gap   { margin-bottom: 20px !important; }
-          .login-form-gap    { gap: 16px !important; }
-          .login-logo        { height: 44px !important; }
-          .login-input       { padding: 14px 12px 14px 36px !important; font-size: calc(13px + var(--fs-boost)) !important; }
-          .login-btn         { padding: 15px 16px !important; font-size: calc(14px + var(--fs-boost)) !important; }
+          .login-tarjeta    { max-width: min(330px, 86vw) !important; border-radius: 14px !important; }
+          .login-titulo     { font-size: calc(17px + var(--fs-boost)) !important; }
+          .login-subtitulo  { font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-etiqueta   { font-size: calc(9px + var(--fs-boost)) !important; }
+          .login-label      { font-size: calc(10px + var(--fs-boost)) !important; }
+          .login-ayuda      { font-size: calc(10px + var(--fs-boost)) !important; }
+          .login-enlace     { font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-zoho       { font-size: calc(12px + var(--fs-boost)) !important; padding: 10px 12px !important; }
+          .login-card-header { padding: 10px 12px !important; }
+          .login-card-body   { padding: 14px 14px 12px !important; }
+          .login-title-gap   { margin-bottom: 12px !important; }
+          .login-form-gap    { gap: 10px !important; }
+          .login-logo        { height: 30px !important; }
+          .login-input       { padding: 9px 9px 9px 30px !important; font-size: calc(12px + var(--fs-boost)) !important; }
+          .login-btn         { padding: 10px 12px !important; font-size: calc(13px + var(--fs-boost)) !important; }
           .login-forgot      { margin-top: 0 !important; }
         }
         @keyframes fade-in-card  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }

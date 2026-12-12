@@ -125,8 +125,20 @@ export const normalizarBorrador = (raw, { categorias = [], textoOriginal = '' } 
   const prioridad = PRIORIDADES.includes(raw?.prioridad) ? raw.prioridad : 'Media';
   const id = Number(raw?.id_categoria);
   const id_categoria = categorias.some(c => c.id === id) ? id : null;
-  return { titulo, descripcion: quitarOrdenDeTicket(original), prioridad, id_categoria };
+  // Foto: la decide Gemini, y si no responde, las palabras del problema (pantalla, luces, mensaje, etiqueta, daño).
+  const necesitaFoto = raw?.foto === true || PIDE_FOTO.test(sinTildes(original));
+  const queAdjuntar = sanitizar(String(raw?.que_adjuntar ?? '')).replace(/\s+/g, ' ').trim().slice(0, 160);
+  return {
+    titulo,
+    descripcion: quitarOrdenDeTicket(original),
+    prioridad,
+    id_categoria,
+    necesitaFoto,
+    queAdjuntar: queAdjuntar || (necesitaFoto ? 'Una foto de la pantalla, del equipo o de su etiqueta, según el problema.' : ''),
+  };
 };
+
+const PIDE_FOTO = /\b(pantalla|mensaje|error|luz|luces|parpade\w*|no enciende|se apaga|etiqueta|serie|dano|roto|golpe|fuga|humo|atasc\w*|papel|cable)\b/;
 
 const MARCA_DESTINO =/\n?\s*DESTINO:\s*(insumo|ticket|ninguno)\s*$/i;
 

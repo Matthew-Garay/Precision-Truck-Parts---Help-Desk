@@ -344,8 +344,10 @@ export const llamarGeminiConHerramientas = async (contenido, {
 };
 
 const instruccionTicket = `Eres el asistente de Precision HelpDesk. Con el texto de una persona, propone un ticket de soporte.
-Responde SOLO con un objeto JSON: {"titulo": "...", "prioridad": "Urgente|Alta|Media|Baja", "id_categoria": número o null}.
+Responde SOLO con un objeto JSON: {"titulo": "...", "prioridad": "Urgente|Alta|Media|Baja", "id_categoria": número o null, "foto": true o false, "que_adjuntar": "..."}.
 titulo: máximo 80 caracteres, en español, resume el problema. No inventes datos.
+foto: true si una imagen ayudaría a Soporte (pantalla con error o mensaje, luces del equipo, etiqueta con el modelo o el número de serie, daño visible); false si el problema se entiende sin foto.
+que_adjuntar: una frase corta con la foto o el dato concreto que conviene enviar, por ejemplo "foto de la pantalla con el mensaje de error". Cadena vacía si no hace falta nada.
 prioridad: Urgente = bloquea el trabajo por completo; Alta = afecta a varias personas; Media = molestia menor; Baja = puede esperar. Si la persona indica la prioridad, respétala.
 id_categoria: solo un número de la lista CATEGORÍAS; null si ninguna encaja. Si hay EJEMPLOS de tickets anteriores, usa la categoría con la que el equipo registró problemas iguales.`;
 

@@ -235,7 +235,24 @@ describe("borrador de ticket", () => {
   test("acepta categoría y prioridad válidas de la lista", () => {
     const b = normalizarBorrador({ titulo: "Impresora sin señal", prioridad: "Urgente", id_categoria: 3 },
       { categorias, textoOriginal: "la impresora no imprime" });
-    assert.deepEqual(b, { titulo: "Impresora sin señal", descripcion: "la impresora no imprime", prioridad: "Urgente", id_categoria: 3 });
+    assert.deepEqual(b, { titulo: "Impresora sin señal", descripcion: "la impresora no imprime", prioridad: "Urgente", id_categoria: 3, necesitaFoto: false, queAdjuntar: "" });
+  });
+  test("pide foto cuando el problema es visual (pantalla, luces, mensaje)", () => {
+    const b = normalizarBorrador({ titulo: "x" }, { categorias, textoOriginal: "la pantalla de la laptop muestra un mensaje de error" });
+    assert.equal(b.necesitaFoto, true);
+    assert.match(b.queAdjuntar, /foto/i);
+  });
+  test("usa lo que sugiere Gemini para la foto cuando lo envía", () => {
+    const b = normalizarBorrador({ titulo: "x", foto: true, que_adjuntar: "foto de la etiqueta trasera del equipo" },
+      { categorias, textoOriginal: "la impresora no imprime" });
+    assert.equal(b.necesitaFoto, true);
+    assert.equal(b.queAdjuntar, "foto de la etiqueta trasera del equipo");
+  });
+  test("acota el texto de 'que_adjuntar'", () => {
+    const largo = "foto del equipo " + "x".repeat(300);
+    const b = normalizarBorrador({ titulo: "x", foto: false, que_adjuntar: largo }, { categorias, textoOriginal: "no imprime" });
+    assert.equal(b.necesitaFoto, false);
+    assert.ok(b.queAdjuntar.length <= 160);
   });
   test("quita la orden de crear el ticket de la descripción", () => {
     const b = normalizarBorrador({ titulo: "x" }, { categorias, textoOriginal: "crea un ticket: la impresora de recepción no imprime" });
