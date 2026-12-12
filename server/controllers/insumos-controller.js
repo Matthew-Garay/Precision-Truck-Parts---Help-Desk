@@ -251,10 +251,34 @@ export const subirFotoInsumo = async (req, res) => {
     }
     const imagen_url = `/storage/Insumos/${req.file.filename}`;
     await pool.query("UPDATE insumo SET imagen_url = ? WHERE id_insumo = ?", [imagen_url, id]);
+    // La primera foto añade la imagen a las celdas de Zoho Sheets; las siguientes no cambian la fórmula.
+    refrescarEnHojas({ insumos: [id] });
     res.json({ ok: true, imagen_url });
   } catch (err) {
     await fs.promises.unlink(req.file.path).catch(() => {});
     res.status(500).json({ error: "Error al guardar la imagen", ...errDetalle(err) });
+  }
+};
+
+/**
+ * GET /api/insumos/:id/imagen — sin sesión, porque Zoho Sheets descarga la imagen desde su servidor.
+ * Sirve la miniatura si existe. Son fotos de productos, sin datos personales.
+ */
+export const verImagenInsumo = async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.status(404).end();
+  try {
+    const [[insumo]] = await pool.query("SELECT imagen_url FROM insumo WHERE id_insumo = ? LIMIT 1", [id]);
+    if (!insumo?.imagen_url) return res.status(404).end();
+    const original = path.join(INSUMOS_DIR, path.basename(insumo.imagen_url));
+    const miniatura = rutaMiniatura(original);
+    const archivo = await fs.promises.access(miniatura).then(() => miniatura, () => original);
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.sendFile(archivo, (err) => {
+      if (err && !res.headersSent) res.status(404).end();
+    });
+  } catch {
+    res.status(500).end();
   }
 };
 

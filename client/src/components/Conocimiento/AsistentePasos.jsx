@@ -9,32 +9,29 @@
  * @module client/components/Conocimiento/AsistentePasos
  * @exports AsistentePasos (default)
  */
-import { useRef, useState } from "react";
-import { BookOpen, Camera, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, Camera, Copy, X } from "lucide-react";
 import { apiFetch } from "../../services/api-client.js";
 import { getUsuario } from "../../utils/session.js";
 import { RADIUS } from "../../utils/design-system.js";
 import { FS } from "../../utils/tipografia.js";
+import { sugerenciasPara } from "../../utils/asistente-sugerencias.js";
 
 const MAX = 500;
 const TURNOS_ENVIADOS = 6;
+// Tiempo máximo de espera de una respuesta del asistente.
+const TIEMPO_MAX_MS = 60_000;
 
-// Atajos de la conversación vacía: rellenan el mensaje para que la persona solo complete los datos.
-// Los administradores no crean tickets ni piden insumos (el servidor lo rechaza), así que no ven esos atajos.
-const SUGERENCIAS = [
-  { etiqueta: "Crear un ticket", texto: "crea un ticket: ", soloEmpleado: true },
-  { etiqueta: "Pedir un insumo", texto: "necesito 1 ", soloEmpleado: true },
-  { etiqueta: "¿Qué insumos hay?", texto: "¿qué tóner hay?" },
-  { etiqueta: "Estado de mis tickets", texto: "¿en qué va mi ticket?", soloEmpleado: true },
-  { etiqueta: "Describir insumo con foto", texto: "describe este insumo: ", soloAdmin: true },
-];
 
-// Negritas **así** dentro de una línea.
+// Negritas **así** y folios (ST-AAAAMMDD-NNNN) dentro de una línea. El folio se muestra en monoespaciado.
+const TROZO_FORMATO = /(\*\*[^*]+\*\*|\b[A-Z]{2,4}-\d{8}-\d{1,6}\b)/;
+const ES_FOLIO = /^[A-Z]{2,4}-\d{8}-\d{1,6}$/;
 function negritas(texto) {
-  return texto.split(/(\*\*[^*]+\*\*)/).map((parte, i) =>
-    parte.startsWith("**") && parte.endsWith("**")
-      ? <strong key={i}>{parte.slice(2, -2)}</strong>
-      : <span key={i}>{parte}</span>);
+  return texto.split(TROZO_FORMATO).map((parte, i) => {
+    if (parte.startsWith("**") && parte.endsWith("**") && parte.length > 4) return <strong key={i}>{parte.slice(2, -2)}</strong>;
+    if (ES_FOLIO.test(parte)) return <span key={i} style={{ fontFamily: "monospace", fontWeight: 700, whiteSpace: "nowrap" }}>{parte}</span>;
+    return <span key={i}>{parte}</span>;
+  });
 }
 
 // Respuesta del asistente: párrafos, pasos numerados y viñetas. Sin HTML del servidor.
@@ -86,6 +83,7 @@ function TarjetaTicket({ ticket, T, onEstado }) {
   const borde = isDark ? "rgba(255,255,255,0.08)" : T.border;
   const fondo = isDark ? "#0f1117" : "#fafafa";
   const [titulo, setTitulo] = useState(ticket.titulo);
+  const [copiado, setCopiado] = useState(false);
   const [prioridad, setPrioridad] = useState(ticket.prioridad);
   const [categoria, setCategoria] = useState(ticket.id_categoria ? String(ticket.id_categoria) : "");
   const [enviando, setEnviando] = useState(false);
@@ -151,6 +149,12 @@ function TarjetaTicket({ ticket, T, onEstado }) {
       </label>
       <div style={{ fontSize: FS.etiqueta, color: T.textFaint, whiteSpace: "pre-wrap" }}>
         <span style={{ fontWeight: 700 }}>Descripción: </span>{ticket.descripcion}
+      </div>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="button" onClick={async () => setCopiado(await copiarTexto(`${titulo.trim()}\n\n${ticket.descripcion}`))}
+          style={{ height: 30, padding: "0 12px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.text, fontWeight: 700, fontSize: FS.etiqueta, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+          <Copy size={13} /> {copiado ? "Copiado" : "Copiar título y descripción"}
+        </button>
       </div>
       {error && <p role="alert" style={{ margin: 0, fontSize: FS.etiqueta, color: "#dc2626" }}>{error}</p>}
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
@@ -280,6 +284,68 @@ function TarjetaSolicitud({ solicitud, T, onEstado }) {
   );
 }
 
+// Reabrir un ticket resuelto ("sigue fallando"). La persona confirma y puede ajustar el motivo.
+function TarjetaReabrir({ reabrir, T, onEstado }) {
+  const isDark = T.isDark;
+  const borde = isDark ? "rgba(255,255,255,0.08)" : T.border;
+  const fondo = isDark ? "#0f1117" : "#fafafa";
+  const [motivo, setMotivo] = useState(reabrir.motivo || "");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const etiqueta = { display: "flex", flexDirection: "column", gap: 4, fontSize: FS.etiqueta, fontWeight: 700, color: T.textFaint };
+
+  if (reabrir.estado === "reabierto") {
+    return (
+      <div role="status" style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: fondo, fontSize: FS.cuerpo, color: T.text }}>
+        Ticket <strong>{reabrir.folio_ticket}</strong> reabierto. Soporte lo revisará; conserva todo el historial.
+      </div>
+    );
+  }
+  if (reabrir.estado === "descartado") {
+    return <p style={{ margin: 0, alignSelf: "stretch", fontSize: FS.etiqueta, color: T.textFaint }}>Propuesta descartada.</p>;
+  }
+
+  const reabrirTicket = async () => {
+    setError("");
+    if (!motivo.trim()) { setError("Describe qué volvió a fallar."); return; }
+    setEnviando(true);
+    try {
+      const r = await apiFetch(`/api/tickets/${reabrir.id_ticket}/reabrir`, { method: "PATCH", body: { motivo: motivo.trim() } });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "No se pudo reabrir el ticket.");
+      onEstado({ estado: "reabierto" });
+    } catch (err) {
+      setError(err.message || "No se pudo reabrir el ticket.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div role="group" aria-label="Propuesta para reabrir ticket" style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: fondo, display: "flex", flexDirection: "column", gap: 10 }}>
+      <p style={{ margin: 0, fontSize: FS.cuerpo, fontWeight: 700, color: T.text }}>
+        Reabrir el ticket <span style={{ fontFamily: "monospace" }}>{reabrir.folio_ticket}</span>
+      </p>
+      <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint }}>{reabrir.titulo}</p>
+      <label style={etiqueta}>Qué volvió a fallar
+        <textarea value={motivo} maxLength={500} rows={2} onChange={e => setMotivo(e.target.value)}
+          style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: isDark ? "#141720" : "#fff", color: T.text, fontSize: FS.cuerpo, fontFamily: "inherit", resize: "vertical" }} />
+      </label>
+      {error && <p role="alert" style={{ margin: 0, fontSize: FS.etiqueta, color: "#dc2626" }}>{error}</p>}
+      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+        <button type="button" onClick={() => onEstado({ estado: "descartado" })} disabled={enviando}
+          style={{ height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: `1px solid ${borde}`, background: "transparent", color: T.textFaint, fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer" }}>
+          Descartar
+        </button>
+        <button type="button" onClick={reabrirTicket} disabled={enviando}
+          style={{ height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: "none", background: "#F47920", color: "#fff", fontWeight: 700, fontSize: FS.cuerpo, cursor: enviando ? "wait" : "pointer", opacity: enviando ? 0.7 : 1 }}>
+          {enviando ? "Reabriendo…" : "Reabrir ticket"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Propuesta de descripción de un insumo desde su foto. Solo el administrador la guarda: elige el insumo,
 // revisa el texto y confirma. Si el insumo ya tiene descripción, pide confirmar el reemplazo.
 function TarjetaDescripcion({ propuesta, T, onEstado }) {
@@ -375,6 +441,41 @@ function TarjetaDescripcion({ propuesta, T, onEstado }) {
 // Foto del problema: se reduce en el navegador (máx. 1280 px, JPEG) para que pese poco al enviarla.
 const LADO_MAX_FOTO = 1280;
 const MAX_ARCHIVO_FOTO = 10 * 1024 * 1024;
+/** Copia un texto al portapapeles. Devuelve false si el navegador no lo permite. */
+async function copiarTexto(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch { return false; }
+}
+
+// Nota de cierre propuesta por el asistente: la persona la revisa y la copia al ticket. El asistente no guarda nada.
+function TarjetaNota({ nota, T }) {
+  const isDark = T.isDark;
+  const borde = isDark ? "rgba(255,255,255,0.08)" : T.border;
+  const fondo = isDark ? "#0f1117" : "#fafafa";
+  const [copiada, setCopiada] = useState(false);
+  const [error, setError] = useState("");
+  const copiar = async () => {
+    const ok = await copiarTexto(nota.nota);
+    setCopiada(ok);
+    setError(ok ? "" : "No se pudo copiar. Selecciona el texto y cópialo tú.");
+  };
+  return (
+    <div role="group" aria-label="Nota de cierre propuesta" style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: fondo, display: "flex", flexDirection: "column", gap: 10 }}>
+      <p style={{ margin: 0, fontSize: FS.cuerpo, fontWeight: 700, color: T.text }}>
+        Nota de cierre propuesta · <span style={{ fontFamily: "monospace" }}>{nota.folio}</span>
+      </p>
+      <p style={{ margin: 0, fontSize: FS.cuerpo, color: T.text, whiteSpace: "pre-wrap" }}>{nota.nota}</p>
+      <p style={{ margin: 0, fontSize: FS.etiqueta, color: T.textFaint }}>Revísala antes de guardarla en el ticket. El asistente no guarda nada.</p>
+      {error && <p role="alert" style={{ margin: 0, fontSize: FS.etiqueta, color: "#dc2626" }}>{error}</p>}
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="button" onClick={copiar}
+          style={{ height: 34, padding: "0 14px", borderRadius: RADIUS.sm, border: "none", background: "#F47920", color: "#fff", fontWeight: 700, fontSize: FS.cuerpo, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+          <Copy size={14} /> {copiada ? "Copiada" : "Copiar nota"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function reducirFoto(archivo) {
   return new Promise((resolve, reject) => {
     if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) return reject(new Error("La foto debe ser JPEG, PNG o WEBP."));
@@ -414,10 +515,22 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
   const [foto, setFoto] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [puedeReintentar, setPuedeReintentar] = useState(false);
+  const ultimaConsulta = useRef(null);
   const finRef = useRef(null);
   const inputFotoRef = useRef(null);
   const esAdmin = Number(getUsuario()?.id_rol) === 1;
-  const sugerencias = SUGERENCIAS.filter((s) => !(esAdmin && s.soloEmpleado) && !(!esAdmin && s.soloAdmin));
+  // Soporte técnico y administración ven sus atajos; el servidor confirma el perfil.
+  const [soporte, setSoporte] = useState(false);
+  useEffect(() => {
+    let vigente = true;
+    apiFetch("/api/asistente/perfil")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vigente && d) setSoporte(Boolean(d.soporte)); })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, []);
+  const sugerencias = sugerenciasPara({ soporte: esAdmin || soporte, esAdmin });
 
   const borde = isDark ? "rgba(255,255,255,0.08)" : T.border;
   const superficie = isDark ? "#141720" : "#fff";
@@ -436,60 +549,108 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
     }
   };
 
-  const enviar = async (e) => {
+  // Envía el mensaje de la persona y consulta. El mensaje queda en la conversación aunque falle la respuesta.
+  const enviar = (e) => {
     e?.preventDefault();
     if (!listo) return;
     const problema = texto.trim();
     const fotoEnviada = foto;
     // Contexto: los turnos anteriores, sin el mensaje que se está enviando.
-    const historial = mensajes.slice(-TURNOS_ENVIADOS).map(m => ({
-      rol: m.rol,
-      texto: m.rol === "usuario" ? m.texto : m.pasos,
-    }));
+    const datos = {
+      problema,
+      foto: fotoEnviada,
+      historial: mensajes.slice(-TURNOS_ENVIADOS).map(m => ({
+        rol: m.rol,
+        texto: m.rol === "usuario" ? m.texto : m.pasos,
+      })),
+    };
     setMensajes(prev => [...prev, { rol: "usuario", texto: problema || "Te envié una foto.", foto: fotoEnviada?.url }]);
     setTexto("");
     setFoto(null);
+    ejecutar(datos);
+  };
+
+  // Una consulta al servidor. El reintento reutiliza estos datos y no vuelve a escribir el mensaje.
+  const ejecutar = async (datos) => {
+    ultimaConsulta.current = datos;
     setCargando(true);
     setError("");
+    setPuedeReintentar(false);
     try {
-      const r = await apiFetch("/api/asistente/pasos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          problema, historial,
-          ...(fotoEnviada ? { imagen: { mime: fotoEnviada.mime, datos: fotoEnviada.datos } } : {}),
-        }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || "No se pudieron generar los pasos.");
-      if (data.tipo === "descripcion") {
-        setMensajes(prev => [...prev, { rol: "asistente", pasos: `Descripción propuesta: ${data.borrador.nombre || "insumo"}`, descripcion: { ...data.borrador, candidatos: data.candidatos, estado: "pendiente" } }]);
-        return;
-      }
-      if (data.tipo === "ticket") {
-        setMensajes(prev => [...prev, { rol: "asistente", pasos: `Propuesta de ticket: ${data.borrador.titulo}`, ticket: { ...data.borrador, categorias: data.categorias, aviso: data.aviso, estado: "pendiente" } }]);
-        return;
-      }
-      if (data.tipo === "solicitud") {
-        const b = data.borrador;
-        setMensajes(prev => [...prev, { rol: "asistente", pasos: `Propuesta de solicitud: ${b.insumos[0].nombre}`, solicitud: { ...b, id_empleado: data.id_empleado, estado: "pendiente" } }]);
-        return;
-      }
-      setMensajes(prev => [...prev, {
-        rol: "asistente", pasos: data.pasos, pregunta: problema, generico: data.generico, informativa: Boolean(data.informativa), fuentes: data.fuentes || [], manuales: data.manuales || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), usaRegistros: Boolean(data.usaRegistros), destino: data.destino || "ninguno",
-      }]);
+      mostrarRespuesta(await consultar(datos), datos.problema);
     } catch (err) {
       setError(err.message || "No se pudieron generar los pasos.");
+      setPuedeReintentar(true);
     } finally {
       setCargando(false);
       setTimeout(() => finRef.current?.scrollIntoView({ block: "nearest" }), 0);
     }
   };
 
+  const reintentar = () => {
+    if (ultimaConsulta.current) ejecutar(ultimaConsulta.current);
+  };
+
+  // Llamada con tiempo límite. Los errores salen con un mensaje listo para la persona.
+  const consultar = async (datos) => {
+    const controlador = new AbortController();
+    const limite = setTimeout(() => controlador.abort(), TIEMPO_MAX_MS);
+    try {
+      const r = await apiFetch("/api/asistente/pasos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          problema: datos.problema,
+          historial: datos.historial,
+          ...(datos.foto ? { imagen: { mime: datos.foto.mime, datos: datos.foto.datos } } : {}),
+        }),
+        signal: controlador.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "No se pudieron generar los pasos.");
+      return data;
+    } catch (err) {
+      if (err.name === "AbortError") throw new Error("El asistente tardó demasiado. Intenta de nuevo.");
+      throw err;
+    } finally {
+      clearTimeout(limite);
+    }
+  };
+
+  // Muestra la respuesta del servidor: una tarjeta según el tipo, o el texto de pasos.
+  const mostrarRespuesta = (data, problema) => {
+    if (data.tipo === "descripcion") {
+      setMensajes(prev => [...prev, { rol: "asistente", pasos: `Descripción propuesta: ${data.borrador.nombre || "insumo"}`, descripcion: { ...data.borrador, candidatos: data.candidatos, estado: "pendiente" } }]);
+      return;
+    }
+    if (data.tipo === "nota") {
+      setMensajes(prev => [...prev, { rol: "asistente", pasos: `Nota de cierre propuesta: ${data.borrador.folio}`, nota: { ...data.borrador } }]);
+      return;
+    }
+    if (data.tipo === "ticket") {
+      setMensajes(prev => [...prev, { rol: "asistente", pasos: `Propuesta de ticket: ${data.borrador.titulo}`, ticket: { ...data.borrador, categorias: data.categorias, aviso: data.aviso, estado: "pendiente" } }]);
+      return;
+    }
+    if (data.tipo === "solicitud") {
+      const b = data.borrador;
+      setMensajes(prev => [...prev, { rol: "asistente", pasos: `Propuesta de solicitud: ${b.insumos[0].nombre}`, solicitud: { ...b, id_empleado: data.id_empleado, estado: "pendiente" } }]);
+      return;
+    }
+    if (data.tipo === "reabrir") {
+      setMensajes(prev => [...prev, { rol: "asistente", pasos: `Reabrir el ticket ${data.borrador.folio_ticket}`, reabrir: { ...data.borrador, estado: "pendiente" } }]);
+      return;
+    }
+    setMensajes(prev => [...prev, {
+      rol: "asistente", pasos: data.pasos, pregunta: problema, generico: data.generico, informativa: Boolean(data.informativa), fuentes: data.fuentes || [], manuales: data.manuales || [], usaInventario: Boolean(data.usaInventario), usaCatalogo: Boolean(data.usaCatalogo), usaRegistros: Boolean(data.usaRegistros), destino: data.destino || "ninguno",
+    }]);
+  };
+
   const nuevaConversacion = () => {
     setMensajes([]);
     setFoto(null);
     setError("");
+    setPuedeReintentar(false);
+    ultimaConsulta.current = null;
   };
 
   const onTecla = (e) => {
@@ -526,12 +687,17 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
           ) : m.descripcion ? (
             <TarjetaDescripcion key={i} propuesta={m.descripcion} T={T}
               onEstado={(cambio) => setMensajes(prev => prev.map((x, j) => (j === i ? { ...x, descripcion: { ...x.descripcion, ...cambio } } : x)))} />
+          ) : m.nota ? (
+            <TarjetaNota key={i} nota={m.nota} T={T} />
           ) : m.ticket ? (
             <TarjetaTicket key={i} ticket={m.ticket} T={T}
               onEstado={(cambio) => setMensajes(prev => prev.map((x, j) => (j === i ? { ...x, ticket: { ...x.ticket, ...cambio } } : x)))} />
           ) : m.solicitud ? (
             <TarjetaSolicitud key={i} solicitud={m.solicitud} T={T}
               onEstado={(cambio) => setMensajes(prev => prev.map((x, j) => (j === i ? { ...x, solicitud: { ...x.solicitud, ...cambio } } : x)))} />
+          ) : m.reabrir ? (
+            <TarjetaReabrir key={i} reabrir={m.reabrir} T={T}
+              onEstado={(cambio) => setMensajes(prev => prev.map((x, j) => (j === i ? { ...x, reabrir: { ...x.reabrir, ...cambio } } : x)))} />
           ) : (
             <div key={i} style={{ alignSelf: "stretch", padding: 12, borderRadius: RADIUS.card, border: `1px solid ${borde}`, background: isDark ? "#0f1117" : "#fafafa" }}>
               <RespuestaFormateada texto={m.pasos || ""} T={T} />
@@ -616,7 +782,15 @@ export default function AsistentePasos({ T, onCrearReporte, onPedirInsumo, onVer
       )}
 
       {error && (
-        <p role="alert" style={{ margin: "0 0 10px", padding: "10px 12px", borderRadius: RADIUS.sm, background: "#fee2e2", color: "#991b1b", fontSize: FS.cuerpo }}>{error}</p>
+        <div role="alert" style={{ margin: "0 0 10px", padding: "10px 12px", borderRadius: RADIUS.sm, background: "#fee2e2", color: "#991b1b", fontSize: FS.cuerpo, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+          <span>{error}</span>
+          {puedeReintentar && (
+            <button type="button" onClick={reintentar} disabled={cargando}
+              style={{ height: 30, padding: "0 12px", borderRadius: RADIUS.sm, border: "1px solid #991b1b", background: "transparent", color: "#991b1b", fontWeight: 700, fontSize: FS.etiqueta, cursor: "pointer" }}>
+              Reintentar
+            </button>
+          )}
+        </div>
       )}
 
       {mensajes.length === 0 && !cargando && (

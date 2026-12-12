@@ -33,11 +33,6 @@ import { AyudaTooltip, Divider, PRIORIDAD_ICON, ToolBtn } from '../../components
 const MAX_IMGS = 8;
 const MAX_PALABRAS = 500;
 
-// Contactos de soporte para temas de Odoo: se muestran en el formulario, no bloquean el reporte.
-const CONTACTOS_ODOO = [
-  { nombre: "Rafael Rodríguez", correo: "rafael.rodriguez@ptp.com.mx" },
-  { nombre: "Jonathan Aguirre", correo: "jonathan.aguirre@ptp.com.mx" },
-];
 const EMPTY = { titulo:"", descripcion:"", palabras:0, prioridad:"", categoria:"", evidencias:[], tvId:"" };
 // La contraseña de TeamViewer no se pide: quedaba guardada para siempre en el ticket.
 const escaparHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -63,9 +58,20 @@ export default function NuevoReporte({ T, solicitante, area = "-", usuario = {},
   const [enviando,   setEnviando]   = useState(false);
   const [modalLimpiar, setModalLimpiar] = useState(false);
   const [tvVisible,    setTvVisible]    = useState(false);
+  // Contactos para temas de Odoo: los entrega el servidor. Solo informan; no bloquean el reporte.
+  const [contactosOdoo, setContactosOdoo] = useState([]);
   const fileRef  = useRef();
   const editorRef = useRef(null);
   const location  = useLocation();
+
+  useEffect(() => {
+    let vigente = true;
+    apiFetch("/api/asistente/contactos")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vigente && Array.isArray(d?.contactos)) setContactosOdoo(d.contactos); })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, []);
 
   // Precargar imágenes arrastradas desde otras páginas (ej. Manuales) y, desde
   // "Sigue fallando" de un ticket cerrado, el título y la referencia al folio.
@@ -428,12 +434,17 @@ const card = {
 
               {mencionaOdoo && (
                 <div role="note" style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #fdba74", background: isDark ? "rgba(234,88,12,0.12)" : "#fff7ed", color: T.text, fontSize: FS.cuerpo, lineHeight: 1.5 }}>
-                  <strong>Parece un tema de Odoo.</strong> Conéctate con:
-                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                    {CONTACTOS_ODOO.map(c => (
-                      <li key={c.correo}>{c.nombre}: <a href={`mailto:${c.correo}`} style={{ color: T.orange, fontWeight: 700 }}>{c.correo}</a></li>
-                    ))}
-                  </ul>
+                  <strong>Parece un tema de Odoo.</strong>
+                  {contactosOdoo.length > 0 && (
+                    <>
+                      {" "}Conéctate con:
+                      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                        {contactosOdoo.map(c => (
+                          <li key={c.correo}>{c.nombre}: <a href={`mailto:${c.correo}`} style={{ color: T.orange, fontWeight: 700 }}>{c.correo}</a></li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               )}
 

@@ -68,8 +68,8 @@ import { generarFolio } from '../utils/helpers.js';
 import { cache } from '../config/cache.js';
 
 /** SLA: 48 h desde la apertura y aviso 10 min antes del límite de 46.5 h (mismo criterio que scheduled-jobs). */
-const SLA_MINUTOS       = 2880;
-const SLA_AVISO_MINUTOS = 2790;
+export const SLA_MINUTOS       = 2880;
+export const SLA_AVISO_MINUTOS = 2790;
 
 const CACHE_TTL_METRICAS = 2 * 60 * 1000; // 2 minutos
 const CACHE_TTL_ADMINS   = 5 * 60 * 1000; // 5 minutos

@@ -1,35 +1,53 @@
 /**
  * asistente-routes.js — Asistente de pasos para resolver problemas.
  *
- *   POST /api/asistente/pasos   body: { problema, historial? }   (autenticado)
+ *   POST /api/asistente/pasos   body: { problema, imagen?, historial? }   (autenticado)
  *     historial: [{ rol: "usuario" | "asistente", texto }], solo contexto de la conversación
  *   Respuesta: { pasos, generico, fuentes: [{ id, titulo, tipo }] }
- *   Si pide crear un ticket: { tipo: "ticket", borrador: { titulo, descripcion, prioridad, id_categoria }, categorias }
- *   (no crea nada: la persona confirma con POST /api/tickets)
- *   Si pide un insumo claro: { tipo: "solicitud", id_empleado, borrador: { prioridad, observaciones_generales, insumos: [{ id_insumo, nombre, marca, modelo, stock, cantidad, ajustada }] } }
- *   (no crea nada: la persona confirma con POST /api/solicitudes)
+ *   Si pide crear un ticket: { tipo: "ticket", borrador: { titulo, descripcion, prioridad, id_categoria }, categorias, aviso }
+ *   Si pide un insumo: { tipo: "solicitud", id_empleado, borrador: { prioridad, observaciones_generales, insumos: [...] } }
+ *   Si pide reabrir un ticket resuelto ("sigue fallando"): { tipo: "reabrir", borrador: { id_ticket, folio_ticket, titulo, motivo } }
+ *   Las tres tarjetas no crean nada: la persona confirma con su acción (POST /api/tickets,
+ *   POST /api/solicitudes o PATCH /api/tickets/:id/reabrir).
+ *   Si soporte técnico pide la nota de cierre de un ticket: { tipo: "nota", borrador: { folio, titulo, nota } }
+ *   (no guarda nada: la persona revisa la nota y la copia al ticket)
+ *
+ *   GET /api/asistente/perfil     (autenticado). Respuesta: { soporte: boolean }
+ *   GET /api/asistente/contactos  (autenticado). Respuesta: { contactos: [{ nombre, correo }] }
+ *
+ * Cuota: POST /pasos tiene un máximo de consultas por hora y persona. Un límite de ráfaga por persona
+ * cubre todo el módulo. Si Gemini bloquea el contenido, responde 422 con un mensaje controlado.
  *
  * @module server/routes/asistente-routes
  * @exports router (default)
  */
 import { Router } from "express";
-import { requireAuth } from '../middlewares/auth-middleware.js';
+import rateLimit from "express-rate-limit";
+import { requireAuth, esSoporteOAdmin } from '../middlewares/auth-middleware.js';
 import { csrfProtection } from '../middlewares/security.js';
-import { pasosParaProblema, borradorTicket, borradorSolicitud, ticketsAbiertosDe, ticketsResueltosDe, insumoParaModelo, CONTACTOS_ODOO, describirInsumoDesdeFoto, insumosParecidos, resumenTicketsPendientes } from '../services/asistente.js';
-import { esPeticionDeTicket, esPeticionDeSolicitud, dentroDeLimite, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, esPreguntaTicketsPendientes, ticketAbiertoSimilar, esSeguimientoDeFalla, elegirTicketParaReabrir, esSaludo, respuestaSaludo, historialSeguro, consultaConContexto, esVacio, esRellenar } from '../utils/asistente-texto.js';
-import { crearTicketDesdeAsistente, crearSolicitudDesdeAsistente } from '../services/asistente-acciones.js';
-import Ticket from '../services/ticket.js';
-import { getIO } from '../config/socket-instance.js';
-import { cache } from '../config/cache.js';
+import { pasosParaProblema, borradorNotaCierre, borradorTicket, borradorSolicitud, ticketsAbiertosDe, ticketsResueltosDe, insumoParaModelo, describirInsumoDesdeFoto, insumosParecidos, resumenTicketsPendientes } from '../services/asistente.js';
+import { contactosSoporte, textoContactos } from '../services/contactos-soporte.js';
+import { esPeticionDeTicket, esPeticionDeSolicitud, dentroDeLimite, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, esPreguntaTicketsPendientes, ticketAbiertoSimilar, esSeguimientoDeFalla, elegirTicketParaReabrir, esSaludo, respuestaSaludo, historialSeguro, consultaConContexto, esVacio, esRellenar, esPedidoNotaCierre, foliosEn } from '../utils/asistente-texto.js';
 
 const router = Router();
 router.use(csrfProtection);
 router.use(requireAuth);
 
-const MAX_PROBLEMA = 500;
+// Límite de ráfaga por persona (no por IP) para todas las rutas del asistente.
+const asistenteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `empleado_${req.usuario?.id_empleado ?? 'anonimo'}`,
+  message: { error: "Demasiadas consultas al asistente. Espera unos minutos e intenta de nuevo." },
+});
+router.use(asistenteLimiter);
 
-// Respuesta del chat cuando el asistente ya creó el registro: texto, sin tarjeta.
-// Respuesta corta que no pasa por Gemini: texto fijo o dato de la base, con su destino (botón de acción).
+const MAX_PROBLEMA = 500;
+const MENSAJE_LIMITE = "Llegaste al límite de consultas por hora. Intenta más tarde.";
+
+// Respuesta de texto del chat, sin tarjeta. Puede llevar un destino (botón de acción).
 const respuestaRapida = (texto, destino = "ninguno") => ({
   pasos: texto, generico: false, fuentes: [], manuales: [],
   usaInventario: false, usaCatalogo: destino === "insumo", usaRegistros: false, destino,
@@ -52,6 +70,16 @@ const validarImagen = (img) => {
   return { mime, datos };
 };
 
+// Perfil del asistente: si la persona es de soporte técnico (o administración). Decide las sugerencias y herramientas.
+router.get("/perfil", async (req, res) => {
+  res.json({ soporte: await esSoporteOAdmin(req.usuario) });
+});
+
+// Contactos para los temas de Odoo. Vienen de la configuración del servidor, no del código.
+router.get("/contactos", (req, res) => {
+  res.json({ contactos: contactosSoporte() });
+});
+
 router.post("/pasos", async (req, res) => {
   const imagen = validarImagen(req.body?.imagen);
   if (req.body?.imagen && !imagen) return res.status(400).json({ error: "La foto debe ser JPEG, PNG o WEBP y pesar máximo 1 MB." });
@@ -59,24 +87,34 @@ router.post("/pasos", async (req, res) => {
   // Un saludo ("hola", "buenos días") es válido aunque sea corto. Con foto, el texto puede faltar.
   if (!imagen && problema.length < 5 && !esSaludo(problema)) return res.status(400).json({ error: "Describe el problema con al menos 5 caracteres." });
   if (problema.length > MAX_PROBLEMA) return res.status(400).json({ error: `El texto no puede pasar de ${MAX_PROBLEMA} caracteres.` });
+  // Cuota por hora para todas las ramas (texto, foto, nota, tickets y solicitudes).
+  if (!dentroDeLimite(req.usuario?.id_empleado)) return res.status(429).json({ error: MENSAJE_LIMITE });
   const historial = Array.isArray(req.body?.historial) ? req.body.historial.slice(-20) : [];
   try {
     const esAdmin = req.usuario?.id_rol === 1;
+    const esSoporte = await esSoporteOAdmin(req.usuario);
     // Con foto, Gemini responde directo: las reglas de texto (saludo, tintas, modelos) no aplican.
     if (imagen) {
       // Administración: describir el insumo de la foto para el catálogo. Solo propone; guardar lo confirma el admin.
       if (esAdmin && esPedidoDescripcion(problema)) {
-        if (!dentroDeLimite(req.usuario?.id_empleado)) return res.status(429).json({ error: "Llegaste al límite de consultas por hora. Intenta más tarde." });
         const borrador = await describirInsumoDesdeFoto(imagen, problema);
         const candidatos = await insumosParecidos(borrador);
         return res.json({ tipo: "descripcion", borrador, candidatos });
       }
-      const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin, imagen });
+      const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin, esSoporte, imagen });
       return res.json(r);
     }
     if (esSaludo(problema)) return res.json(respuestaCreada(respuestaSaludo(problema, esAdmin)));
-    // "sigue fallando": se reabre el ticket resuelto que corresponde. Si hay varios y no se distingue cuál,
-    // se pide el folio. Sin tickets resueltos (o si ya no se pueden reabrir), sigue el flujo normal.
+    // Soporte: nota de cierre propuesta para un ticket (solo se muestra; nada se guarda).
+    if (esSoporte && esPedidoNotaCierre(problema)) {
+      const folio = [...foliosEn(problema)][0];
+      if (!folio) return res.json(respuestaCreada("Dime el folio del ticket, por ejemplo: redacta la nota de cierre de ST-20261210-0001."));
+      const nota = await borradorNotaCierre(folio, req.usuario.id_empleado);
+      if (nota.error) return res.json(respuestaCreada(nota.error));
+      return res.json({ tipo: "nota", borrador: nota });
+    }
+    // "sigue fallando": se propone reabrir el ticket resuelto que corresponde. La persona confirma en la tarjeta.
+    // Si hay varios y no se distingue cuál, se pide el folio. Sin tickets resueltos, sigue el flujo normal.
     if (!esAdmin && esSeguimientoDeFalla(problema)) {
       const resueltos = await ticketsResueltosDe(req.usuario.id_empleado);
       if (resueltos.length > 0) {
@@ -85,49 +123,31 @@ router.post("/pasos", async (req, res) => {
           const lista = resueltos.slice(0, 5).map(t => `${t.folio_ticket} (${t.titulo})`).join(", ");
           return res.json(respuestaCreada(`Tienes varios tickets resueltos: ${lista}. Escribe "sigue fallando" con el folio del que volvió a fallar, por ejemplo: sigue fallando ${resueltos[0].folio_ticket}.`));
         }
-        const r = await Ticket.reabrir(elegido.id_ticket, req.usuario.id_empleado, problema);
-        if (r.ok) {
-          cache.del("metricas:dashboard");
-          try {
-            getIO().to("admins").emit("ticket:actualizado", {
-              id_ticket: elegido.id_ticket, folio_ticket: elegido.folio_ticket, titulo: elegido.titulo,
-              estatus: "En proceso", reabierto: true, id_actor: req.usuario.id_empleado,
-            });
-          } catch {}
-          return res.json(respuestaCreada(`Listo: reabrí tu ticket ${elegido.folio_ticket}. Volvió a En proceso y soporte lo revisará; conserva todo el historial.`));
-        }
+        return res.json({
+          tipo: "reabrir",
+          borrador: { id_ticket: elegido.id_ticket, folio_ticket: elegido.folio_ticket, titulo: elegido.titulo, motivo: problema },
+        });
       }
     }
-    // "crea un ticket: ..." no pide pasos. La categoría sale de Gemini o del historial de tickets parecidos;
-    // si hay categoría, el ticket se crea directo. Si no, la persona completa la tarjeta.
+    // "crea un ticket: ..." no pide pasos. La categoría sale de Gemini o del historial de tickets parecidos.
+    // La tarjeta muestra la propuesta; el ticket se crea solo cuando la persona la confirma.
     if (esPeticionDeTicket(problema)) {
       if (esAdmin) return res.status(403).json({ error: "Los administradores no crean tickets: asígnalos desde Incidencias." });
-      if (!dentroDeLimite(req.usuario?.id_empleado)) return res.status(429).json({ error: "Llegaste al límite de consultas por hora. Intenta más tarde." });
       const { borrador, categorias } = await borradorTicket(problema);
-      if (borrador.id_categoria && borrador.titulo) {
-        // Si ya tiene un ticket abierto por lo mismo, no se duplica: la tarjeta lo avisa y la persona decide.
-        const repetido = ticketAbiertoSimilar(problema, await ticketsAbiertosDe(req.usuario.id_empleado), borrador.id_categoria);
-        if (repetido) {
-          return res.json({ tipo: "ticket", borrador, categorias, aviso: `Ya tienes el ticket ${repetido.folio_ticket} abierto por un problema parecido. Si es otro problema, confírmalo aquí.` });
-        }
-        try {
-          const ticket = await crearTicketDesdeAsistente({
-            titulo: borrador.titulo, descripcion: borrador.descripcion, prioridad: borrador.prioridad,
-            id_categoria: borrador.id_categoria, id_empleado: req.usuario.id_empleado,
-          });
-          return res.json(respuestaCreada(`Listo: creé tu ticket ${ticket.folio_ticket} ("${borrador.titulo}", prioridad ${borrador.prioridad}). Soporte lo atenderá; puedes seguirlo en Mis tickets.`));
-        } catch (err) {
-          // Si la base no guardó el ticket, nada queda a medias: la persona reintenta desde la tarjeta.
-          console.error("[asistente crear ticket]", err.message);
-        }
-      }
-      return res.json({ tipo: "ticket", borrador, categorias });
+      // Si ya tiene un ticket abierto por lo mismo, la tarjeta lo avisa y la persona decide.
+      const repetido = borrador.id_categoria && borrador.titulo
+        ? ticketAbiertoSimilar(problema, await ticketsAbiertosDe(req.usuario.id_empleado), borrador.id_categoria)
+        : null;
+      const aviso = repetido
+        ? `Ya tienes el ticket ${repetido.folio_ticket} abierto por un problema parecido. Si es otro problema, confírmalo aquí.`
+        : null;
+      return res.json({ tipo: "ticket", borrador, categorias, aviso });
     }
     // Reglas de negocio, sin Gemini: Odoo va con sus contactos; las tintas las gestiona Soporte (ticket);
     // para rellenar o preguntar cuál corresponde, se busca el insumo exacto del modelo en el catálogo.
     if (mencionaOdoo(problema)) {
       // destino "odoo": el cliente arma el mensaje para Zoho Cliq (copiar y abrir), no se envía nada desde aquí.
-      return res.json(respuestaRapida(`Lo de Odoo lo atienden ${CONTACTOS_ODOO}. Te preparé el mensaje: cópialo, ábrelo en Zoho Cliq y envíalo a cualquiera de los dos.`, "odoo"));
+      return res.json(respuestaRapida(`Lo de Odoo lo atienden ${textoContactos()}. Te preparé el mensaje: cópialo, ábrelo en Zoho Cliq y envíalo a cualquiera de los dos.`, "odoo"));
     }
     // Tóner o tinta: "rellenar" lo hace Soporte (ticket); "vacío" es pedir uno entero (insumo).
     // Si no dice cuál es el caso, se pregunta antes de recomendar. Una respuesta corta ("está vacío")
@@ -154,34 +174,15 @@ router.post("/pasos", async (req, res) => {
         return res.json(respuestaRapida(`${cabeza}\n→ Está vacío: te digo qué insumo pedir.\n→ Quiero rellenarlo: lo hace Soporte (crea un ticket).`, "ninguno"));
       }
     }
-    // "necesito 2 toner xerox magenta": si hay un insumo claro y hay existencias, la solicitud se crea.
-    // Se crea también si la persona ya pidió antes uno de varios insumos (el preferido). Con cantidad mayor
-    // a lo disponible, o sin preferido claro, se propone en una tarjeta.
-    // Los administradores no crean solicitudes: su pedido sigue por la respuesta normal.
+    // "necesito 2 toner xerox magenta": si hay un insumo claro, la propuesta se muestra en una tarjeta
+    // y la solicitud se crea solo cuando la persona la confirma. Los administradores no crean solicitudes.
     if (!esAdmin && esPeticionDeSolicitud(problema)) {
       // "ocupo negro" después de "tengo una xerox c235": el equipo viene de la pregunta anterior.
-      // En un seguimiento se muestra la tarjeta para confirmar; no se crea la solicitud sola.
       const consulta = consultaConContexto(problema, historialSeguro(historial));
-      const seguimiento = consulta !== problema;
       const propuesta = await borradorSolicitud(consulta, req.usuario?.id_empleado);
       if (propuesta) {
-        const { preferido, ...resto } = propuesta;
-        const { prioridad, observaciones_generales, insumos } = resto.borrador;
-        const item = insumos.length === 1 ? insumos[0] : insumos.find(i => i.id_insumo === preferido);
-        if (item && !item.ajustada && !seguimiento) {
-          try {
-            const sol = await crearSolicitudDesdeAsistente({
-              prioridad, id_empleado: req.usuario.id_empleado, observaciones_generales,
-              insumos: [{ id_insumo: item.id_insumo, cantidad: item.cantidad }],
-            });
-            return res.json(respuestaCreada(`Listo: creé tu solicitud ${sol.folio_solicitud} de ${item.cantidad} × ${item.nombre} (prioridad ${prioridad}). Puedes seguirla en Mis solicitudes.`));
-          } catch (err) {
-            if (err.statusCode === 400 && /stock/i.test(err.message))
-              return res.status(409).json({ error: "No hay existencias suficientes de ese insumo en este momento. Reduce la cantidad o intenta más tarde." });
-            throw err;
-          }
-        }
-        return res.json({ tipo: "solicitud", ...resto });
+        delete propuesta.preferido;
+        return res.json({ tipo: "solicitud", id_empleado: req.usuario.id_empleado, ...propuesta });
       }
     }
     // Administración: tickets pendientes con datos reales de la base (sin Gemini).
@@ -201,7 +202,7 @@ router.post("/pasos", async (req, res) => {
       return res.json(respuestaRapida(`¿Qué necesitas? Para ayudarte mejor, elige una opción o cuéntamelo con tus palabras:\n${opciones}`, "ninguno"));
     }
     // Catálogo, inventario y registros entran como datos reales en pasosParaProblema; Gemini responde en conversación.
-    const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin });
+    const r = await pasosParaProblema(problema, req.usuario?.id_empleado, historial, { esAdmin, esSoporte });
     res.json(r);
   } catch (e) {
     const codigo = e.codigo || 500;

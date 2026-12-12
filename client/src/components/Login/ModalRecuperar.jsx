@@ -219,7 +219,7 @@ export default function ModalRecuperar({ onCerrar }) {
                 </svg>
                 <label htmlFor="rec-email" style={{ fontSize: FS.etiqueta, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#a0aec0" }}>Correo</label>
                 <input id="rec-email" type="email" required value={email} onChange={e => { setEmail(e.target.value); setError(""); }}
-                  placeholder="usuario@dominio.com.mx"
+                  placeholder="Tu correo"
                   style={{ ...inp, fontSize: FS.subtitulo }}
                   onFocus={e => e.target.style.borderColor = "#F47920"}
                   onBlur={e => e.target.style.borderColor = COLORS.silver} />

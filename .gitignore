@@ -158,3 +158,6 @@ barra-unificada.png
 
 # Bocetos locales del asistente de diseño
 .superpowers/
+
+# Contactos de soporte para temas de Odoo (datos reales, solo en el servidor)
+server/config/contactos-soporte.json

@@ -170,7 +170,7 @@ export function ModalEmpleado({ T, isDark, modo, empleado, departamentos, direcc
             <Field htmlFor="fe-email" label="Correo electrónico" required textFaint={tk.textFaint}>
               <input id="fe-email" type="email" value={form.email}
                 onChange={e => set("email", e.target.value)}
-                placeholder="usuario@dominio.com.mx" style={inp} onFocus={onFocus} onBlur={onBlur} />
+                placeholder="Correo institucional" style={inp} onFocus={onFocus} onBlur={onBlur} />
               <p style={{ fontSize: FS.secundario, color: tk.textFaint, marginTop: 4, lineHeight: 1.4 }}>
                 Dominios permitidos: {dominiosPermitidos().map(d => `@${d}`).join(", ")}
               </p>

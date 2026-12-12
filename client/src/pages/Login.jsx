@@ -256,7 +256,7 @@ export default function Login({ onLogin }) {
                     <input
                       id="login-email"
                       type="email"
-                      placeholder="usuario@dominio.com.mx"
+                      placeholder="Tu correo"
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setError(""); }}
                       onBlur={() => setEmailTouched(true)}

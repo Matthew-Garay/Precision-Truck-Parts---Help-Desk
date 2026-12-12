@@ -15,12 +15,26 @@
  *          HOJA_AJUSTES, ENCABEZADOS_AJUSTES, aFilaAjuste, filasAjustes, sincronizarAjustes,
  *          HOJA_SALIDAS, ENCABEZADOS_SALIDAS, aFilaSalida, filasSalidas, sincronizarSalidas,
  *          HOJA_CUADRE, ENCABEZADOS_CUADRE, aFilaCuadre, filasCuadre, actualizarCuadreEnHoja, sincronizarCuadre,
- *          refrescarEnHojas
+ *          refrescarEnHojas, formulaFoto, completarFotos
  */
 import pool from '../config/db.js';
 import {
   tokenDeAcceso, leerFilas, agregarFilas, actualizarFila, comprobarEncabezados, fechaHora,
 } from './zoho-sheets.js';
+
+// ── Foto del insumo dentro de la celda ─────────────────────────────────────
+
+/** URL pública de la app, sin barra final. Vacía si no está configurada. */
+const baseDeLaApp = () => String(process.env.APP_URL ?? '').replace(/\/+$/, '');
+
+/**
+ * Fórmula de la columna "Foto". Apunta al endpoint por ID del insumo (no al archivo), así que
+ * al reemplazar la foto la celda sigue viendo la imagen vigente. Vacía si no hay foto o no hay URL pública.
+ */
+export function formulaFoto(idInsumo, tieneFoto, base = baseDeLaApp()) {
+  if (!tieneFoto || !base) return '';
+  return `=IMAGE("${base}/api/insumos/${Number(idInsumo)}/imagen")`;
+}
 
 /**
  * Ejecuta las tareas de una misma pestaña una tras otra. Así dos cambios seguidos
@@ -58,11 +72,11 @@ const HOJA = 'Inventario de insumos';
 // Nombres exactos de la fila 1 de la hoja.
 export const ENCABEZADOS = [
   'ID', 'Categoria', 'Nombre', 'Marca', 'Modelo', 'N° Serie', 'Descripción',
-  'Etiqueta', 'Existencias', 'Estado', 'Activo', 'Visible al público', 'Última actualización',
+  'Etiqueta', 'Existencias', 'Estado', 'Activo', 'Visible al público', 'Última actualización', 'Foto',
 ];
 
 /** Convierte un insumo de la base en una fila con los nombres de la hoja. Función pura. */
-export function aFila(i) {
+export function aFila(i, base = baseDeLaApp()) {
   return {
     'ID': String(i.id_insumo),
     'Categoria': i.categoria ?? '',
@@ -77,17 +91,18 @@ export function aFila(i) {
     'Activo': i.activo ? 'Sí' : 'No',
     'Visible al público': i.visible_publico ? 'Sí' : 'No',
     'Última actualización': fechaHora(i.updated_at),
+    'Foto': formulaFoto(i.id_insumo, Boolean(i.imagen_url), base),
   };
 }
 
 const SQL_INVENTARIO = `SELECT i.id_insumo, c.nombre_categoria AS categoria, i.nombre, i.marca, i.modelo,
-            i.num_serie, i.descripcion, i.stock, i.estado, i.activo, i.visible_publico, i.updated_at
+            i.num_serie, i.descripcion, i.stock, i.estado, i.activo, i.visible_publico, i.updated_at, i.imagen_url
        FROM insumo i JOIN categoria c ON c.id_categoria = i.id_categoria`;
 
 /** Lee todos los insumos con su categoría, ordenados por ID. */
 export async function filasInventario() {
   const [filas] = await pool.query(`${SQL_INVENTARIO} ORDER BY i.id_insumo`);
-  return filas.map(aFila);
+  return filas.map((f) => aFila(f));
 }
 
 async function hacerActualizacionInsumo(id) {
@@ -144,11 +159,11 @@ export const HOJA_ENTRADAS = 'Entradas de insumos';
 // Nombres exactos de la fila 1 de la pestaña de entradas.
 export const ENCABEZADOS_ENTRADAS = [
   'ID movimiento', 'Fecha', 'Insumo', 'Cantidad',
-  'Stock anterior', 'Stock nuevo', 'Motivo', 'Registró',
+  'Stock anterior', 'Stock nuevo', 'Motivo', 'Registró', 'Foto',
 ];
 
 /** Convierte un movimiento de entrada o de ajuste en una fila. Función pura. */
-export function aFilaEntrada(m) {
+export function aFilaEntrada(m, base = baseDeLaApp()) {
   return {
     'ID movimiento': String(m.id_movimiento),
     'Fecha': fechaHora(m.fecha),
@@ -158,13 +173,14 @@ export function aFilaEntrada(m) {
     'Stock nuevo': String(m.stock_nuevo ?? 0),
     'Motivo': m.motivo ?? '',
     'Registró': m.registro ?? '',
+    'Foto': formulaFoto(m.id_insumo, Boolean(m.imagen_url), base),
   };
 }
 
 /** Movimientos de un tipo ('Entrada' o 'Ajuste'), de la más reciente a la más antigua. */
 async function filasMovimientosDe(tipo) {
   const [filas] = await pool.query(
-    `SELECT m.id_movimiento, m.fecha, m.id_insumo, i.nombre, m.cantidad,
+    `SELECT m.id_movimiento, m.fecha, m.id_insumo, i.nombre, i.imagen_url, m.cantidad,
             m.stock_anterior, m.stock_nuevo, m.motivo,
             TRIM(CONCAT(e.nombre, ' ', e.ap_paterno, ' ', COALESCE(e.ap_materno, ''))) AS registro
        FROM movimiento_inventario m
@@ -179,7 +195,7 @@ async function filasMovimientosDe(tipo) {
 
 /** Lee todas las entradas de inventario, de la más reciente a la más antigua. */
 export async function filasEntradas() {
-  return (await filasMovimientosDe('Entrada')).map(aFilaEntrada);
+  return (await filasMovimientosDe('Entrada')).map((m) => aFilaEntrada(m));
 }
 
 /** Agrega a la pestaña de entradas los movimientos que todavía no estén. Las llamadas se encadenan. */
@@ -201,7 +217,7 @@ export const aFilaAjuste = aFilaEntrada;
 
 /** Lee todos los ajustes de inventario, de la más reciente a la más antigua. */
 export async function filasAjustes() {
-  return (await filasMovimientosDe('Ajuste')).map(aFilaAjuste);
+  return (await filasMovimientosDe('Ajuste')).map((m) => aFilaAjuste(m));
 }
 
 /** Agrega a la pestaña de ajustes los que todavía no estén. Las llamadas se encadenan. */
@@ -218,11 +234,11 @@ export const HOJA_SALIDAS = 'Salidas de insumos';
 // Nombres exactos de la fila 1 de la pestaña de salidas. "Documento" es el folio de la salida (SAL-) o de la solicitud (SOL-).
 export const ENCABEZADOS_SALIDAS = [
   'ID movimiento', 'Fecha', 'Documento', 'Insumo', 'Cantidad',
-  'Stock anterior', 'Stock nuevo', 'Solicitante', 'Sucursal destino', 'Motivo', 'Registró',
+  'Stock anterior', 'Stock nuevo', 'Solicitante', 'Sucursal destino', 'Motivo', 'Registró', 'Foto',
 ];
 
 /** Convierte un movimiento de salida en una fila con los nombres de la pestaña. Función pura. */
-export function aFilaSalida(m) {
+export function aFilaSalida(m, base = baseDeLaApp()) {
   return {
     'ID movimiento': String(m.id_movimiento),
     'Fecha': fechaHora(m.fecha),
@@ -235,14 +251,15 @@ export function aFilaSalida(m) {
     'Sucursal destino': m.sucursal_destino ?? '',
     'Motivo': m.motivo ?? '',
     'Registró': m.registro ?? '',
+    'Foto': formulaFoto(m.id_insumo, Boolean(m.imagen_url), base),
   };
 }
 
 /** Lee todas las salidas de inventario (internas y por solicitud), de la más reciente a la más antigua. */
 export async function filasSalidas() {
   const [filas] = await pool.query(
-    `SELECT m.id_movimiento, m.fecha, m.cantidad, m.stock_anterior, m.stock_nuevo, m.motivo,
-            i.nombre,
+    `SELECT m.id_movimiento, m.id_insumo, m.fecha, m.cantidad, m.stock_anterior, m.stock_nuevo, m.motivo,
+            i.nombre, i.imagen_url,
             COALESCE(s.folio_salida, sol.folio_solicitud, '') AS documento,
             TRIM(CONCAT(pe.nombre, ' ', pe.ap_paterno, ' ', COALESCE(pe.ap_materno, ''))) AS solicitante,
             su.nombre_sucursal AS sucursal_destino,
@@ -256,7 +273,7 @@ export async function filasSalidas() {
        LEFT JOIN empleado re ON re.id_empleado = m.id_empleado
       WHERE m.tipo = 'Salida'
       ORDER BY m.id_movimiento DESC`);
-  return filas.map(aFilaSalida);
+  return filas.map((m) => aFilaSalida(m));
 }
 
 /** Agrega a la pestaña de salidas los movimientos que todavía no estén. Las llamadas se encadenan. */
@@ -272,14 +289,14 @@ export const HOJA_CUADRE = 'Cuadre de insumos';
 
 // Nombres exactos de la fila 1 de la pestaña de cuadre.
 export const ENCABEZADOS_CUADRE = [
-  'ID', 'Insumo', 'Entradas', 'Salidas', 'Ajustes netos', 'Stock actual', 'Stock esperado', 'Cuadra',
+  'ID', 'Insumo', 'Entradas', 'Salidas', 'Ajustes netos', 'Stock actual', 'Stock esperado', 'Cuadra', 'Foto',
 ];
 
 /**
  * Convierte el resumen de un insumo en una fila de cuadre. El stock esperado es
  * entradas − salidas + ajustes netos; cuadra si coincide con el stock actual. Función pura.
  */
-export function aFilaCuadre(r) {
+export function aFilaCuadre(r, base = baseDeLaApp()) {
   const entradas = Number(r.entradas) || 0;
   const salidas = Number(r.salidas) || 0;
   const ajustes = Number(r.ajustes) || 0;
@@ -294,10 +311,11 @@ export function aFilaCuadre(r) {
     'Stock actual': String(stock),
     'Stock esperado': String(esperado),
     'Cuadra': esperado === stock ? 'Sí' : 'No',
+    'Foto': formulaFoto(r.id_insumo, Boolean(r.imagen_url), base),
   };
 }
 
-const SQL_CUADRE = `SELECT i.id_insumo, i.nombre, i.stock,
+const SQL_CUADRE = `SELECT i.id_insumo, i.nombre, i.stock, i.imagen_url,
             COALESCE(SUM(CASE WHEN m.tipo = 'Entrada' THEN m.cantidad ELSE 0 END), 0) AS entradas,
             COALESCE(SUM(CASE WHEN m.tipo = 'Salida' THEN m.cantidad ELSE 0 END), 0) AS salidas,
             COALESCE(SUM(CASE WHEN m.tipo = 'Ajuste' THEN -m.cantidad ELSE 0 END), 0) AS ajustes
@@ -308,10 +326,10 @@ const SQL_CUADRE = `SELECT i.id_insumo, i.nombre, i.stock,
 export async function filasCuadre(idInsumo = null) {
   const donde = idInsumo ? 'WHERE i.id_insumo = ?' : '';
   const [filas] = await pool.query(
-    `${SQL_CUADRE} ${donde} GROUP BY i.id_insumo, i.nombre, i.stock ORDER BY i.id_insumo`,
+    `${SQL_CUADRE} ${donde} GROUP BY i.id_insumo, i.nombre, i.stock, i.imagen_url ORDER BY i.id_insumo`,
     idInsumo ? [idInsumo] : []
   );
-  return filas.map(aFilaCuadre);
+  return filas.map((r) => aFilaCuadre(r));
 }
 
 async function hacerActualizacionCuadre(id) {
@@ -344,6 +362,43 @@ async function hacerSincronizacionCuadre() {
  */
 export function sincronizarCuadre() {
   return encadenar('cuadre', hacerSincronizacionCuadre);
+}
+
+/**
+ * Pone la foto en las filas que ya existían: inventario y cuadre (por ID) y las de entradas, ajustes
+ * y salidas (por "ID movimiento"). Es un proceso puntual: hace una llamada por fila, así que conviene
+ * correrlo a mano y fuera de horas de captura. Devuelve cuántas filas se actualizaron por pestaña.
+ * Requiere que la pestaña ya tenga el encabezado "Foto".
+ */
+export async function completarFotos() {
+  const base = baseDeLaApp();
+  if (!base) throw new Error('Falta la URL pública de la app para armar las fotos.');
+
+  const [insumos] = await pool.query('SELECT id_insumo FROM insumo WHERE imagen_url IS NOT NULL ORDER BY id_insumo');
+  for (const { id_insumo: id } of insumos) {
+    await actualizarInsumoEnHoja(id);
+    await actualizarCuadreEnHoja(id);
+  }
+
+  const token = await tokenDeAcceso();
+  const resultado = { insumos: insumos.length, movimientos: {} };
+  const destinos = [[HOJA_ENTRADAS, 'Entrada'], [HOJA_AJUSTES, 'Ajuste'], [HOJA_SALIDAS, 'Salida']];
+  for (const [hoja, tipo] of destinos) {
+    const [filas] = await pool.query(
+      `SELECT m.id_movimiento, m.id_insumo, i.imagen_url
+         FROM movimiento_inventario m JOIN insumo i ON i.id_insumo = m.id_insumo
+        WHERE m.tipo = ? AND i.imagen_url IS NOT NULL`, [tipo]);
+    let actualizadas = 0;
+    for (const f of filas) {
+      actualizadas += await actualizarFila(token, hoja, {
+        columna: 'ID movimiento',
+        valor: String(f.id_movimiento),
+        datos: { Foto: formulaFoto(f.id_insumo, true, base) },
+      });
+    }
+    resultado.movimientos[hoja] = actualizadas;
+  }
+  return resultado;
 }
 
 /**

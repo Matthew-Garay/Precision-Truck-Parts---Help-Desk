@@ -110,6 +110,7 @@ import categoriasRoutes  from './routes/categorias-routes.js';
 import authRoutes        from './routes/auth-routes.js';
 import ticketsRoutes     from './routes/tickets-routes.js';
 import solicitudesRoutes from './routes/solicitudes-routes.js';
+import { verImagenInsumo } from './controllers/insumos-controller.js';
 import manualesRoutes    from './routes/manuales-routes.js';
 import { insumosConStockCritico } from './services/alertas-stock.js';
 import { rutaFotoExistente } from './services/foto-empleado.js';
@@ -395,6 +396,9 @@ app.use("/api/manuales",    manualesRoutes);
 app.use("/api/monitor",     monitorRoutes);
 app.use("/api/conocimiento", conocimientoRoutes);
 app.use("/api/asistente", asistenteRoutes);
+
+// Foto de un insumo para la celda de Zoho Sheets. Pública a propósito: Zoho no envía sesión.
+app.get("/api/insumos/:id/imagen", verImagenInsumo);
 
 // Cualquier ruta /api/* no registrada retorna JSON con 404, nunca HTML.
 app.use("/api", (req, res) => {

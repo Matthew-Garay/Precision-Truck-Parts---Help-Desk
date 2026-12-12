@@ -6,17 +6,30 @@
  * @module server/utils/asistente-texto
  */
 
-export const MAX_TURNOS = 6;               // mensajes previos que se envían como contexto
-export const MAX_CARACTERES_TURNO = 400;
-export const LIMITE_POR_HORA = 20;         // consultas por usuario y hora (cuota gratuita)
+const MAX_TURNOS = 6;               // mensajes previos que se envían como contexto
+const MAX_CARACTERES_TURNO = 400;
+const LIMITE_POR_HORA = 20;         // consultas por usuario y hora (cuota gratuita)
+const VENTANA_MS = 60 * 60 * 1000;
 
 const usos = new Map(); // idEmpleado -> { inicio, n }
 const MARCA_FUENTES = /^\s*USA_FUENTES:\s*(s[ií]|no)\s*\n?/i;
 
-/** Quita correos y números de 5 dígitos o más antes de salir del servidor. */
+// Caracteres de control y de formato invisible (incluye marcas de direccionalidad). Se conservan saltos de línea y tabuladores.
+// eslint-disable-next-line no-control-regex
+const CARACTERES_DE_CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+// Secuencias largas: un folio del sistema se conserva completo; cualquier otro número de 5 dígitos o más se oculta.
+const SECUENCIA_LARGA = /\b[A-Za-z]{2,4}-\d{8}-\d{1,6}\b|\b\d{5,}\b/g;
+const FOLIO_COMPLETO = /^[A-Za-z]{2,4}-\d{8}-\d{1,6}$/;
+
+/**
+ * Prepara un texto para salir del servidor: quita caracteres de control, correos y números largos.
+ * Los folios del sistema (PREFIJO-AAAAMMDD-NNNN) se conservan completos para que el modelo los vea.
+ */
 export const sanitizar = (texto) => String(texto ?? '')
+  .replace(/\r\n?/g, '\n')
+  .replace(CARACTERES_DE_CONTROL, '')
   .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[correo]')
-  .replace(/\b\d{5,}\b/g, '[número]')
+  .replace(SECUENCIA_LARGA, (coincidencia) => (FOLIO_COMPLETO.test(coincidencia) ? coincidencia : '[número]'))
   .trim();
 
 /**
@@ -35,10 +48,25 @@ export const historialSeguro = (historial) => {
     .filter(t => t.texto.length > 0);
 };
 
+let ultimaLimpieza = 0;
+
+/** Quita los registros cuya ventana de una hora ya venció. Se ejecuta como mucho una vez por ventana. */
+const limpiarExpirados = (ahora) => {
+  if (ahora - ultimaLimpieza < VENTANA_MS) return;
+  ultimaLimpieza = ahora;
+  for (const [id, u] of usos) {
+    if (ahora - u.inicio > VENTANA_MS) usos.delete(id);
+  }
+};
+
+/** Usuarios con registro vigente en memoria. Para pruebas y diagnóstico. */
+export const usosActivos = () => usos.size;
+
 /** Comprueba y cuenta el uso del usuario. Devuelve false si ya llegó al límite. */
 export const dentroDeLimite = (idEmpleado, ahora = Date.now()) => {
+  limpiarExpirados(ahora);
   const u = usos.get(idEmpleado);
-  if (!u || ahora - u.inicio > 60 * 60 * 1000) {
+  if (!u || ahora - u.inicio > VENTANA_MS) {
     usos.set(idEmpleado, { inicio: ahora, n: 1 });
     return true;
   }
@@ -66,7 +94,7 @@ export const esPreguntaDeEstado = (texto) => PIDE_ESTADO.test(
 const ORDEN_TICKET = /^\s*(por favor,?\s*)?(?:(?:me|te)\s+)?(crea|crear|creame|levanta|levantar|levantame|abre|abrir|abreme|haz|hacer|hazme|genera|generar|registra|registrar|reporta|reportar|reportame|quiero|necesito|pon|ponme|pongan)\b[^:.\n]{0,60}\b(ticket|tiquet|reporte)s?\b\s*[:,-]?\s*/i;
 
 /** Quita la orden de crear el ticket y deja el problema. Si no queda nada, devuelve el texto completo. */
-export const quitarOrdenDeTicket = (texto) => {
+const quitarOrdenDeTicket = (texto) => {
   const original = String(texto ?? '').trim();
   const sin = original.replace(ORDEN_TICKET, '').trim();
   return sin.length >= 5 ? sin : original;
@@ -226,12 +254,6 @@ export const palabrasDeCatalogo = (texto) => [...new Set(
   sinTildes(texto).replace(NUMERO_DE_CANTIDAD, ' ').split(/[^a-z0-9]+/)
     .filter(t => (t.length >= 3 || /\d/.test(t)) && !PALABRAS_VACIAS.has(t) && !PALABRAS_DE_PREGUNTA.has(t))
     .map(t => (t.length >= 5 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t)))].slice(0, 6);
-
-/** Puntos de cada insumo según cuántas palabras clave contiene (nombre, marca, modelo y descripción). */
-export const puntuarPorPalabras = (palabras, insumos) => insumos.map(i => {
-  const set = new Set(sinTildes([i.nombre, i.marca, i.modelo, i.descripcion].join(' ')).split(/[^a-z0-9]+/));
-  return { insumo: i, puntos: palabras.filter(p => set.has(p)).length };
-});
 
 /**
  * Orden de las opciones de un pedido, de la más probable a la menos probable:
@@ -443,6 +465,13 @@ export const esPreguntaTicketsPendientes = (texto) => {
   const t = sinTildes(texto);
   return /\b(tickets?|incidencias?)\b/.test(t)
     && /\b(pendientes?|por resolver|por atender|sin atender|abiertos?|en proceso|tengo|hay|cuantos|cuantas)\b/.test(t);
+};
+
+/** Soporte pide la nota de cierre de un ticket: "nota de cierre", o "redacta/genera" junto a "cierre" o "resolución". */
+export const esPedidoNotaCierre = (texto) => {
+  const t = sinTildes(texto);
+  return /\bnota de (cierre|resolucion)\b/.test(t)
+    || (/\b(cierre|resolucion)\b/.test(t) && /\b(redacta|redactar|redacte|escribe|escribir|genera|generar|borrador|propon\w*)\b/.test(t));
 };
 
 const FOLIO_EN_TEXTO = /\b[A-Za-z]{2,4}-\d{8}-\d{1,6}\b/g;
