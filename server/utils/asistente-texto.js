@@ -452,8 +452,18 @@ export const mencionaInsumo = (texto) =>
   /\b(toner|tinta|tintas|cartucho|insumo|botella|consumible)\b/.test(sinTildes(texto));
 
 // ── Mensaje vago: el asistente pregunta qué necesita en vez de adivinar ──
-const PALABRAS_DE_TEMA = new Set(['toner', 'tinta', 'tintas', 'impresora', 'problema', 'ayuda', 'insumo', 'insumos', 'computadora', 'compu', 'falla', 'error', 'laptop', 'mouse', 'teclado', 'monitor', 'internet', 'red', 'correo', 'contrasena', 'password', 'cuenta', 'duda', 'consulta']);
-const PALABRAS_DE_RELLENO = new Set(['tengo', 'un', 'una', 'necesito', 'quiero', 'hay', 'me', 'puedes', 'ayudar', 'ayudas', 'favor', 'porfa', 'con', 'mi', 'el', 'la', 'de', 'para', 'tienes', 'algo']);
+const PALABRAS_DE_TEMA = new Set(['toner', 'tinta', 'tintas', 'impresora', 'problema', 'ayuda', 'ayudame', 'ayudenme', 'apoyame', 'auxilio', 'socorro', 'insumo', 'insumos', 'computadora', 'compu', 'falla', 'error', 'laptop', 'mouse', 'teclado', 'monitor', 'internet', 'red', 'correo', 'contrasena', 'password', 'cuenta', 'duda', 'consulta']);
+const PALABRAS_DE_RELLENO = new Set(['tengo', 'un', 'una', 'necesito', 'quiero', 'hay', 'me', 'puedes', 'ayudar', 'ayudas', 'favor', 'porfa', 'por', 'con', 'mi', 'el', 'la', 'de', 'para', 'tienes', 'algo']);
+
+// Seguimiento sin tema nuevo: "sigue igual", "sigue con lo mismo", "no cambia", "todavía".
+const CONTINUA = /\b(sigue|sigo|siguen|igual|lo mismo|todavia|aun|no cambia|no mejora|sigue asi|sin cambio|sin cambios|mismo problema)\b/;
+
+/** true si la persona dice, en pocas palabras, que el problema anterior sigue igual. No pide ticket ni insumo. */
+export const esContinuacion = (texto) => {
+  const palabras = sinTildes(texto).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  return palabras.length > 0 && palabras.length <= 6 && CONTINUA.test(sinTildes(texto))
+    && !esPeticionDeTicket(texto) && !esPeticionDeSolicitud(texto);
+};
 
 /** true si el mensaje es solo un tema suelto ("toner", "tengo un problema", "necesito ayuda"): hay que preguntar. */
 export const esMensajeVago = (texto) => {
@@ -461,6 +471,103 @@ export const esMensajeVago = (texto) => {
   if (palabras.length === 0 || palabras.length > 4) return false;
   if (!palabras.every(p => PALABRAS_DE_TEMA.has(p) || PALABRAS_DE_RELLENO.has(p))) return false;
   return palabras.some(p => PALABRAS_DE_TEMA.has(p));
+};
+
+// ── Ortografía: se corrige solo para entender la intención (las reglas), no para guardar el texto ──
+// Vocabulario de soporte: equipos, acciones, sistema y frases frecuentes. Sin acentos.
+const VOCABULARIO_SOPORTE = [
+  'toner', 'tinta', 'tintas', 'cartucho', 'impresora', 'impresoras', 'imprime', 'imprimir', 'escaner', 'copiadora',
+  'laptop', 'computadora', 'compu', 'equipo', 'monitor', 'pantalla', 'teclado', 'mouse', 'raton', 'bocina',
+  'camara', 'telefono', 'cargador', 'cable', 'bateria', 'pila', 'red', 'internet', 'conexion', 'wifi', 'correo',
+  'contrasena', 'cuenta', 'usuario', 'sesion', 'acceso', 'sistema', 'sincroniza', 'sincronizar', 'factura', 'facturar',
+  'odoo', 'epson', 'xerox', 'brother', 'canon', 'ticket', 'tiquet', 'reporte', 'insumo', 'insumos', 'solicitud',
+  'enciende', 'encender', 'prende', 'prender', 'funciona', 'funcionar', 'sirve', 'servir', 'apaga', 'apagar',
+  'parpadea', 'lento', 'lenta', 'trabado', 'cuelga', 'reiniciar', 'ayuda', 'ayudame', 'problema', 'falla',
+  'fallando', 'error', 'mensaje', 'papel', 'atasco', 'vacio', 'vacia', 'rellenar', 'recargar', 'cambiar',
+  'quiero', 'necesito', 'ocupo', 'tengo', 'hay', 'tienen', 'favor', 'sigue', 'igual', 'mismo', 'pedir',
+  'solicitar', 'levantar', 'crear', 'reportar', 'cerrar', 'abrir', 'pagina', 'ventana',
+];
+const VOCABULARIO = new Set(VOCABULARIO_SOPORTE);
+// Errores de dos letras que la distancia no cubre.
+const TYPOS_CORTOS = new Map([['hy', 'hay']]);
+// Folio completo (prefijo, fecha y número): nunca se toca.
+const FOLIO_CON_GRUPO = /(\b[A-Za-z]{2,4}-\d{8}-\d{1,6}\b)/;
+
+/** Distancia de edición (Damerau-Levenshtein restringida): cuenta transposiciones de letras contiguas. */
+export const distanciaEdicion = (a, b) => {
+  const n = a.length, m = b.length;
+  const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 0; i <= n; i++) d[i][0] = i;
+  for (let j = 0; j <= m; j++) d[0][j] = j;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const coste = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + coste);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[n][m];
+};
+
+/** Palabra corregida con el término de soporte más cercano; null si no hay una corrección clara. */
+const corregirPalabra = (palabra) => {
+  const s = sinTildes(palabra);
+  if (TYPOS_CORTOS.has(s)) return TYPOS_CORTOS.get(s);
+  if (s.length < 4 || VOCABULARIO.has(s)) return null;
+  // Con palabras de hasta 8 letras solo se corrige un error; con palabras más largas, dos.
+  // La longitud debe coincidir casi exacta: así "etiqueta" no se confunde con "tiquet".
+  const maxDist = s.length <= 8 ? 1 : 2;
+  let mejor = null, mejorDist = Infinity, empate = false;
+  for (const v of VOCABULARIO_SOPORTE) {
+    if (Math.abs(v.length - s.length) > 1) continue;
+    const dist = distanciaEdicion(s, v);
+    if (dist > maxDist) continue;
+    if (dist < mejorDist) { mejor = v; mejorDist = dist; empate = false; }
+    else if (dist === mejorDist && v !== mejor) empate = true;
+  }
+  // Si dos términos empatan, no se adivina.
+  return mejor && !empate ? mejor : null;
+};
+
+/** Conserva el estilo del original: mayúsculas sostenidas o inicial en mayúscula. */
+const conEstiloDe = (original, corregida) => {
+  if (original.length > 1 && original === original.toUpperCase()) return corregida.toUpperCase();
+  if (original[0] !== original[0].toLowerCase() && original.slice(1) === original.slice(1).toLowerCase()) {
+    return corregida[0].toUpperCase() + corregida.slice(1);
+  }
+  return corregida;
+};
+
+/**
+ * Corrige errores de escritura frecuentes en español de soporte ("Hy", "tngo", "impirme").
+ * No toca folios, palabras acentuadas ni términos que no estén cerca de un término conocido.
+ * Úsala para leer la intención; el texto original se conserva para lo que se guarda.
+ */
+export const corregirOrtografia = (texto) => String(texto ?? '')
+  .split(FOLIO_CON_GRUPO)
+  .map((parte, i) => (i % 2 === 1 ? parte : parte.replace(/\p{L}+/gu, (w) => {
+    const c = corregirPalabra(w);
+    return c ? conEstiloDe(w, c) : w;
+  })))
+  .join('');
+
+// Pregunta si hay o existe algo ("¿hay tinta...?", "¿tienen toner...?"), o termina en signo de pregunta.
+const DISPONIBILIDAD = /\b(hay|tienen|tiene|queda|quedan|existe|existen|disponible|disponibles|en stock)\b/;
+export const preguntaDisponibilidad = (texto) =>
+  DISPONIBILIDAD.test(sinTildes(texto)) || /\?/.test(String(texto ?? ''));
+
+// Mensaje que solo describe un fallo, sin equipo ni acción: "no funciona", "no prende", "error".
+const SINTOMA_CLAVE = new Set(['funciona', 'funcionar', 'sirve', 'servir', 'prende', 'prender', 'enciende', 'encender', 'pasa', 'paso', 'error', 'falla', 'fallando', 'trabado', 'lento', 'lenta']);
+const SINTOMA_RELLENO = new Set(['no', 'ya', 'algo', 'raro', 'extrano', 'me', 'se', 'lo', 'la', 'el', 'nada', 'todo', 'sigue', 'mismo']);
+
+/** true si el mensaje (4 palabras o menos) solo dice que algo falla, sin decir qué. */
+export const esSintomaSinContexto = (texto) => {
+  const palabras = sinTildes(texto).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  return palabras.length > 0 && palabras.length <= 4
+    && palabras.every(p => SINTOMA_CLAVE.has(p) || SINTOMA_RELLENO.has(p))
+    && palabras.some(p => SINTOMA_CLAVE.has(p));
 };
 
 // ── Descripción de insumo desde foto (solo administración) ──

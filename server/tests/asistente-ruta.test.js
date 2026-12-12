@@ -152,6 +152,60 @@ describe("ruta del asistente", () => {
     assert.equal(fila.estatus, "Resuelto");
   });
 
+  test("'ayudame' pide aclarar qué necesita y no muestra pasos genéricos", async () => {
+    const r = await pasos("aYUDAME");
+    assert.equal(r.status, 200);
+    assert.match(r.body.pasos, /¿Qué necesitas\?/);
+    assert.doesNotMatch(r.body.pasos, /procedimientos aprobados/);
+    assert.equal(r.body.destino, "ninguno");
+  });
+
+  test("'sigue igual' con una conversación previa sugiere reportar y no repite pasos", async () => {
+    consultasPasos++; // cuenta para la cuota por hora, igual que el helper pasos()
+    const r = await peticion("POST", "/api/asistente/pasos", {
+      cuerpo: {
+        problema: "sigue igual",
+        historial: [{ rol: "usuario", texto: "la impresora no imprime" }, { rol: "asistente", texto: "→ revisa el cable" }],
+      },
+    });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.destino, "ticket");
+    assert.doesNotMatch(r.body.pasos, /→/);
+    assert.match(r.body.pasos, /repórtalo a Soporte/);
+  });
+
+  test("'sigue igual' sin conversación previa pregunta de qué problema se trata", async () => {
+    const r = await pasos("sigue igual");
+    assert.equal(r.status, 200);
+    assert.match(r.body.pasos, /¿Qué problema sigue\?/);
+    assert.equal(r.body.destino, "ninguno");
+  });
+
+  test("la disponibilidad de tinta con modelo responde con el insumo, no con 'Soporte gestiona las tintas'", async () => {
+    const r = await pasos("HAy TINTA PARA EPSON 5290?");
+    assert.equal(r.status, 200);
+    assert.doesNotMatch(r.body.pasos, /gestiona Soporte/);
+    assert.match(r.body.pasos, /5290/);
+  });
+
+  test("'no funciona' sin equipo pide el equipo y la acción, sin pasos genéricos", async () => {
+    const r = await pasos("no funciona");
+    assert.equal(r.status, 200);
+    assert.match(r.body.pasos, /Para ayudarte, dime qué equipo/);
+    assert.doesNotMatch(r.body.pasos, /procedimientos aprobados/);
+    assert.equal(r.body.destino, "ninguno");
+  });
+
+  test("'no funciona' después de una conversación sugiere reportar", async () => {
+    consultasPasos++; // cuenta para la cuota por hora, igual que el helper pasos()
+    const r = await peticion("POST", "/api/asistente/pasos", {
+      cuerpo: { problema: "no funciona", historial: [{ rol: "usuario", texto: "la impresora no imprime" }, { rol: "asistente", texto: "→ revisa el cable" }] },
+    });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.destino, "ticket");
+    assert.match(r.body.pasos, /repórtalo a Soporte/);
+  });
+
   test("pedir un insumo muestra la propuesta y no crea la solicitud", async () => {
     const antes = await contarSolicitudes();
     const r = await pasos("necesito 1 etiqueta prueba");

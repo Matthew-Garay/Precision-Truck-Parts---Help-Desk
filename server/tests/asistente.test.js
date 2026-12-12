@@ -3,7 +3,7 @@
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { interpretarRespuesta, sanitizar, historialSeguro, extraerDestino, esPeticionDeTicket, esPreguntaDeEstado, leerJson, normalizarBorrador, esPeticionDeSolicitud, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, esPreguntaDeCatalogo, palabrasDeCatalogo, palabrasDeTicket, categoriaDeHistorial, ticketAbiertoSimilar, ordenarOpciones, esSeguimientoDeFalla, elegirTicketParaReabrir, esPreguntaInformativa, esSaludo, respuestaSaludo, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esPedidoDescripcion, limpiarBorradorInsumo, esPreguntaTicketsPendientes, consultaConContexto, esVacio, esRellenar } from "../utils/asistente-texto.js";
+import { interpretarRespuesta, sanitizar, historialSeguro, extraerDestino, esPeticionDeTicket, esPreguntaDeEstado, leerJson, normalizarBorrador, esPeticionDeSolicitud, palabrasClave, cantidadDeTexto, prioridadDeTexto, insumosQueCubren, esPreguntaDeCatalogo, palabrasDeCatalogo, palabrasDeTicket, categoriaDeHistorial, ticketAbiertoSimilar, ordenarOpciones, esSeguimientoDeFalla, elegirTicketParaReabrir, esPreguntaInformativa, esSaludo, respuestaSaludo, pideTinta, esRellenoVacio, preguntaPorCual, modeloEnTexto, mencionaOdoo, mencionaInsumo, esMensajeVago, esContinuacion,esPedidoDescripcion, limpiarBorradorInsumo, esPreguntaTicketsPendientes, consultaConContexto, esVacio, esRellenar } from "../utils/asistente-texto.js";
 
 describe("seguimiento con contexto del catálogo", () => {
   test("una respuesta corta usa el equipo de la pregunta anterior", () => {
@@ -45,6 +45,9 @@ describe("mensaje vago", () => {
     assert.equal(esMensajeVago("toner"), true);
     assert.equal(esMensajeVago("tengo un problema"), true);
     assert.equal(esMensajeVago("necesito ayuda"), true);
+    assert.equal(esMensajeVago("aYUDAME"), true);
+    assert.equal(esMensajeVago("ayúdame por favor"), true);
+    assert.equal(esMensajeVago("la impresora no imprime"), false);
   });
   test("un mensaje con detalle no es vago", () => {
     assert.equal(esMensajeVago("necesito 2 toner xerox magenta"), false);
@@ -449,5 +452,19 @@ describe("tóner vacío o para rellenar", () => {
     assert.equal(esVacio("quiero rellenarlo"), false);
     assert.equal(esRellenar("quiero rellenarlo"), true);
     assert.equal(esRellenar("está vacío"), false);
+  });
+});
+
+describe("seguimiento sin tema nuevo", () => {
+  test("'sigue igual' y 'sigue con lo mismo' son continuación", () => {
+    assert.equal(esContinuacion("sigue igual"), true);
+    assert.equal(esContinuacion("sigue con lo mismo"), true);
+    assert.equal(esContinuacion("no cambia nada"), true);
+  });
+  test("un problema nuevo, una petición o un mensaje largo no son continuación", () => {
+    assert.equal(esContinuacion("la impresora no imprime"), false);
+    assert.equal(esContinuacion("sigue con lo mismo, quiero un ticket"), false);
+    assert.equal(esContinuacion("sigue igual necesito dos toner xerox magenta"), false);
+    assert.equal(esContinuacion("sigo con el problema de la red desde ayer en la oficina de recepción del edificio norte"), false);
   });
 });
